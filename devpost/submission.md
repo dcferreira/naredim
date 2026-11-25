@@ -1,0 +1,77 @@
+# Naredim: Devpost submission draft
+
+A draft, not yet submitted. Everything below describes the build on `main` and what was checked in the Lens Studio 5.25 preview; no Spectacles device was used. Texts pending native-speaker check (Slovene, Portuguese, German), and the voices are pending a listening check. Edit freely before pasting into Devpost.
+
+## Tagline
+Learn a language by acting it out: a spoken order, your hands, your kitchen table.
+
+## Inspiration
+Most vocabulary apps ask you to read a word and tap a picture. A classic beginner method works the other way round: **Total Physical Response**, in which you hear a command and do it ("Put the apple on the plate"), and meaning comes from the doing. It needs real objects and free hands, which a phone does not give you and glasses do. A breakfast table has everything it needs: an apple, a cup, a spoon, a plate, a bowl.
+
+The name is Slovene: *naredim*, "I will do it". The lens teaches in English, Slovene, Portuguese and German.
+
+[Add your own reason for choosing these languages here, if you want one.]
+
+## What it does
+Naredim is a five-minute session at a virtual kitchen table at real size. A small orange bean at the table's edge speaks an order and you act on it:
+
+- **12 orders:** five "take" orders (*Take the cup*), five "put" orders (*Put the spoon in the cup*, *Put the apple on the plate*) and two two-step orders (*First put the cup on the plate, then put the apple in the bowl*).
+- **A right move is rewarded:** a chime, a spoken "Well done!", a sparkle on the object and a hop of the bean, and then everything glides home and the next order plays.
+- **A wrong move changes nothing.** No buzz, no score, no penalty: the object stays where you dropped it, like in real life. If you are stuck, a hint ladder helps: after two wrong drops the order replays slowly; after three, word tags appear on the objects in the current language; after four, the object glows and its container gets a ring.
+- **Repeat and Slower** buttons on the table replay the order; a gear opens a four-language panel, and the order you were on replays in the new language.
+- **A recap** replays the orders that needed a hint, then the closing line.
+
+**How it differs from WordRoom.** The closest earlier Specs lens we found is WordRoom, a Round 1 entry that, as its project page describes it, quizzes kitchen-object names: a panel asks where something is, and you look at the object and pinch to pick it. Naredim is the other half of language learning: **hear and act, not look and pick**. There is no quiz panel and no choice among several things; the order is audio only, it names a verb and a place ("in the bowl", "on the plate"), and it sometimes takes two steps. Text shows up only as a late hint.
+
+**Why glasses.** The objects are at real size on the table in front of you, and you move them with your hands. That ties the word to the doing, which tapping a screen cannot, and unlike VR you stay in your own kitchen.
+
+## How we built it
+- **Lens Studio 5.25** for Spectacles, TypeScript, **Spectacles Interaction Kit** (grab and drop, hover highlight, the mouse as a hand in the preview) and **UI Kit** (the language panel), with the **CLAD** agent skills for Lens Studio.
+- **An engine-free core.** All rules (order sequence, take/put/two-step logic, the hint ladder, the recap, the 15 s repeat, drop resolution, language switching) are plain TypeScript in `Assets/Scripts/core/`, driven by `tick(dt)` and answering with plain commands. Thin adapters in `Assets/Scripts/lens/` run those commands in the scene. Because the core has no Lens Studio dependency, 109 node tests (`tools/logic`, `npm test`) run whole sessions in a second.
+- **Art from code.** The plate, bowl, cup, apple, spoon, bean and buttons are generated at lens start with MeshBuilder in a chunky "Bean Buddies" toon style: three-band cel shading baked into vertex colours, no outlines, dark details as holes (black renders transparent on the additive display, so a hole is the honest way to draw a dark detail).
+- **Voices from code.** All 116 spoken clips (29 lines in 4 languages) are rendered locally with **Piper** neural text to speech from one text file, `core/orders.ts`. Fixing a translation is one edit and one command that re-renders only the changed line. Voices: English Kathleen, German Thorsten and Portuguese Tugão (CC0), Slovene Artur (CC-BY-4.0, credited in the README).
+- **LEAF tests, falsified.** Six LEAF scenarios cover the brief's five done criteria and all pass in the preview. We broke the lens on purpose four ways (an object not placed, a wrong drop gliding home, hints never shown, speech never played) and checked that the right scenarios fail each time.
+
+## Challenges we ran into
+- **The preview view is narrow.** We designed for a 63.5° view; the Specs preview camera is 36.6° vertical. The first layout clipped the bean, the gear and the bowl, so we re-fitted the objects into two rows, moved the near edge out to 50 cm, tilted the start view 34° down and moved the language panel closer to the middle. Every object now sits at least 2 cm inside the frame.
+- **Tests that pass while the feature is broken.** Our first LEAF scenarios checked only the core's own log, and one breaking change went unnoticed. We moved the assertions into the scene: object positions, tags and glow actually enabled, the bean's pulse, the audio playing, the panel shown and hidden.
+- **Slow speech is not "speech stretched".** Piper stretches sounds but not pauses, so the nominal 0.75× speed produced takes only 1.06 to 1.31 times longer. Slow takes are separate syntheses at length scale 1.6 (1.27 to 1.68 times longer).
+- **No table snap, no physics.** Interaction Kit moves objects but does not know about a table, so drop resolution (on the plate, in the bowl, off the table) is our own code, tested in node.
+- **A release the player did not choose.** Opening the panel while holding an object ends the grab; that release must not count as a wrong drop or push the hints along.
+- **Four languages, one author.** The Slovene, Portuguese and German texts, and how the voices sound, still need a native speaker; we say so rather than guess.
+
+## What's next
+- Try it on Spectacles: reach to the far plate, comfort over five minutes, hand tracking on small objects like the spoon, how the table frames in the real device view.
+- A native-speaker pass on the Slovene, Portuguese and German texts and voices.
+- Your real table and your real objects instead of a virtual stand-in.
+- Remember the chosen language between sessions (the preview starts fresh each run).
+
+TPR is a classic beginner method, not a proven route to fluency, and we claim no learning results.
+
+## Built with
+Lens Studio 5.25, TypeScript, Spectacles Interaction Kit, UI Kit, LEAF, Piper TTS, vitest, the CLAD agent skills.
+
+## Credits
+Slovene voice `sl_SI-artur-medium`: Artur Slovenian TTS studio dataset (ppisljar/artur_studio_tts), voice trained by @ppisljar, licensed CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/). English, Portuguese and German voices: CC0. Details: `tools/audio/README.md`.
+
+## Demo video shot list (under 3 min)
+Recorded in the Lens Studio Interactive Preview, screen capture at 1080p, the mouse as the hand. Start from the **start view**: the preview camera at the origin, pitched 34.3° down so it looks at the table point 16 cm in from the near edge, centred. Every object and the bean are inside the frame there. Play from a fresh lens, in English.
+
+Timings are targets. After the table pops in (0.6 s), the first order plays about 1.6 s into the lens; a take or a put takes a few seconds with the mouse; after a put order the objects glide home 0.5 s after the reward starts and the next order follows 2.1 s in (0.5 s, a 0.8 s glide, 0.8 s of quiet); after a take order, the object glides home when you let go and the next order follows 1 s later. A full 12-order session is longer than the video, so record it in pieces (or once, with one order missed on purpose so a recap happens) and cut.
+
+| Time | Shot | Notes |
+|---|---|---|
+| 0:00–0:10 | Title card "Naredim: learn a language by acting it out", cut to the table popping in and the bean speaking order 1 (*Take the apple*). | Start view. Pop-in is 0.6 s; the order starts at 1.6 s. |
+| 0:10–0:25 | Why glasses: real-size objects, your hands, your kitchen. **Name the difference from WordRoom: hear and act, not look and pick.** | Voice-over over the table. Say it: no quiz panel, no text, an audio command you act out. |
+| 0:25–1:10 | English, two take orders and two put orders: *Take the apple* (chime, "Well done!", sparkle and bean hop the moment you grab it; let go and it glides home), *Take the cup*, cut to *Put the apple on the plate* and *Put the spoon in the cup* (the spoon snaps in, tilted). | The orders always run in the same order (orders 1, 2, then 6 and 7 here), so cut over orders 3 to 5. Let one reward play out in full. Show the bean's mouth moving while it speaks. |
+| 1:10–1:40 | Wrong drops: on *Put the apple in the bowl* (order 8), drop the apple on the table: nothing happens. Drop it on the plate: that is the second wrong drop, and the order replays slowly; the third shows word tags (apple, bowl); the fourth makes the apple glow and rings the bowl. Then drop it in the bowl: success. | A fresh order, so the ladder starts at zero. Tags and glow clear on success. |
+| 1:40–2:05 | Press the gear: the panel opens above the table. Pick Slovenščina; the order replays in Slovene (the tags would switch language too). Do one Slovene order to success. | Record this on the next order after order 8, or switch language before an order starts. |
+| 2:05–2:30 | A two-step order (order 12, *First put the cup on the plate, then put the apple in the bowl*): the small step chime after step 1, the full reward after step 2. Then cut to the recap: the recap intro, then order 8 again with fresh hints, then the closing line and every object hops. | Cut. The recap exists only because order 8 needed a hint. The language stays Slovene once chosen, so the recap and closing are in Slovene ("Let's do the tricky ones again." and "Great, we're done." in English). Say so in the voice-over, or switch back to English first. |
+| 2:30–2:55 | How it was built (core tested in node, art and voices from code, LEAF scenarios that fail when the lens is broken) and what's next (your real table and objects, a device test). Say that TPR is a classic beginner method and that no fluency is claimed. | Voice-over over a clean frame of the table. |
+
+## Before submitting
+- Make the repository public, with the Lens Studio project and this `devpost/` folder.
+- Publish only the `main` branch (e.g. `jj git push --bookmark main`), never a mirror or all refs. First check that `git log main -- spk_debug_key.pem .gitattributes` prints nothing (Lens Studio writes a private debug key into the project folder).
+- Record the video (under 3 minutes) and publish it on YouTube.
+- Have a native speaker check the Slovene, Portuguese and German texts, and listen to one clip per language, normal and slow.
+- Paste the sections above into Devpost, and keep the credit.

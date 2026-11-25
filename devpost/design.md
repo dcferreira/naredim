@@ -100,6 +100,39 @@ Brief: about 12 orders (5 take, 5 put + place, 2 two-step), then a recap.
 | 2:30–2:55 | How it was built (CLAD, SIK, UI Kit, LEAF tests passing), what's next (your real table and objects). The TPR caveat: a classic beginner method, no fluency claims. |
 
 ## 7. Build plan
-Not part of this design. The PM + tech lead pair plans the build (Daniel, 25 Nov: "let's not do the build plan here, that'll belong to the tech lead later").
+The build plan was made separately during the build; §8 lists what changed. Only one Lens Studio window edits the scene at a time, so scene work was done one piece at a time, while the TypeScript logic, audio and LEAF scenario files were built in parallel without the editor.
 
-One finding from the design work for the tech lead **[inferred, untested]**: the Lens Studio scene and its MCP belong to the one open Lens Studio window, so only one worker can edit the scene at a time. Pure TypeScript logic, data, audio and LEAF scenario files can be built in parallel without the editor.
+## 8. Changes during the build
+Where building and previewing proved a number or a choice in §1–6 wrong or incomplete, it was changed. Each change is flagged **(changes the design)**. The single source for positions, radii and timings is now `Assets/Scripts/core/layout.ts`; where this section and §1–6 disagree, this section wins.
+
+1. **The preview camera's view is narrow, so the layout was re-fitted (changes the design).** §2 assumed a 63.5° view. The Specs preview camera measures 36.6° vertical (about 32° horizontal, aspect 0.8755), and §2's single band clipped the bean, the gear, the bowl, the Slower puck and the apple. Compressing x alone could not fit it, so the objects sit in two rows (d about 20 and d about 40), behind the row of the bean and buttons (d 5–6):
+   - **Near edge 50 cm** from the eye (was 40; `NEAR_EDGE_AHEAD_CM` in `core/tableFrame.ts`). The tabletop stays 45 cm below eye level.
+   - **Start view:** the camera at the origin, pitched −34.3° so it looks at the table point x 0, d 16.
+   - **Positions** (x, d in cm; `HOME` and `FIXTURES` in `core/layout.ts`):
+
+     | Object | x | d |
+     |---|---|---|
+     | plate | −9 | 41 |
+     | bowl | +14.5 | 39 |
+     | apple | −16 | 21 |
+     | cup | +15.5 | 21 |
+     | spoon (30° diagonal) | 0 | 19 |
+     | tutor bean | −14.75 | 5 |
+     | Repeat | −5.25 | 6 |
+     | Slower | +5.75 | 6 |
+     | gear | +15.25 | 6 |
+
+   - Object sizes are unchanged. §2's 4 cm clearance between objects is relaxed to 3 cm. Measured in the preview at the start view, every object sits at least 2 cm inside the view edge.
+   - **Feel unproven:** the plate's far edge is now about 104 cm ahead of the eye, which is beyond seated reach on glasses **[inferred: not tried on a device]**. In the preview the mouse reaches it.
+2. **The language panel moved (changes the design).** §2 put it at x +18, d 10, 18 cm up; at the device view about half of it fell outside the frame. It now sits at **x +6, d 16, 14 cm up**, with the same 24 × 17 cm size and 30° backward tilt (measured in normalised view coordinates, the panel stays 0.13 inside the view edge). The four buttons are 10 × 6.5 cm (was 11 × 7) to keep 1 cm of margin to the panel edge. While the panel is open, the objects cannot be grabbed.
+3. **Word tags clamp inward.** With the longest words (skodelica, Schüssel, jabolko) the tags over the outer objects ran past the side of the view by up to about 3 cm. A tag now shifts toward the table's centre line, at most 4 cm, until it is in view, and a short tail of three cream beads joins it to its object. Tags stay 5 cm tall, 2 cm above their object.
+4. **Slovene placeholder voice (changes §5).** §5 gave Slovene the English text in a different voice. The placeholders instead used the macOS Slovene voice reading the Slovene text, so the audio carried the real words from the first run. The 116 placeholders have since been replaced by the real clips (item 5). The Slovene, Portuguese and German texts are pending a native-speaker check, and the voices are pending a listening check.
+5. **Real clips, and slow takes at length scale 1.6 (changes §5).** The clips are rendered with Piper 1.8.0 (see `tools/audio/README.md`). A slow take is still a separate synthesis, not a time-stretch, but at length scale 1.6, not the nominal 1.33 for 0.75× speed: Piper stretches the sounds and not the pauses, so 1.33 gave takes only 1.06–1.31× longer than the normal ones, and 24 clips failed the 1.2× gate. At 1.6 every slow take is 1.27–1.68× longer. Clip format is mp3, mono, 22.05 kHz, 128 kbit/s.
+6. **Forced releases do not count.** §3.5 counts every release that doesn't finish the order. A release the player never chose does not count: opening the panel while holding an object ends the grab, and that release settles where the object is (or glides home if it is off the table) when the panel closes. It adds no wrong drop, never advances the hint ladder, and is replaced by any later release of the same object.
+7. **Code-built art instead of AI meshes (changes the design).** The props are built from code at lens start (Lens Studio's MeshBuilder), not generated as 3D models, so the build needs no sign-in and re-runs the same way:
+   - **Shapes:** lathed solids for the plate, bowl, cup and apple, a beveled disc for each puck, an extruded handle and a shallow bowl for the spoon, and a squashed pebble for the bean with a black face.
+   - **Cel look:** each face takes the light, mid or shadow tone from its angle to a fixed light in the table frame (steps at 0.55 and 0.15), baked into vertex colours and drawn with one unlit vertex-colour material. The table does not rotate and the light is fixed, so the bands do not shimmer. The cup's 20° snap tilt gives a small, accepted shading error. The round apple and bean show faint steps between bands.
+   - **Holes:** dark details (cup and bowl openings, bean eyes and mouth, puck icons) are black geometry on an unlit material, which the additive display renders as a hole.
+   - **Feedback:** the bean's mouth opens while it speaks and its eyes squint happily for the 1.2 s praise hop; praise bursts a sparkle of stars and dots (0.9 s); every object and puck stands on a faint cream ground ring.
+8. **No wordmark in this build (changes the design).** §3.1 and §3.10 and the §6 opening shot have the Naredim wordmark floating above the plate. This build does not draw it; the session starts and ends without it, and the video opens on a title card added in editing.
+9. **Text source and timings.** All order texts, praise lines and noun tags are in `Assets/Scripts/core/orders.ts` (not `Assets/Scripts/orders.ts`), so engine-free code can import them. The first order starts 1.6 s after the pop-in begins (0.6 s pop-in plus 1 s idle). The recap intro is a fixed 3.0 s gap before the first recap order, so a missing "clip finished" signal cannot stall the session.
