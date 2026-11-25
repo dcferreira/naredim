@@ -14,7 +14,9 @@ import type { Lang, ObjectId, Order, OrderId, Step } from "./orders";
 export type Input =
   | { type: "start" }
   | { type: "grab"; object: ObjectId }
-  | { type: "release"; object: ObjectId; x: number; d: number }
+  // forced: the release ended a manipulation the panel interrupted; it settles
+  // where it is and never counts as a wrong drop.
+  | { type: "release"; object: ObjectId; x: number; d: number; forced?: boolean }
   | { type: "pressRepeat" }
   | { type: "pressSlower" }
   | { type: "openPanel" }
@@ -90,7 +92,7 @@ export function createSession(): Session {
   // only applied if it pairs with the other one).
   const held = new Set<ObjectId>();
   // Releases made while the panel was open: applied when the panel closes.
-  const pendingReleases = new Map<ObjectId, Pos>();
+  const pendingReleases = new Map<ObjectId, Pos & { forced: boolean }>();
   let panelOpen = false;
 
   function schedule(after: number, action: Action) {
@@ -245,10 +247,10 @@ export function createSession(): Session {
     }
   }
 
-  function onRelease(object: ObjectId, x: number, d: number, out: Command[]) {
+  function onRelease(object: ObjectId, x: number, d: number, out: Command[], forced = false) {
     if (!held.has(object)) return; // never grabbed: ignore
     if (panelOpen) {
-      pendingReleases.set(object, { x, d });
+      pendingReleases.set(object, { x, d, forced });
       return;
     }
     held.delete(object);
@@ -260,7 +262,7 @@ export function createSession(): Session {
       schedule(TIMING.takeNextAfterRelease, "nextOrder");
       return;
     }
-    if (phase !== "order") return settleFree(object, x, d, out);
+    if (phase !== "order" || forced) return settleFree(object, x, d, out);
     if (idleElapsed !== null) idleElapsed = 0;
     const res = resolveDrop(currentStep(), object, x, d, positions);
     if (res.result === "offTable") {
@@ -280,7 +282,7 @@ export function createSession(): Session {
   function flushPendingReleases(out: Command[]) {
     const items = Array.from(pendingReleases);
     pendingReleases.clear();
-    for (const [object, p] of items) onRelease(object, p.x, p.d, out);
+    for (const [object, p] of items) onRelease(object, p.x, p.d, out, p.forced);
   }
 
   function fire(action: Action, out: Command[]) {
@@ -304,7 +306,7 @@ export function createSession(): Session {
           onGrab(event.object, out);
           break;
         case "release":
-          onRelease(event.object, event.x, event.d, out);
+          onRelease(event.object, event.x, event.d, out, event.forced === true);
           break;
         case "pressRepeat":
         case "pressSlower":

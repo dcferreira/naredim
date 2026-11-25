@@ -415,3 +415,82 @@ describe("determinism", () => {
     expect(run()).toEqual(run());
   });
 });
+
+describe("forced releases (the panel closed over a held object)", () => {
+  const forcedRelease = (h: ReturnType<typeof harness>, object: "apple" | "cup", x: number, d: number) =>
+    h.input({ type: "release", object, x, d, forced: true });
+
+  it("a forced release applied at panel close is never a wrong drop and never advances the ladder", () => {
+    const h = harness();
+    h.startAt(6);
+    h.grab("cup");
+    h.input({ type: "openPanel" });
+    expect(forcedRelease(h, "cup", -50, 70)).toEqual([]); // queued behind the panel
+    const closed = h.input({ type: "closePanel" });
+    expect(closed).toEqual([{ type: "place", object: "cup", x: -50, d: 70 }]);
+    expect(h.s.state().wrongDrops).toBe(0);
+    expect(h.s.state().hinted).toEqual([]);
+    // one further wrong drop is only the first: no slow replay yet
+    expect(types(h.wrongDrop())).not.toContain("playClip");
+    expect(h.s.state().wrongDrops).toBe(1);
+    expect(h.s.state().hinted).toEqual([]);
+  });
+
+  it("a forced release that lands off the table glides home, still not a wrong drop", () => {
+    const h = harness();
+    h.startAt(6);
+    h.grab("cup");
+    h.input({ type: "openPanel" });
+    forcedRelease(h, "cup", 500, 500);
+    expect(h.input({ type: "closePanel" })).toEqual([{ type: "glideHome", objects: ["cup"] }]);
+    expect(h.s.state().wrongDrops).toBe(0);
+  });
+
+  it("a forced release is also applied, uncounted, when a language pick closes the panel", () => {
+    const h = harness();
+    h.startAt(6);
+    h.grab("cup");
+    h.input({ type: "openPanel" });
+    forcedRelease(h, "cup", -50, 70);
+    const c = h.input({ type: "setLanguage", lang: "de" });
+    expect(c).toContainEqual({ type: "place", object: "cup", x: -50, d: 70 });
+    expect(h.s.state().wrongDrops).toBe(0);
+    expect(h.s.state().positions.cup).toEqual({ x: -50, d: 70 });
+  });
+
+  it("a forced release on the correct spot settles but neither completes the step nor counts as wrong", () => {
+    const h = harness();
+    h.startAt(6);
+    const step = ORDERS[5].steps[0];
+    if (!step.container) throw new Error("order 6 step 1 must be a placement");
+    const c = h.s.state().positions[step.container];
+    h.grab(step.object);
+    h.input({ type: "openPanel" });
+    forcedRelease(h, step.object as "apple" | "cup", c.x, c.d);
+    h.input({ type: "closePanel" });
+    expect(h.s.state().wrongDrops).toBe(0);
+    expect(h.s.state().stepIndex).toBe(0);
+    expect(h.s.state().phase).toBe("order");
+    expect(clipIds(h.advance(5))).not.toContain("o07");
+  });
+
+  it("a forced release off the table resets the object to its home position", () => {
+    const h = harness();
+    h.startAt(6);
+    h.grab("cup");
+    h.input({ type: "openPanel" });
+    forcedRelease(h, "cup", 500, 500);
+    h.input({ type: "closePanel" });
+    expect(h.s.state().positions.cup).toEqual({ x: HOME.cup.x, d: HOME.cup.d });
+  });
+
+  it("an unforced release queued behind the panel still counts as a wrong drop", () => {
+    const h = harness();
+    h.startAt(6);
+    h.grab("cup");
+    h.input({ type: "openPanel" });
+    h.release("cup", -50, 70);
+    h.input({ type: "closePanel" });
+    expect(h.s.state().wrongDrops).toBe(1);
+  });
+});
