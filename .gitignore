@@ -15,3 +15,6 @@ Cache/
 
 # Design render screenshots (regenerable previews)
 design/**/shots/
+
+# Node tooling
+node_modules/
