@@ -17,7 +17,7 @@ const NAMES = ["Naredim", "Bean", "apple", "cup", "spoon", "plate", "bowl", "Rep
 const isSceneObject = (n: string) =>
   new RegExp(`^- !<SceneObject/[^>]+>\\s+PrefabRemaps:\\s+\\[\\]\\s+Name: ${n}$`, "m").test(SCENE);
 
-// Names from the M2 scene (naredim-scene, 25 Nov), used by c5 only. The panel is the marker:
+// Names from the scene (language panel, hints), used by c5 only. The panel is the marker:
 // once "PanelSurface" is in Scene.scene, ALL of them must be. Until then the check is
 // reported as todo, never as passed.
 const M2_NAMES = ["Gear", "PanelSurface", "Lang_sl"];
@@ -73,7 +73,7 @@ describe("scene object names the scenarios use", () => {
   });
 });
 
-// Done criteria are what the user sees and hears (ruling 9): every scenario must also check
+// Done criteria are what the user sees and hears: every scenario must also check
 // the scene effect its criterion is about, from SceneObject transforms, visibility or audio,
 // never only from the probe (which is core-side data and cannot see a command that is
 // logged but not carried out).
@@ -118,7 +118,7 @@ describe("scenario registration", () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it("does not require the InternetModule (no device runs, ruling 5)", () => {
+  it("does not require the InternetModule (the lens runs offline)", () => {
     for (const f of leafFiles()) expect(read(f)).not.toContain("InternetModule");
   });
 });

@@ -1,4 +1,4 @@
-// The language panel (design.md §2, §3 step 8; tech lead ruling on design note 2):
+// The language panel (design.md §2, §3 step 8; placed where it fits the device view):
 // four UI Kit buttons in a 2 x 2 grid over a rounded backing, joined to the gear
 // by a thread of cream beads. The hosts are authored in the scene; this script
 // attaches the UI Kit components and reports picks. It holds no rules: the

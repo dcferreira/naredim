@@ -10,5 +10,5 @@
     "skipLibCheck": true,
     "types": []
   },
-  "include": ["../../Assets/Scripts/core/**/*.ts"]
+  "include": ["../../Assets/Scripts/core/**/*.ts", "../../Assets/Scripts/art/**/*.ts"]
 }

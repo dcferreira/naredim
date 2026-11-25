@@ -1,5 +1,5 @@
-// Registers the Naredim LEAF scenarios. Attached to a scene object by naredim-scene
-// (the Lens Studio lane); the scenarios themselves are never placed in the scene.
+// Registers the Naredim LEAF scenarios. Attached to the LeafIndex scene object;
+// the scenarios themselves are never placed in the scene.
 // Done criterion 5 (language switch through the gear panel, then the whole session and recap)
 // needs the M2 panel in the scene; run it with __leaf__timeout_secs = 900.
 // RUN ONE SCENARIO AT A TIME: each assumes a fresh lens, and LEAF resets the preview before an

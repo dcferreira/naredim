@@ -1170,6 +1170,7 @@
     - !<own> 180eb906-86bd-40dd-9110-642cdc25b81c
     - !<own> 3dc3a7e0-2b77-418a-858d-8f19ecaa422a
     - !<own> aac0b99c-6fd2-46b5-92d9-fd3e9df04d25
+    - !<own> 887b46b6-a986-4439-8834-9d95a2d49dbe
 - !<ScriptComponent/64f27597-c99d-4c59-8a08-05459cc2258d>
   PrefabRemaps:
     []
@@ -1697,6 +1698,24 @@
     - !<own> 1fc7fa3e-6910-4741-b8a7-1b6660a39a9d
   Components:
     - !<own> 28e05826-1521-46fa-a54c-80f2957ec80c
+- !<ScriptComponent/887b46b6-a986-4439-8834-9d95a2d49dbe>
+  PrefabRemaps:
+    []
+  Name: PropMeshes
+  Enabled: true
+  ScriptAsset: !<reference> 621b6261-9813-4892-9314-6e0794eaf9d7
+  ScriptInputsDefault:
+    {}
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      material: !<reference.Material> 70d03593-c7b4-410a-ae5c-75cb82ee32dc
+      objectsRoot: !<reference.SceneObject> 0198031c-351c-49d8-a720-52c1045fdab5
+      bean: !<reference.SceneObject> 8d9c44a9-b6cf-41a6-8817-74455857bd27
+  ScriptTypes:
+    "":
+      {}
 - !<SceneObject/8b877074-7eee-4be1-b669-714f8d5a1da3>
   PrefabRemaps:
     []

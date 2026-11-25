@@ -27,7 +27,7 @@ export class LayoutCheck extends BaseScriptComponent {
     const lines: string[] = [];
     this.walk(this.getSceneObject(), (so) => {
       const rmv = so.getComponent("Component.RenderMeshVisual") as RenderMeshVisual;
-      if (!rmv || so.name === "Table" || !so.isEnabledInHierarchy) return; // hidden pieces (closed panel) are not in view
+      if (!rmv || so.name === "Table" || so.name === "GroundRing" || !so.isEnabledInHierarchy) return; // hidden pieces and faint rings don't count
       const mn = rmv.worldAabbMin();
       const mx = rmv.worldAabbMax();
       let worst = 1;

@@ -4,7 +4,7 @@
 import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import {expect} from "Leaf.lspkg/Utils/common/Expect"
 import {sleep} from "Leaf.lspkg/Utils/common/Utils"
-import {NaredimLeafInteractor, cmdTypes, probe, requireFreshLens, STEP_MS, sceneHeight, startAt, tagWord, untilGone, untilSceneAt, untilShown, untilSpeech} from "./NaredimLeafSupport"
+import {CM, NaredimLeafInteractor, cmdTypes, probe, requireFreshLens, STEP_MS, sceneHeight, startAt, startSampler, tagWord, until, untilGone, untilSceneAt, untilShown, untilSpeech} from "./NaredimLeafSupport"
 import {NOUNS} from "../core/orders"
 
 @component
@@ -58,13 +58,24 @@ export class Criterion3Scenario extends Scenario {
 
     // The right drop clears every hint from the scene.
     // Drop it inside the bowl but off its centre: the placement snaps it to the centre and sets
-    // it in the bowl. That is only visible for the half second before the reward sends every
-    // object home, so it is checked straight after the drop.
+    // it in the bowl. That is only visible until the reward sends every object home, so the
+    // scene is sampled every frame and judged between the `place` and `glideHome` commands.
     const bowl = probe().state().positions.bowl
     const restHeight = sceneHeight("apple")
+    const before = probe().log().length
+    const sampler = startSampler("apple")
     await hand.dropAt("apple", bowl.x + 4, bowl.d)
-    await untilSceneAt("apple", bowl.x, bowl.d, 300) // snapped to the centre, not left 4 cm off
-    expect(sceneHeight("apple") - restHeight > 1).toBe(true) // and set down in the bowl
+    await until("the reward glide", () => probe().log().slice(before).some((c) => c.type === "glideHome"))
+    const samples = sampler.stop()
+    const fresh = probe().log().slice(before)
+    const placeAt = before + fresh.findIndex((c) => c.type === "place" && c.object === "apple")
+    const glideAt = before + fresh.findIndex((c) => c.type === "glideHome")
+    const settled = samples.filter((s) => s.logLen > placeAt && s.logLen <= glideAt)
+    expect(placeAt >= before && settled.length > 0).toBe(true)
+    const last = settled[settled.length - 1]
+    // snapped to the centre, not left 4 cm off
+    expect(Math.abs(last.pos.x - bowl.x) < CM && Math.abs(last.pos.d - bowl.d) < CM).toBe(true)
+    expect(last.height - restHeight > 0.5).toBe(true) // and set down in the bowl
     await untilGone("Tag_apple")
     await untilGone("Tag_bowl")
     await untilGone("Glow_apple")

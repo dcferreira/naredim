@@ -17,7 +17,7 @@ const TAG_EM_CM = 3;
 const TEXT_SIZE = TAG_EM_CM * 43.886; // Text: em height in cm = size / 43.886
 const TAG_GAP = 2; // above the object's top (space-s)
 const TAG_PAD = 1.5; // each side of the word
-const MAX_CLAMP = 4; // cm a tag may shift inward to stay in view (ruling 3)
+const MAX_CLAMP = 4; // cm a tag may shift inward to stay in view (long words over the edge objects)
 const VIEW_MARGIN = 0.04; // NDC kept clear at the view's side edges
 const TAIL_BEADS = 3;
 const GLOW_SCALE = 1.6; // halo diameter / object diameter

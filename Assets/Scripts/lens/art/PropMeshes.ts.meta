@@ -1,0 +1,53 @@
+- !<AssetImportMetadata/d41ac2d0-d531-4406-9f37-c22ab49b09f7>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> 621b6261-9813-4892-9314-6e0794eaf9d7
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> 621b6261-9813-4892-9314-6e0794eaf9d7
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> f4bce285-8f6a-4c26-a954-e9feb663e7ff
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/f4bce285-8f6a-4c26-a954-e9feb663e7ff>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: d8df75d6-4fd3-491f-a199-566b0bc914e6
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    bean: false
+    material: false
+    objectsRoot: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - material: !<reference.Material> 00000000-0000-0000-0000-000000000000
+      objectsRoot: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      bean: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - '// @input Asset.Material material {"hint":"Unlit vertex-colour material (SimpleVertexBaseColor)"}'
+    - '// @input SceneObject objectsRoot {"hint":"Parent of the grabbable objects (children named apple, cup, plate, bowl, spoon)"}'
+    - // @input SceneObject bean

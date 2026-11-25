@@ -18,9 +18,11 @@ import { Tweens, easeOutBack, hopOffset } from "./Tween";
 
 // Visual lift (cm) of an object resting on or in a container. Presentation
 // only: core decides WHERE in x, d; this decides how high it sits. Proxy-mesh
-// numbers (solid primitives), revisited with the real meshes at M3.
-const ON_PLATE_LIFT = 1.5;
-const IN_BOWL_LIFT = 3;
+// numbers, set from the real meshes.
+// From the built meshes (art/artMath.ts): the plate's well is 1.05 cm above the
+// table, the bowl's inner floor 0.9 cm.
+const ON_PLATE_LIFT = 1.05;
+const IN_BOWL_LIFT = 0.9;
 const IN_CUP_LIFT = 9;
 const CONTAINER_REACH: Partial<Record<ObjectId, number>> = { plate: 13, bowl: 7.5, cup: 3.5 };
 
@@ -80,7 +82,7 @@ export class NaredimDirector extends BaseScriptComponent {
   private clock = 0;
   private started = false;
 
-  // Read-only view for LEAF scenarios (tech lead ruling 6): the core state and
+  // Read-only view for the LEAF scenarios: the core state and
   // a copy of every command run so far. No input pass-through.
   getProbe(): { state(): SessionState; log(): readonly Command[] } {
     return {
@@ -110,7 +112,7 @@ export class NaredimDirector extends BaseScriptComponent {
       g.setHome(HOME[id].x, HOME[id].d, HOME_ROTATION_DEG[id] ?? 0);
       g.onGrab = (o) => this.send({ type: "grab", object: o as ObjectId });
       // A release while the gear is locking objects is the panel's doing, not a drop
-      // the player chose (ruling 15): core settles it without scoring.
+      // the player chose, so core settles it without scoring it as a wrong drop.
       g.onRelease = (o, x, d) => {
         if (this.lockingForPanel) print(`[naredim] release ${o} forced by the panel`);
         this.send(

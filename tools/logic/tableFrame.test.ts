@@ -14,7 +14,7 @@ const close = (a: { x: number; y: number; z: number }, b: { x: number; y: number
 };
 
 describe("table frame (design.md §2 placement)", () => {
-  it("uses the design's distances: near edge 50 cm ahead (ruling 11), top 45 cm below the eye", () => {
+  it("uses the design's distances: near edge 50 cm ahead (fits the device view), top 45 cm below the eye", () => {
     expect(NEAR_EDGE_AHEAD_CM).toBe(50);
     expect(TABLETOP_BELOW_EYE_CM).toBe(45);
   });

@@ -12,13 +12,13 @@ import {DefaultLeafInteractor} from "Leaf.lspkg/Interactors/interactor/DefaultLe
 import {findInteractableByName} from "Leaf.lspkg/Interactors/InteractableUtils"
 import {findSceneObjectByName, nextFrame, sleep, waitUntil} from "Leaf.lspkg/Utils/common/Utils"
 
-/** Added to NaredimDirector by naredim-scene (ruling 1): read-only, a copy of the log. */
+/** NaredimDirector.getProbe(): read-only, a copy of the command log. */
 export type Probe = {
   state(): SessionState
   log(): readonly Command[]
 }
 
-/** Seconds' worth of waiting per step (ruling 7): a step that takes longer is a failure. */
+/** Waiting allowed per step: a step that takes longer is a failure. */
 export const STEP_MS = 10000
 
 const STEER_GAIN = 0.25 // share of the remaining error closed per drag update
@@ -125,6 +125,32 @@ export function sceneHeight(objectName: string): number {
   const root = findSceneObjectByName("Naredim").getTransform()
   const world = findSceneObjectByName(objectName).getTransform().getWorldPosition()
   return root.getInvertedWorldTransform().multiplyPoint(world).y
+}
+
+/** One frame's view of an object, tagged with how many commands the director had run by then. */
+export type Sample = {logLen: number; pos: {x: number; d: number}; height: number}
+
+/**
+ * Sample an object's scene position every frame until stopped. Tagging each sample with the
+ * command-log length pins a check to the commands, not to wall-clock windows: "after `place`
+ * and before `glideHome`" holds however slowly the preview runs.
+ */
+export function startSampler(objectName: string): {stop(): Sample[]} {
+  const samples: Sample[] = []
+  let on = true
+  const loop = async () => {
+    while (on) {
+      samples.push({logLen: probe().log().length, pos: sceneTablePos(objectName), height: sceneHeight(objectName)})
+      await nextFrame()
+    }
+  }
+  loop()
+  return {
+    stop() {
+      on = false
+      return samples
+    }
+  }
 }
 
 /** Fail now (no waiting) unless the object is at table-frame (x, d): for "and it is still there". */

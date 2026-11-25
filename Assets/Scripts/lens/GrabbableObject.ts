@@ -31,6 +31,7 @@ export class GrabbableObject extends BaseScriptComponent {
   private manipulation: InteractableManipulation;
   private highlight: Highlight;
   private held = false;
+  private groundRing: SceneObject | null = null; // grounds the object at rest; hidden in the hand or standing
   private glideFrom: vec3 | null = null;
   private glideTo: vec3 | null = null;
   private glideT = 0;
@@ -64,6 +65,7 @@ export class GrabbableObject extends BaseScriptComponent {
       this.interactable.onHoverExit.add(() => this.highlight.set(this.held));
       this.manipulation.onManipulationStart.add(() => {
         this.held = true;
+        this.showRing(false);
         this.glideFrom = null;
         this.highlight.set(true);
         print(`[naredim] grab ${this.objectId}`);
@@ -92,6 +94,7 @@ export class GrabbableObject extends BaseScriptComponent {
     const t = this.getSceneObject().getTransform();
     const l = tableToLocal(x, d, this.restY + lift);
     t.setLocalPosition(new vec3(l.x, l.y, l.z));
+    this.showRing(standTiltDeg === undefined);
     t.setLocalRotation(
       standTiltDeg === undefined
         ? this.homeRot
@@ -113,6 +116,14 @@ export class GrabbableObject extends BaseScriptComponent {
     return this.restY;
   }
 
+  private showRing(on: boolean): void {
+    if (!this.groundRing) {
+      const so = this.getSceneObject();
+      for (let i = 0; i < so.getChildrenCount(); i++) if (so.getChild(i).name === "GroundRing") this.groundRing = so.getChild(i);
+    }
+    if (this.groundRing) this.groundRing.enabled = on;
+  }
+
   glideHome(): void {
     if (this.held) return; // never fight IK while the object is in the hand
     const t = this.getSceneObject().getTransform();
@@ -121,6 +132,7 @@ export class GrabbableObject extends BaseScriptComponent {
     this.glideTo = new vec3(l.x, l.y, l.z);
     this.glideT = 0;
     t.setLocalRotation(this.homeRot);
+    this.showRing(true); // back to lying flat at home
   }
 
   setGrabbable(on: boolean): void {
@@ -131,6 +143,7 @@ export class GrabbableObject extends BaseScriptComponent {
 
   private release(): void {
     this.held = false;
+    this.showRing(true);
     this.highlight.set(false);
     const t = this.getSceneObject().getTransform();
     const p = t.getLocalPosition();
