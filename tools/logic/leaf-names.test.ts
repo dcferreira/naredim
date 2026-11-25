@@ -1,0 +1,95 @@
+// Static check of the LEAF scenarios (Assets/Scripts/leaf/). LEAF scenarios only run inside
+// Lens Studio, so this is what catches a wrong scene-object name or an unregistered scenario
+// before anyone opens the preview.
+
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+
+const ROOT = join(__dirname, "..", "..");
+const LEAF_DIR = join(ROOT, "Assets", "Scripts", "leaf");
+const SCENE = readFileSync(join(ROOT, "Assets", "Scene.scene"), "utf8");
+
+// Every scene object a scenario may look up by name. Each must exist in Scene.scene.
+const NAMES = ["Naredim", "apple", "cup", "spoon", "plate", "bowl", "Repeat", "Slower"];
+
+// A SceneObject entry (not a component entry, which also has a "Name:" line).
+const isSceneObject = (n: string) =>
+  new RegExp(`^- !<SceneObject/[^>]+>\\s+PrefabRemaps:\\s+\\[\\]\\s+Name: ${n}$`, "m").test(SCENE);
+
+// Names from the M2 scene (naredim-scene, 25 Nov), used by c5 only. The panel is the marker:
+// once "PanelSurface" is in Scene.scene, ALL of them must be. Until then the check is
+// reported as todo, never as passed.
+const M2_NAMES = ["Gear", "PanelSurface", "Lang_sl"];
+const M2_LANDED = isSceneObject("PanelSurface");
+
+const REQUIRED = [
+  { file: "Criterion5Scenario.ts", cls: "Criterion5Scenario" },
+  { file: "Criterion2bScenario.ts", cls: "Criterion2bScenario" },
+  { file: "Criterion1Scenario.ts", cls: "Criterion1Scenario" },
+  { file: "Criterion2Scenario.ts", cls: "Criterion2Scenario" },
+  { file: "Criterion3Scenario.ts", cls: "Criterion3Scenario" },
+  { file: "Criterion4Scenario.ts", cls: "Criterion4Scenario" },
+];
+
+function leafFiles(): string[] {
+  try {
+    return readdirSync(LEAF_DIR).filter((f) => f.endsWith(".ts"));
+  } catch {
+    return [];
+  }
+}
+const read = (f: string) => readFileSync(join(LEAF_DIR, f), "utf8");
+
+describe("scene object names the scenarios use", () => {
+  it("every name in NAMES is a SceneObject in Scene.scene", () => {
+    for (const n of NAMES) expect(isSceneObject(n), `no SceneObject "${n}" in Scene.scene`).toBe(true);
+  });
+
+  (M2_LANDED ? it : it.todo)("every M2 name is a SceneObject in Scene.scene", () => {
+    for (const n of M2_NAMES) expect(isSceneObject(n), `no SceneObject "${n}" in Scene.scene`).toBe(true);
+  });
+
+  it("every literal passed to a scene lookup is in NAMES", () => {
+    const files = leafFiles();
+    expect(files.length, "no scenario files under Assets/Scripts/leaf/").toBeGreaterThan(0);
+    const lookup = /(?:findSceneObjectByName|findSceneObjectsByName|findInteractableByName|findInteractablesByName|\.dropAt|\.press|\.pinch)\(\s*["']([^"']+)["']/g;
+    let seen = 0;
+    for (const f of files) {
+      for (const m of read(f).matchAll(lookup)) {
+        seen++;
+        expect([...NAMES, ...M2_NAMES], `${f}: unknown scene object "${m[1]}"`).toContain(m[1]);
+      }
+    }
+    expect(seen, "no scene lookups found: the check would pass vacuously").toBeGreaterThan(0);
+  });
+});
+
+describe("scenario registration", () => {
+  it("each required scenario file exists and extends Scenario", () => {
+    for (const r of REQUIRED) {
+      expect(leafFiles(), `missing ${r.file}`).toContain(r.file);
+      expect(read(r.file)).toMatch(new RegExp(`export class ${r.cls} extends Scenario`));
+    }
+  });
+
+  it("LeafIndex registers every Scenario subclass, once", () => {
+    expect(leafFiles(), "missing LeafIndex.ts").toContain("LeafIndex.ts");
+    const index = read("LeafIndex.ts");
+    const classes = leafFiles().flatMap((f) => [...read(f).matchAll(/export class (\w+) extends Scenario/g)].map((m) => m[1]));
+    expect(classes.length).toBeGreaterThanOrEqual(REQUIRED.length);
+    for (const c of classes) {
+      const hits = index.match(new RegExp(`typename:\\s*${c}\\.getTypeName\\(\\)`, "g")) ?? [];
+      expect(hits, `${c} must be registered exactly once in LeafIndex`).toHaveLength(1);
+    }
+  });
+
+  it("scenario ids are unique", () => {
+    const ids = [...read("LeafIndex.ts").matchAll(/id:\s*"([^"]+)"/g)].map((m) => m[1]);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("does not require the InternetModule (no device runs, ruling 5)", () => {
+    for (const f of leafFiles()) expect(read(f)).not.toContain("InternetModule");
+  });
+});
