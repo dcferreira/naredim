@@ -37,6 +37,9 @@ export const PALETTES = {
   plate: { light: "#eea412", mid: "#c87406", shadow: "#b03410", rim: "#ffd870" },
   bowl: { light: "#16be7c", mid: "#028e68", shadow: "#05688c", rim: "#7ef0bc" },
   bean: { light: "#ffbe3a", mid: "#ff8418", shadow: "#ee4a2c", rim: "#ffe6a0" },
+  repeat: { light: "#3896f4", mid: "#1662d8", shadow: "#2424ae", rim: "#90d0ff" },
+  slower: { light: "#48c43a", mid: "#18962e", shadow: "#086e70", rim: "#a6f090" },
+  gear: { light: "#a46cf6", mid: "#7a3cdc", shadow: "#5220b8", rim: "#d6b8ff" },
 } satisfies Record<string, Palette>;
 export const PLATE_WELL = "#f6b820";
 
@@ -142,6 +145,66 @@ function place(tris: RawTri[], s: V3, o: V3): RawTri[] {
   );
 }
 
+function rotYTris(tris: RawTri[], rad: number): RawTri[] {
+  return transform(tris, (v) => rotY(v, rad), (n) => rotY(n, rad));
+}
+
+// Sweep a circle of `radius` along a path (no end caps): icons, handles.
+export function tube(path: V3[], radius: number, sides: number): RawTri[] {
+  const rings: V3[][] = [];
+  for (let i = 0; i < path.length; i++) {
+    const a = path[Math.max(0, i - 1)];
+    const b = path[Math.min(path.length - 1, i + 1)];
+    const t = normalize(sub(b, a));
+    const ref = Math.abs(t.y) < 0.9 ? { x: 0, y: 1, z: 0 } : { x: 1, y: 0, z: 0 };
+    const u = normalize(cross(t, ref));
+    const v = cross(t, u);
+    const ring: V3[] = [];
+    for (let k = 0; k < sides; k++) {
+      const ang = (k / sides) * 2 * Math.PI;
+      ring.push({
+        x: path[i].x + radius * (Math.cos(ang) * u.x + Math.sin(ang) * v.x),
+        y: path[i].y + radius * (Math.cos(ang) * u.y + Math.sin(ang) * v.y),
+        z: path[i].z + radius * (Math.cos(ang) * u.z + Math.sin(ang) * v.z),
+      });
+    }
+    rings.push(ring);
+  }
+  const out: RawTri[] = [];
+  for (let i = 0; i < path.length - 1; i++) {
+    const mid = { x: (path[i].x + path[i + 1].x) / 2, y: (path[i].y + path[i + 1].y) / 2, z: (path[i].z + path[i + 1].z) / 2 };
+    for (let k = 0; k < sides; k++) {
+      const p00 = rings[i][k];
+      const p01 = rings[i][(k + 1) % sides];
+      const p10 = rings[i + 1][k];
+      const p11 = rings[i + 1][(k + 1) % sides];
+      const c = { x: (p00.x + p11.x) / 2, y: (p00.y + p11.y) / 2, z: (p00.z + p11.z) / 2 };
+      const ref = sub(c, mid);
+      const quad = [tri(p00, p01, p11, ref), tri(p00, p11, p10, ref)].filter((q): q is RawTri => q !== null);
+      const cn = normalize(ref);
+      for (const q of quad) out.push({ ...q, cn });
+    }
+  }
+  return out;
+}
+
+// A path around a circle of radius r in the xz plane, from angle a0 to a1 (radians).
+function arc(r: number, a0: number, a1: number, steps: number, rOut = r): V3[] {
+  const pts: V3[] = [];
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const a = a0 + (a1 - a0) * t;
+    const rr = r + (rOut - r) * t;
+    pts.push({ x: rr * Math.cos(a), y: 0, z: rr * Math.sin(a) });
+  }
+  return pts;
+}
+
+// An icon stroke lying on a puck's top face: a round tube flattened to a thin raised line.
+function iconStroke(path: V3[], width: number, top: number): RawTri[] {
+  return place(tube(path, width / 2, 10), { x: 1, y: 0.25, z: 1 }, { x: 0, y: top + 0.03, z: 0 });
+}
+
 function rotZ(tris: RawTri[], rad: number): RawTri[] {
   const r = (v: V3): V3 => ({ x: v.x * Math.cos(rad) - v.y * Math.sin(rad), y: v.x * Math.sin(rad) + v.y * Math.cos(rad), z: v.z });
   return transform(tris, r, r);
@@ -202,11 +265,11 @@ export function bounds(tris: Array<{ p: [V3, V3, V3] }>): { min: V3; max: V3 } {
 // flatWhere: faces of this piece painted one flat colour (`flat`) instead of banded.
 type Piece = { tris: RawTri[]; part: Part; palette?: Palette; flat?: string; flatWhere?: (t: RawTri) => boolean };
 
-const SEG = 40; // fine enough that band edges read as curves, not stairs
+const SEG = 64; // fine enough that band edges on round props read as curves, not stairs
 
 function applePieces(): Piece[] {
   const prof: Array<[number, number]> = [];
-  const rings = 18;
+  const rings = 26;
   for (let i = 0; i <= rings; i++) {
     const phi = -Math.PI / 2 + (i / rings) * Math.PI;
     let r = 4 * Math.cos(phi) * (1 - 0.06 * Math.sin(phi)); // a touch wider above the middle
@@ -352,16 +415,86 @@ function spoonPieces(): Piece[] {
 function beanPieces(): Piece[] {
   // A pebble 5 wide, 4 tall, 4 deep, a little fuller at the bottom.
   const prof: Array<[number, number]> = [];
-  const rings = 16;
+  const rings = 24;
   for (let i = 0; i <= rings; i++) {
     const phi = -Math.PI / 2 + (i / rings) * Math.PI;
     const r = i === 0 || i === rings ? 0 : Math.cos(phi) * (1 + 0.08 * -Math.sin(phi));
     prof.push([r, Math.sin(phi)]);
   }
-  const unit = lathe(prof, 36);
+  const unit = lathe(prof, 56);
   const b = bounds(unit);
   const body = place(unit, { x: 5 / (b.max.x - b.min.x), y: 4 / (b.max.y - b.min.y), z: 4 / (b.max.z - b.min.z) }, { x: 0, y: 0, z: 0 });
   return [{ tris: body, part: "body", palette: PALETTES.bean }];
+}
+
+// ---- the pucks (Repeat, Slower, gear): icons are raised black strokes on top ----
+
+const PUCK_TOP = 0.75;
+
+function puckDisc(radius: number): RawTri[] {
+  return lathe(
+    [
+      [0, -0.75],
+      [radius - 0.4, -0.75],
+      [radius, -0.35],
+      [radius, 0.35],
+      [radius - 0.4, 0.75],
+      [0, 0.75],
+    ],
+    SEG,
+  );
+}
+
+function repeatPieces(): Piece[] {
+  // A circular arrow: 300 degrees of arc and a round arrowhead at its end.
+  const r = 2;
+  const end = (-Math.PI * 2) / 12;
+  const stroke = iconStroke(arc(r, Math.PI / 6 + Math.PI / 2, Math.PI / 2 + 2 * Math.PI - Math.PI / 6, 30), 0.8, PUCK_TOP);
+  const headAt = { x: r * Math.cos(Math.PI / 2 + end + 0.1), y: 0, z: r * Math.sin(Math.PI / 2 + end + 0.1) };
+  const head = place(sphere(4, 10), { x: 0.75, y: 0.2, z: 0.75 }, { x: headAt.x, y: PUCK_TOP + 0.03, z: headAt.z });
+  return [
+    { tris: puckDisc(4), part: "body", palette: PALETTES.repeat },
+    { tris: [...stroke, ...head], part: "hole" },
+  ];
+}
+
+function slowerPieces(): Piece[] {
+  // A snail: a shell spiral and a short foot line under it.
+  const shell = iconStroke(arc(0.35, 0, Math.PI * 3.2, 48, 1.9), 0.55, PUCK_TOP);
+  const foot = iconStroke(
+    [
+      { x: -2.6, y: 0, z: 1.9 },
+      { x: 2.8, y: 0, z: 1.9 },
+    ],
+    0.55,
+    PUCK_TOP,
+  );
+  return [
+    { tris: puckDisc(4), part: "body", palette: PALETTES.slower },
+    { tris: [...place(shell, { x: 1, y: 1, z: 1 }, { x: 0, y: 0, z: -0.3 }), ...foot], part: "hole" },
+  ];
+}
+
+function gearPieces(): Piece[] {
+  // A toothed disc 5 cm across with a round hole in the middle.
+  const teeth: RawTri[] = [];
+  for (let i = 0; i < 8; i++) teeth.push(...rotYTris(box({ x: 0.3, y: 0.55, z: 0.4 }, { x: 2.2, y: 0, z: 0 }), (i / 8) * 2 * Math.PI));
+  const hole = lathe(
+    [
+      [0.95, PUCK_TOP + 0.06], // high enough above the top face not to z-fight at arm's length
+      [0, PUCK_TOP + 0.06],
+    ],
+    SEG,
+  );
+  return [
+    { tris: [...puckDisc(2.1), ...teeth], part: "body", palette: PALETTES.gear },
+    { tris: hole, part: "hole" },
+  ];
+}
+
+// A unit black sphere: the bean's dot eyes and mouth, scaled and placed in the scene.
+export function buildFeature(): Tri[] {
+  return sphere(8, 16).map((t) => ({ p: t.p, n: t.n, color: HOLE, part: "hole" as Part }));
 }
 
 export const OBJECT_SPECS = {
@@ -371,6 +504,9 @@ export const OBJECT_SPECS = {
   bowl: { pieces: bowlPieces, palette: PALETTES.bowl },
   spoon: { pieces: spoonPieces, palette: PALETTES.spoon },
   bean: { pieces: beanPieces, palette: PALETTES.bean },
+  repeat: { pieces: repeatPieces, palette: PALETTES.repeat },
+  slower: { pieces: slowerPieces, palette: PALETTES.slower },
+  gear: { pieces: gearPieces, palette: PALETTES.gear },
 };
 export type PropId = keyof typeof OBJECT_SPECS;
 

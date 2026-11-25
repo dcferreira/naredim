@@ -10,6 +10,8 @@ import type { Input, Session, SessionState } from "../core/session";
 import { tableToLocal } from "../core/tableFrame";
 import { AUDIO_CLIPS } from "./audioClips";
 import { GrabbableObject } from "./GrabbableObject";
+import { RoundedRectangle, RoundedRectBlendMode } from "UIKit.lspkg/Scripts/Visuals/RoundedRectangle/RoundedRectangle";
+import { createChildSceneObjectWithParentLayer } from "UIKit.lspkg/Scripts/Utility/SceneUtilities";
 import { Hints } from "./Hints";
 import type { HintTarget } from "./Hints";
 import { LanguagePanel } from "./LanguagePanel";
@@ -29,6 +31,10 @@ const CONTAINER_REACH: Partial<Record<ObjectId, number>> = { plate: 13, bowl: 7.
 // Pop-in: 9 items, 0.6 s in total (design §3): 8 staggers of 0.03 s + 0.36 s each.
 const POP_STAGGER = 0.03;
 const POP_EACH = 0.36;
+
+// Sparkle (design system): a burst of star, cream and pink dots, 0.9 s, outward with a lift.
+const SPARKLE_COLOURS = [new vec4(1, 0xd2 / 255, 0x3a / 255, 1), new vec4(1, 0xf4 / 255, 0xdc / 255, 1), new vec4(1, 0x4e / 255, 0x98 / 255, 1)];
+const SPARKLE_DOTS = 10;
 const BEAN_HOP_CM = 3;
 const OBJECT_HOP_CM = 2;
 
@@ -128,6 +134,12 @@ export class NaredimDirector extends BaseScriptComponent {
     this.placeFixture(this.bean, FIXTURES.bean.x, FIXTURES.bean.d);
     this.beanRestY = this.bean.getTransform().getLocalPosition().y;
     this.beanBaseScale = this.bean.getTransform().getLocalScale();
+    // The face PropMeshes put on the bean (absent with the plain proxy bean: then nothing animates).
+    for (let i = 0; i < this.bean.getChildrenCount(); i++) {
+      const c = this.bean.getChild(i);
+      if (c.name === "BeanMouth") this.beanMouth = { t: c.getTransform(), base: c.getTransform().getLocalScale() };
+      if (c.name === "BeanEyeL" || c.name === "BeanEyeR") this.beanEyes.push({ t: c.getTransform(), base: c.getTransform().getLocalScale() });
+    }
     for (let i = 0; i < this.buttonsRoot.getChildrenCount(); i++) {
       const so = this.buttonsRoot.getChild(i);
       const p = so.getComponent(PuckButton.getTypeName()) as PuckButton;
@@ -223,9 +235,11 @@ export class NaredimDirector extends BaseScriptComponent {
           break;
         case "sparkle":
           this.pulse(c.object);
+          this.burst(c.object);
           break;
         case "beanHop":
           this.beanHopUntil = this.clock + 1.2;
+          this.squint(1.2);
           this.hop(this.bean, this.beanRestY, BEAN_HOP_CM, 1.2);
           break;
         case "hopAll":
@@ -421,6 +435,11 @@ export class NaredimDirector extends BaseScriptComponent {
     this.wasTalking = talking;
     const t = this.bean.getTransform();
     const w = talking ? Math.abs(Math.sin(this.clock * 9)) : 0;
+    // The mouth opens with each bounce and closes the moment the audio ends (design system).
+    if (this.beanMouth) {
+      const b = this.beanMouth.base;
+      this.beanMouth.t.setLocalScale(new vec3(b.x, b.y * (1 + 2.4 * w), b.z));
+    }
     const k = 1 + 0.04 * (1 - 2 * w); // squashed at the ground, stretched in the air
     t.setLocalScale(new vec3(this.beanBaseScale.x / Math.sqrt(k), this.beanBaseScale.y * k, this.beanBaseScale.z / Math.sqrt(k)));
     if (this.clock < this.beanHopUntil) return; // the hop owns the height
@@ -442,5 +461,50 @@ export class NaredimDirector extends BaseScriptComponent {
   }
 
   private wasTalking = false;
+  private beanMouth: { t: Transform; base: vec3 } | null = null;
+  private beanEyes: Array<{ t: Transform; base: vec3 }> = [];
+
+  // Praise: the dot eyes squint into happy slits for a moment.
+  private squint(dur: number): void {
+    for (const e of this.beanEyes) {
+      this.tweens.run(dur, (k) => {
+        const happy = k < 0.85 ? 0.3 : 1;
+        e.t.setLocalScale(new vec3(e.base.x * (happy < 1 ? 1.2 : 1), e.base.y * happy, e.base.z));
+      });
+    }
+  }
+
+  private burst(id: ObjectId): void {
+    const g = this.objects[id];
+    if (!g) return;
+    const so = g.getSceneObject();
+    const parent = so.getParent();
+    if (!parent) return;
+    const p = so.getTransform().getLocalPosition();
+    const top = this.hintTarget(id)?.top ?? 3;
+    for (let i = 0; i < SPARKLE_DOTS; i++) {
+      const dot = createChildSceneObjectWithParentLayer("Sparkle", parent);
+      const r = dot.createComponent(RoundedRectangle.getTypeName()) as RoundedRectangle;
+      r.initialize();
+      r.blendMode = RoundedRectBlendMode.Normal;
+      const size = i % 3 === 0 ? 1.1 : 0.7;
+      r.size = new vec2(size, size);
+      r.cornerRadius = size / 2;
+      r.backgroundColor = SPARKLE_COLOURS[i % SPARKLE_COLOURS.length];
+      const a = (i / SPARKLE_DOTS) * 2 * Math.PI + (i % 2) * 0.3;
+      const reach = 5 + (i % 3) * 1.5;
+      const t = dot.getTransform();
+      this.tweens.run(
+        0.9,
+        (k) => {
+          const e = 1 - Math.pow(1 - k, 2); // ease out
+          t.setLocalPosition(new vec3(p.x + Math.cos(a) * reach * e, p.y + top + 1 + 4 * e, p.z + Math.sin(a) * reach * e * 0.5));
+          r.opacity = 1 - k;
+        },
+        0,
+        () => dot.destroy(),
+      );
+    }
+  }
   private lockingForPanel = false;
 }

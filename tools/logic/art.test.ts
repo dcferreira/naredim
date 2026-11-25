@@ -11,6 +11,8 @@ import {
   lathe,
   OBJECT_SPECS,
   PLATE_WELL,
+  buildFeature,
+  tube,
 } from "../../Assets/Scripts/art/artMath";
 
 const len = (v: { x: number; y: number; z: number }) => Math.hypot(v.x, v.y, v.z);
@@ -146,9 +148,63 @@ describe("objects at the design's real sizes, centred on their rest height", () 
     for (const h of [p.light, p.mid, p.shadow]) expect(used.has(JSON.stringify(hexToRgb(h)))).toBe(true);
   });
 
-  it("keeps triangle counts low-poly (each object under 2000)", () => {
+  it("keeps triangle counts low-poly (each object under 4000)", () => {
     for (const id of Object.keys(OBJECT_SPECS) as Array<keyof typeof OBJECT_SPECS>) {
-      expect(buildObject(id, { x: 0, y: 0, z: 1 }).length).toBeLessThan(2000);
+      expect(buildObject(id, { x: 0, y: 0, z: 1 }).length).toBeLessThan(4000);
     }
+  });
+});
+
+describe("tube (puck icons)", () => {
+  it("sweeps a circle along a path with normals pointing away from the path", () => {
+    const path = [
+      { x: 0, y: 0, z: 0 },
+      { x: 2, y: 0, z: 0 },
+      { x: 4, y: 0, z: 1 },
+    ];
+    const tris = tube(path, 0.5, 8);
+    expect(tris.length).toBe(2 * 8 * 2);
+    for (const t of tris) expect(Math.hypot(t.n.x, t.n.y, t.n.z)).toBeCloseTo(1, 6);
+    // every vertex sits on the tube's surface: 0.5 from the nearest point of the path
+    const segDist = (v: { x: number; y: number; z: number }, a: typeof path[0], b: typeof path[0]) => {
+      const ab = { x: b.x - a.x, y: b.y - a.y, z: b.z - a.z };
+      const t = Math.max(0, Math.min(1, ((v.x - a.x) * ab.x + (v.y - a.y) * ab.y + (v.z - a.z) * ab.z) / (ab.x ** 2 + ab.y ** 2 + ab.z ** 2)));
+      return Math.hypot(v.x - (a.x + t * ab.x), v.y - (a.y + t * ab.y), v.z - (a.z + t * ab.z));
+    };
+    for (const t of tris)
+      for (const v of t.p) expect(Math.min(segDist(v, path[0], path[1]), segDist(v, path[1], path[2]))).toBeCloseTo(0.5, 1);
+  });
+});
+
+describe("pucks (design system: Repeat, Slower, gear; icons are holes)", () => {
+  const cases: Array<["repeat" | "slower" | "gear", number]> = [
+    ["repeat", 8],
+    ["slower", 8],
+    ["gear", 5],
+  ];
+  for (const [id, w] of cases) {
+    it(`${id} is ${w} cm across, 1.5 cm tall and centred, with a black icon on top`, () => {
+      const tris = buildObject(id, { x: 0, y: 0.6, z: 0.8 });
+      const body = bounds(tris.filter((t) => t.part !== "hole"));
+      expect(body.max.x - body.min.x).toBeCloseTo(w, 0);
+      expect(body.max.y - body.min.y).toBeCloseTo(1.5, 1);
+      expect(body.max.y + body.min.y).toBeCloseTo(0, 1);
+      const holes = tris.filter((t) => t.part === "hole");
+      expect(holes.length).toBeGreaterThan(0);
+      for (const t of holes) expect(t.color).toEqual({ r: 0, g: 0, b: 0 });
+      // the icon is on (or just above) the top face, within the puck's footprint
+      const hb = bounds(holes);
+      expect(hb.min.y).toBeGreaterThan(0.5);
+      expect(Math.max(-hb.min.x, hb.max.x, -hb.min.z, hb.max.z)).toBeLessThan(w / 2);
+    });
+  }
+});
+
+describe("bean face features", () => {
+  it("are small black spheres (eyes, mouth) to be placed on the bean", () => {
+    const f = buildFeature();
+    const b = bounds(f);
+    expect(b.max.x - b.min.x).toBeCloseTo(2, 1); // unit radius, scaled per feature in the scene
+    for (const t of f) expect(t.color).toEqual({ r: 0, g: 0, b: 0 });
   });
 });

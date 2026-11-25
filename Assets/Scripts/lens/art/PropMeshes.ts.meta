@@ -30,6 +30,7 @@
   PackagePolicy: CanBeUnpacked
   ScriptInputsHidden:
     bean: false
+    buttonsRoot: false
     material: false
     objectsRoot: false
   ScriptTypesHidden:
@@ -44,6 +45,7 @@
     - material: !<reference.Material> 00000000-0000-0000-0000-000000000000
       objectsRoot: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
       bean: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      buttonsRoot: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
   ScriptTypes:
     -
       {}
@@ -51,3 +53,4 @@
     - '// @input Asset.Material material {"hint":"Unlit vertex-colour material (SimpleVertexBaseColor)"}'
     - '// @input SceneObject objectsRoot {"hint":"Parent of the grabbable objects (children named apple, cup, plate, bowl, spoon)"}'
     - // @input SceneObject bean
+    - '// @input SceneObject buttonsRoot {"hint":"Parent of the pucks (children named Repeat, Slower, Gear)"}'

@@ -4,7 +4,7 @@
 // mesh when GrabbableObject sizes its collider from the mesh bounds.
 import { RoundedRectangle, RoundedRectBlendMode } from "UIKit.lspkg/Scripts/Visuals/RoundedRectangle/RoundedRectangle";
 import { createChildSceneObjectWithParentLayer } from "UIKit.lspkg/Scripts/Utility/SceneUtilities";
-import { bounds, buildObject, normalize } from "../../art/artMath";
+import { bounds, buildFeature, buildObject, normalize } from "../../art/artMath";
 import type { PropId, Tri } from "../../art/artMath";
 import { HOME_ROTATION_DEG } from "../../core/layout";
 import type { ObjectId } from "../../core/orders";
@@ -32,6 +32,10 @@ export class PropMeshes extends BaseScriptComponent {
   @input
   bean: SceneObject;
 
+  @input
+  @hint("Parent of the pucks (children named Repeat, Slower, Gear)")
+  buttonsRoot: SceneObject;
+
   onAwake(): void {
     if (!this.material || !this.objectsRoot || !this.bean) {
       print("[naredim] PropMeshes: inputs not wired; keeping the proxy meshes");
@@ -45,6 +49,44 @@ export class PropMeshes extends BaseScriptComponent {
       }
     }
     this.apply(this.bean, "bean", 0);
+    this.addFace(this.bean);
+    if (this.buttonsRoot) {
+      const pucks: Record<string, PropId> = { Repeat: "repeat", Slower: "slower", Gear: "gear" };
+      for (let i = 0; i < this.buttonsRoot.getChildrenCount(); i++) {
+        const so = this.buttonsRoot.getChild(i);
+        if (pucks[so.name]) this.apply(so, pucks[so.name], 0);
+      }
+    }
+  }
+
+  // The bean's face (design system TutorBean): two dot eyes and a mouth, black (holes on the
+  // glasses), on the side facing the eye and tilted up a little. The director animates them:
+  // BeanMouth opens with the voice, BeanEyeL/R squint happily on praise.
+  private addFace(bean: SceneObject): void {
+    const p = bean.getTransform().getLocalPosition();
+    const yaw = Math.atan2(EYE_LOCAL.x - p.x, EYE_LOCAL.z - p.z);
+    const mesh = toMesh(buildFeature());
+    const radii = { x: 2.5, y: 2, z: 2 }; // the bean pebble's half sizes (art/artMath.ts)
+    const feature = (name: string, dYaw: number, elev: number, scale: vec3) => {
+      const a = yaw + dYaw;
+      const d = normalize({ x: Math.sin(a) * Math.cos(elev), y: Math.sin(elev), z: Math.cos(a) * Math.cos(elev) });
+      // the point on the ellipsoid surface in direction d, sunk a little so the feature reads as painted on
+      const t = 0.93 / Math.hypot(d.x / radii.x, d.y / radii.y, d.z / radii.z);
+      const so = global.scene.createSceneObject(name);
+      so.setParent(bean);
+      so.layer = bean.layer;
+      const rmv = so.createComponent("Component.RenderMeshVisual") as RenderMeshVisual;
+      rmv.mesh = mesh;
+      rmv.mainMaterial = this.material;
+      const ft = so.getTransform();
+      ft.setLocalPosition(new vec3(d.x * t, d.y * t, d.z * t));
+      ft.setLocalRotation(quat.angleAxis(a, vec3.up()));
+      ft.setLocalScale(scale);
+    };
+    const UP = (20 * Math.PI) / 180;
+    feature("BeanEyeL", -0.42, UP + 0.32, new vec3(0.3, 0.42, 0.3));
+    feature("BeanEyeR", 0.42, UP + 0.32, new vec3(0.3, 0.42, 0.3));
+    feature("BeanMouth", 0, UP - 0.12, new vec3(0.55, 0.12, 0.3));
   }
 
   private apply(so: SceneObject, id: PropId, yawDeg: number): void {
