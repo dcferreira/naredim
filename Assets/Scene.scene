@@ -886,23 +886,6 @@
     - !<own> 54130007-65c1-48d3-b9df-0866d8112e01
   Components:
     []
-- !<ScriptComponent/3dc3a7e0-2b77-418a-858d-8f19ecaa422a>
-  PrefabRemaps:
-    []
-  Name: LayoutCheck
-  Enabled: true
-  ScriptAsset: !<reference> 84c3300c-0856-4eb5-842e-01d4ef34d4f2
-  ScriptInputsDefault:
-    {}
-  ScriptTypesDefault:
-    {}
-  ScriptInputs:
-    "":
-      camera: !<reference.Camera> 00000000-0000-0065-0000-000000000065
-      delay: 1.200000
-  ScriptTypes:
-    "":
-      {}
 - !<SceneObject/3de2c7ea-1525-465a-9056-68565a4014a7>
   PrefabRemaps:
     []
@@ -1184,7 +1167,6 @@
     - !<own> a9a773ac-81ae-4826-a796-eea924f97680
   Components:
     - !<own> 180eb906-86bd-40dd-9110-642cdc25b81c
-    - !<own> 3dc3a7e0-2b77-418a-858d-8f19ecaa422a
     - !<own> aac0b99c-6fd2-46b5-92d9-fd3e9df04d25
     - !<own> 887b46b6-a986-4439-8834-9d95a2d49dbe
 - !<ScriptComponent/64f27597-c99d-4c59-8a08-05459cc2258d>
