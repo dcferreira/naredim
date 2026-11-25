@@ -41,10 +41,20 @@ export class Hints {
   private ring: { so: SceneObject; rect: RoundedRectangle; target: HintTarget } | null = null;
   private clock = 0;
 
+  private font: Font | null = null;
+
   constructor(
     private root: SceneObject,
     private camera: Camera,
-  ) {}
+  ) {
+    // Fredoka (design system typography). Loaded here, not at module load, so a missing
+    // asset leaves the default font instead of taking the hints down.
+    try {
+      this.font = requireAsset("../../Fonts/Fredoka.ttf") as Font;
+    } catch {
+      print(`[naredim] WARNING Fredoka not found; tags use the default font`);
+    }
+  }
 
   showTags(targets: HintTarget[], words: string[]): void {
     this.hideTags();
@@ -53,9 +63,15 @@ export class Hints {
       const textSo = createChildSceneObjectWithParentLayer("TagText", root);
       textSo.getTransform().setLocalPosition(new vec3(0, 0, 0.1));
       const text = textSo.createComponent("Component.Text") as Text;
+      if (this.font) text.font = this.font;
       text.size = TEXT_SIZE;
       text.text = words[i];
       text.textFill.color = CREAM;
+      // The imported Fredoka is the 400 weight; a thin outline in the same cream gives the
+      // 600 stroke the design asks for on an additive display (it adds no visible edge).
+      text.outlineSettings.enabled = true;
+      text.outlineSettings.fill.color = CREAM;
+      text.outlineSettings.size = 0.2; // a strength from 0 to 1, not a length
       text.horizontalAlignment = HorizontalAlignment.Center;
       text.verticalAlignment = VerticalAlignment.Center;
       const box = text.getBoundingBox();

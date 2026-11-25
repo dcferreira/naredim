@@ -12,6 +12,8 @@ import {
   OBJECT_SPECS,
   PLATE_WELL,
   buildFeature,
+  prism,
+  REPEAT_ARC_END,
   tube,
 } from "../../Assets/Scripts/art/artMath";
 
@@ -206,5 +208,35 @@ describe("bean face features", () => {
     const b = bounds(f);
     expect(b.max.x - b.min.x).toBeCloseTo(2, 1); // unit radius, scaled per feature in the scene
     for (const t of f) expect(t.color).toEqual({ r: 0, g: 0, b: 0 });
+  });
+});
+
+describe("prism (the Repeat arrowhead)", () => {
+  it("extrudes a flat triangle into a closed solid with outward faces", () => {
+    const tris = prism([{ x: 0, z: 0 }, { x: 2, z: 0 }, { x: 0, z: 2 }], -0.1, 0.1);
+    expect(tris.length).toBe(2 + 3 * 2);
+    const c = { x: 2 / 3, y: 0, z: 2 / 3 };
+    for (const t of tris) {
+      const m = { x: (t.p[0].x + t.p[1].x + t.p[2].x) / 3 - c.x, y: (t.p[0].y + t.p[1].y + t.p[2].y) / 3 - c.y, z: (t.p[0].z + t.p[1].z + t.p[2].z) / 3 - c.z };
+      expect(t.n.x * m.x + t.n.y * m.y + t.n.z * m.z).toBeGreaterThan(0);
+      // and the vertices themselves wind counter-clockwise around that normal (front face outward)
+      const e1 = { x: t.p[1].x - t.p[0].x, y: t.p[1].y - t.p[0].y, z: t.p[1].z - t.p[0].z };
+      const e2 = { x: t.p[2].x - t.p[0].x, y: t.p[2].y - t.p[0].y, z: t.p[2].z - t.p[0].z };
+      const cr = { x: e1.y * e2.z - e1.z * e2.y, y: e1.z * e2.x - e1.x * e2.z, z: e1.x * e2.y - e1.y * e2.x };
+      expect(cr.x * t.n.x + cr.y * t.n.y + cr.z * t.n.z).toBeGreaterThan(0);
+    }
+  });
+
+  it("gives the Repeat icon a pointed head: it reaches well past the arc's open end, along the arc", () => {
+    const holes = buildObject("repeat", { x: 0, y: 0.6, z: 0.8 }).filter((t) => t.part === "hole");
+    // The arc (radius 2) runs toward increasing angle and ends at this angle.
+    const aEnd = REPEAT_ARC_END;
+    const end = { x: 2 * Math.cos(aEnd), z: 2 * Math.sin(aEnd) };
+    const along = { x: -Math.sin(aEnd), z: Math.cos(aEnd) }; // direction of travel at the end
+    const nearEnd = holes.flatMap((t) => t.p).filter((v) => Math.hypot(v.x - end.x, v.z - end.z) < 1.4);
+    const reach = Math.max(...nearEnd.map((v) => (v.x - end.x) * along.x + (v.z - end.z) * along.z));
+    expect(reach).toBeGreaterThan(1.05); // a round dot (radius 0.75, just past the end) reaches about 0.95
+    const far = Math.max(...holes.flatMap((t) => t.p.map((v) => Math.hypot(v.x, v.z))));
+    expect(far).toBeLessThan(3.6); // still on the puck's flat top, inside its bevel
   });
 });

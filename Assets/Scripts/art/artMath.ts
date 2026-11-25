@@ -445,13 +445,49 @@ function puckDisc(radius: number): RawTri[] {
   );
 }
 
+// The Repeat arc: about 274 degrees, leaving room for the arrowhead in the gap.
+export const REPEAT_ARC_START = Math.PI / 2 + 0.75;
+export const REPEAT_ARC_END = Math.PI / 2 + 2 * Math.PI - 0.75;
+
+// A flat convex polygon (counter-clockwise seen from above, in x/z) extruded from y0 to y1.
+export function prism(poly: Array<{ x: number; z: number }>, y0: number, y1: number): RawTri[] {
+  const out: RawTri[] = [];
+  const cx = poly.reduce((a, p) => a + p.x, 0) / poly.length;
+  const cz = poly.reduce((a, p) => a + p.z, 0) / poly.length;
+  const at = (p: { x: number; z: number }, y: number): V3 => ({ x: p.x, y, z: p.z });
+  for (let i = 1; i < poly.length - 1; i++) {
+    for (const t of [
+      tri(at(poly[0], y1), at(poly[i], y1), at(poly[i + 1], y1), { x: 0, y: 1, z: 0 }),
+      tri(at(poly[0], y0), at(poly[i], y0), at(poly[i + 1], y0), { x: 0, y: -1, z: 0 }),
+    ])
+      if (t) out.push(t);
+  }
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i];
+    const b = poly[(i + 1) % poly.length];
+    const ref = { x: (a.x + b.x) / 2 - cx, y: 0, z: (a.z + b.z) / 2 - cz };
+    for (const t of [tri(at(a, y0), at(b, y0), at(b, y1), ref), tri(at(a, y0), at(b, y1), at(a, y1), ref)]) if (t) out.push(t);
+  }
+  return out;
+}
+
 function repeatPieces(): Piece[] {
-  // A circular arrow: 300 degrees of arc and a round arrowhead at its end.
+  // A circular arrow: an open arc and an arrowhead at its end, pointing on along the arc.
   const r = 2;
-  const end = (-Math.PI * 2) / 12;
-  const stroke = iconStroke(arc(r, Math.PI / 6 + Math.PI / 2, Math.PI / 2 + 2 * Math.PI - Math.PI / 6, 30), 0.8, PUCK_TOP);
-  const headAt = { x: r * Math.cos(Math.PI / 2 + end + 0.1), y: 0, z: r * Math.sin(Math.PI / 2 + end + 0.1) };
-  const head = place(sphere(4, 10), { x: 0.75, y: 0.2, z: 0.75 }, { x: headAt.x, y: PUCK_TOP + 0.03, z: headAt.z });
+  const stroke = iconStroke(arc(r, REPEAT_ARC_START, REPEAT_ARC_END, 30), 0.8, PUCK_TOP);
+  const a = REPEAT_ARC_END;
+  const end = { x: r * Math.cos(a), z: r * Math.sin(a) };
+  const out = { x: Math.cos(a), z: Math.sin(a) }; // radial
+  const on = { x: -Math.sin(a), z: Math.cos(a) }; // direction of travel
+  const head = prism(
+    [
+      { x: end.x + out.x * 0.8, z: end.z + out.z * 0.8 },
+      { x: end.x + on.x * 1.3, z: end.z + on.z * 1.3 },
+      { x: end.x - out.x * 0.8, z: end.z - out.z * 0.8 },
+    ],
+    PUCK_TOP - 0.02,
+    PUCK_TOP + 0.13, // as high as the flattened strokes
+  );
   return [
     { tris: puckDisc(4), part: "body", palette: PALETTES.repeat },
     { tris: [...stroke, ...head], part: "hole" },
