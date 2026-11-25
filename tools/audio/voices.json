@@ -1,0 +1,38 @@
+{
+ "_comment": "Voices for tools/audio/gen_tts.py. The piper-voices revision is pinned so a regeneration fetches the same models; onnx files are verified by sha256.",
+ "repo": "rhasspy/piper-voices",
+ "revision": "5ec43b186ef915a195d3ddbcfd9916e76c503c3f",
+ "slow_length_scale": 1.6,
+ "voices": {
+  "en": {
+   "name": "en_US-kathleen-medium",
+   "path": "en/en_US/kathleen/medium",
+   "licence": "CC0",
+   "onnx_sha256": "173115e17ff8efb7aa895a4957fb0bccf7c6d9048d82f8c5821902a68f959cc3",
+   "config_sha256": "9cb87b28715abfe6d73a70df52283fe29849950ecce74d2c36556db91d93c124"
+  },
+  "sl": {
+   "name": "sl_SI-artur-medium",
+   "path": "sl/sl_SI/artur/medium",
+   "licence": "CC-BY-4.0",
+   "attribution": "Artur Slovenian TTS studio dataset (ppisljar/artur_studio_tts), voice trained by @ppisljar",
+   "onnx_sha256": "9222ed93ef425524ad4be0b083369af8ea8db18455576a6016b154192f4ed38c",
+   "config_sha256": "741283430f1fa2be5c61717c6f1fe795a7b9f537491927340dd12f90f3b3cc04"
+  },
+  "pt": {
+   "name": "pt_PT-tugão-medium",
+   "path": "pt/pt_PT/tugão/medium",
+   "licence": "CC0",
+   "onnx_sha256": "f90d87efaa88ba0d24018f7e74a0ea3feeddeb407bf46332322a3824e9451219",
+   "config_sha256": "511b014b3baeeb7dabc0c96b35ebdc1a039e9436f6912ec94cd85e6a7a6a533e"
+  },
+  "de": {
+   "name": "de_DE-thorsten-medium",
+   "path": "de/de_DE/thorsten/medium",
+   "licence": "CC0",
+   "onnx_sha256": "fd270eb3d1ebf91d763f8a0f949b1b1bebdfefaea18c3aaf8577dd34536e064f",
+   "config_sha256": "e5bb7410dcbbcc0be6f4544f6bc66612b315ab5cb3099ec44bb46d860bc7cca9"
+  }
+ },
+ "engine": "piper-tts==1.8.0"
+}

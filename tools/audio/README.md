@@ -2,8 +2,8 @@
 
 Everything under `Assets/Audio/` and `Assets/Scripts/lens/audioClips.ts` is generated here.
 The text of every spoken line lives in one place: `CLIP_TEXT` in `Assets/Scripts/core/orders.ts`.
-Change a line there and re-render it with `--lang <l> --id <id>` (the placeholder generator renders
-all 116 clips without those flags, and re-rendered mp3s are not guaranteed to be byte-identical).
+Change a line there and run `gen_tts.py`: it renders only the clips whose text changed. (The
+placeholder generator renders all 116 clips and refuses to run once the real clips exist.)
 
 | Command | Does |
 |---|---|
@@ -17,3 +17,41 @@ mono, 22.05 kHz) is set in one file, `format.json`.
 
 `gen_sfx.mjs` finds the synthesis engine in the installed ls-clad plugin; set `AUDIO_ENGINE` to
 point at another copy of its `skills/build-sfx/tools` directory.
+
+## Real clips (Piper)
+
+`gen_tts.py` replaces the placeholders with Piper (local neural TTS, CPU) clips. Voices and the pinned
+piper-voices revision are in `voices.json`; the models are downloaded into `tools/audio/models/`
+(gitignored) and checked against the sha256 recorded there.
+
+```sh
+uv tool install piper-tts==1.8.0         # puts `piper` on PATH; the pinned version is checked before rendering
+# or, a project venv (used in preference when present):
+#   uv venv tools/audio/.venv && uv pip install --python tools/audio/.venv/bin/python -r tools/audio/requirements.txt
+python3 tools/audio/gen_tts.py            # renders only the clips whose text/voice/settings changed
+python3 tools/audio/gen_tts.py --list     # what would be rendered
+python3 tools/audio/gen_tts.py --lang sl --id o03 --force
+python3 tools/audio/gen_table.py && python3 tools/audio/check_clips.py
+python3 -m unittest discover -s tools/audio -p 'test_*.py'   # manifest logic, fake synthesizer
+```
+
+Slow takes are separate syntheses at length scale 1.6 (`slow_length_scale` in `voices.json`), never
+time-stretched. Piper stretches the phonemes but not the pauses, so 1.33 (the nominal 0.75x speed)
+gave takes only 1.06-1.31x longer than the normal ones; at 1.6 every slow take passes the 1.2x gate.
+`tools/audio/.manifest.json` (committed) records each clip's fingerprint (engine version, voice,
+model and config hashes, speed, format, filter, text); fix a line in `orders.ts`, rerun, and only that
+clip is rendered again. Piper is stochastic, so a re-rendered clip is not byte-identical. Clips are
+written to a temporary file, checked and moved into place, and the manifest is saved after each clip.
+
+Known limit: loudness is levelled per clip with a single-pass `loudnorm`, so integrated loudness
+varies between roughly -22 and -17 LUFS across the 116 clips (medians about -18.5). A two-pass
+`loudnorm` would tighten it.
+
+## Credits
+
+- Slovene voice `sl_SI-artur-medium`: Artur Slovenian TTS studio dataset (ppisljar/artur_studio_tts),
+  voice trained by @ppisljar, licensed CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/).
+- Portuguese `pt_PT-tugão-medium`, German `de_DE-thorsten-medium` (Thorsten-Voice) and English
+  `en_US-kathleen-medium`: CC0.
+- Voices are from https://huggingface.co/rhasspy/piper-voices (revision pinned in `voices.json`).
+

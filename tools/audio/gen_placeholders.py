@@ -2,10 +2,10 @@
 
     python3 tools/audio/gen_placeholders.py [--texts FILE] [--lang sl] [--id o03]
 
-Normal takes use `-r 220`; `_slow` takes use `-r 120` (design §5).
+Normal takes use `-r 220`; `_slow` takes use `-r 120` (design §5). The real clips come from
+gen_tts.py; this refuses to run once tools/audio/.manifest.json exists, unless --overwrite-real.
 """
 import argparse
-import json
 import subprocess
 import sys
 import tempfile
@@ -39,7 +39,13 @@ def main():
     ap.add_argument("--texts")
     ap.add_argument("--lang", choices=LANGS)
     ap.add_argument("--id")
+    ap.add_argument("--overwrite-real", action="store_true",
+                    help="allow replacing Piper clips (tools/audio/.manifest.json exists)")
     args = ap.parse_args()
+    manifest = Path(__file__).with_name(".manifest.json")
+    if manifest.exists() and not args.overwrite_real:
+        sys.exit("tools/audio/.manifest.json exists: the clips are real Piper recordings. "
+                 "Use gen_tts.py, or pass --overwrite-real to replace them with placeholders.")
     texts = load_texts(args.texts)
     missing = []
     for lang in [args.lang] if args.lang else LANGS:
