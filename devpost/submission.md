@@ -27,7 +27,7 @@ Naredim is a five-minute session at a virtual kitchen table at real size. A smal
 
 ## How we built it
 - **Lens Studio 5.25** for Spectacles, TypeScript, **Spectacles Interaction Kit** (grab and drop, hover highlight, the mouse as a hand in the preview) and **UI Kit** (the language panel), with the **CLAD** agent skills for Lens Studio.
-- **An engine-free core.** All rules (order sequence, take/put/two-step logic, the hint ladder, the recap, the 15 s repeat, drop resolution, language switching) are plain TypeScript in `Assets/Scripts/core/`, driven by `tick(dt)` and answering with plain commands. Thin adapters in `Assets/Scripts/lens/` run those commands in the scene. Because the core has no Lens Studio dependency, 109 node tests (`tools/logic`, `npm test`) run whole sessions in a second.
+- **An engine-free core.** All rules (order sequence, take/put/two-step logic, the hint ladder, the recap, the 15 s repeat, drop resolution, language switching) are plain TypeScript in `Assets/Scripts/core/`, driven by `tick(dt)` and answering with plain commands. Thin adapters in `Assets/Scripts/lens/` run those commands in the scene. Because the core has no Lens Studio dependency, 116 node tests (`tools/logic`, `npm test`) run whole sessions in a second.
 - **Art from code.** The plate, bowl, cup, apple, spoon, bean and buttons are generated at lens start with MeshBuilder in a chunky "Bean Buddies" toon style: three-band cel shading baked into vertex colours, no outlines, dark details as holes (black renders transparent on the additive display, so a hole is the honest way to draw a dark detail).
 - **Voices from code.** All 116 spoken clips (29 lines in 4 languages) are rendered locally with **Piper** neural text to speech from one text file, `core/orders.ts`. Fixing a translation is one edit and one command that re-renders only the changed line. Voices: English Kathleen, German Thorsten and Portuguese Tugão (CC0), Slovene Artur (CC-BY-4.0, credited in the README).
 - **LEAF tests, falsified.** Six LEAF scenarios cover the brief's five done criteria and all pass in the preview. We broke the lens on purpose four ways (an object not placed, a wrong drop gliding home, hints never shown, speech never played) and checked that the right scenarios fail each time.
@@ -49,7 +49,7 @@ Naredim is a five-minute session at a virtual kitchen table at real size. A smal
 TPR is a classic beginner method, not a proven route to fluency, and we claim no learning results.
 
 ## Built with
-Lens Studio 5.25, TypeScript, Spectacles Interaction Kit, UI Kit, LEAF, Piper TTS, vitest, the CLAD agent skills.
+Lens Studio 5.25, TypeScript, Spectacles Interaction Kit, UI Kit, LEAF, Piper TTS, Fredoka (SIL OFL), vitest, the CLAD agent skills.
 
 ## Credits
 Slovene voice `sl_SI-artur-medium`: Artur Slovenian TTS studio dataset (ppisljar/artur_studio_tts), voice trained by @ppisljar, licensed CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/). English, Portuguese and German voices: CC0. Details: `tools/audio/README.md`.
@@ -61,7 +61,7 @@ Timings are targets. After the table pops in (0.6 s), the first order plays abou
 
 | Time | Shot | Notes |
 |---|---|---|
-| 0:00–0:10 | Title card "Naredim: learn a language by acting it out", cut to the table popping in and the bean speaking order 1 (*Take the apple*). | Start view. Pop-in is 0.6 s; the order starts at 1.6 s. |
+| 0:00–0:10 | Open on the table popping in with the real Naredim wordmark floating over the plate, then the bean speaking order 1 (*Take the apple*). Add the line "Naredim: learn a language by acting it out" as a caption or a short title card. | Start view. Pop-in is 0.6 s; the wordmark is on screen for 2.5 s (it fades out over 0.5 s); the order starts at 1.6 s, under the wordmark. |
 | 0:10–0:25 | Why glasses: real-size objects, your hands, your kitchen. **Name the difference from WordRoom: hear and act, not look and pick.** | Voice-over over the table. Say it: no quiz panel, no text, an audio command you act out. |
 | 0:25–1:10 | English, two take orders and two put orders: *Take the apple* (chime, "Well done!", sparkle and bean hop the moment you grab it; let go and it glides home), *Take the cup*, cut to *Put the apple on the plate* and *Put the spoon in the cup* (the spoon snaps in, tilted). | The orders always run in the same order (orders 1, 2, then 6 and 7 here), so cut over orders 3 to 5. Let one reward play out in full. Show the bean's mouth moving while it speaks. |
 | 1:10–1:40 | Wrong drops: on *Put the apple in the bowl* (order 8), drop the apple on the table: nothing happens. Drop it on the plate: that is the second wrong drop, and the order replays slowly; the third shows word tags (apple, bowl); the fourth makes the apple glow and rings the bowl. Then drop it in the bowl: success. | A fresh order, so the ladder starts at zero. Tags and glow clear on success. |
