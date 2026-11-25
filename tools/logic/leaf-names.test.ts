@@ -21,6 +21,10 @@ const isSceneObject = (n: string) =>
 // once "PanelSurface" is in Scene.scene, ALL of them must be. Until then the check is
 // reported as todo, never as passed.
 const M2_NAMES = ["Gear", "PanelSurface", "Lang_sl"];
+// Level 2 names (naredim-scene, 25 Nov): the level buttons are in Scene.scene once its package
+// lands; the rings are made at run time by Hints.ts.
+const L2_BUTTONS = ["Level_1", "Level_2"];
+const L2_RUNTIME = ["Ring_zone", "Ring_bean"];
 const M2_LANDED = isSceneObject("PanelSurface");
 
 const REQUIRED = [
@@ -30,6 +34,9 @@ const REQUIRED = [
   { file: "Criterion2Scenario.ts", cls: "Criterion2Scenario" },
   { file: "Criterion3Scenario.ts", cls: "Criterion3Scenario" },
   { file: "Criterion4Scenario.ts", cls: "Criterion4Scenario" },
+  { file: "Criterion6Scenario.ts", cls: "Criterion6Scenario" },
+  { file: "Criterion7Scenario.ts", cls: "Criterion7Scenario" },
+  { file: "Criterion8Scenario.ts", cls: "Criterion8Scenario" },
 ];
 
 function leafFiles(): string[] {
@@ -60,11 +67,24 @@ describe("scene object names the scenarios use", () => {
     for (const f of files) {
       for (const m of read(f).matchAll(lookup)) {
         seen++;
-        const ok = [...NAMES, ...M2_NAMES].includes(m[1]) || runtime.test(m[1]);
+        const ok = [...NAMES, ...M2_NAMES, ...L2_BUTTONS].includes(m[1]) || runtime.test(m[1]);
         expect(ok, `${f}: unknown scene object "${m[1]}"`).toBe(true);
       }
     }
     expect(seen, "no scene lookups found: the check would pass vacuously").toBeGreaterThan(0);
+  });
+
+  it("the names in the L2_NAMES block of NaredimLeafSupport.ts are known Level 2 names", () => {
+    const block = read("NaredimLeafSupport.ts").match(/export const L2_NAMES = \{([\s\S]*?)\n\}/);
+    expect(block, "no L2_NAMES block").not.toBeNull();
+    const names = [...(block as RegExpMatchArray)[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+    expect(names.length, "the L2_NAMES block holds no names").toBeGreaterThan(5);
+    const known = [...NAMES, ...M2_NAMES, ...L2_BUTTONS, ...L2_RUNTIME];
+    for (const n of names) expect(known, `L2_NAMES has an unknown name "${n}"`).toContain(n);
+  });
+
+  it("the level buttons are SceneObjects in Scene.scene", () => {
+    for (const n of L2_BUTTONS) expect(isSceneObject(n), `no SceneObject "${n}" in Scene.scene`).toBe(true);
   });
 
   it("the runtime names are the ones Hints.ts and Wordmark.ts create", () => {
@@ -87,6 +107,9 @@ describe("scenarios assert the scene, not only the probe", () => {
     "Criterion3Scenario.ts": ["untilShown(", "tagWord(", "untilGone(", "sceneHeight(", "untilSpeech(true"],
     "Criterion4Scenario.ts": ["untilSpeech(false", "untilSpeech(true"],
     "Criterion5Scenario.ts": ["PanelSurface", "tagWord(", "untilShown(", "untilGone(", "untilSpeech(true"],
+    "Criterion6Scenario.ts": ["untilSceneAt(", "expectSceneAt(", "untilAllHome(", "untilShown(", "untilGone(", "untilSpeech(true"],
+    "Criterion7Scenario.ts": ["untilSceneAt(", "expectSceneAt(", "untilSpeech(true"],
+    "Criterion8Scenario.ts": ["untilAllHome(", "PanelSurface", "untilHidden(", "untilHeld("],
   };
   for (const [file, needles] of Object.entries(SCENE_EFFECT)) {
     it(`${file} checks the scene (${needles.join(", ")})`, () => {

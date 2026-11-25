@@ -4,10 +4,13 @@
 // the session state and the command log, read through the director's read-only probe.
 // They drive the lens the way a hand does (drag, pinch a puck), never through the probe.
 import type {Command} from "../core/commands"
-import type {ObjectId, Order} from "../core/orders"
-import {levelOrders} from "../core/orders"
+import type {Level, ObjectId, Order, Rel} from "../core/orders"
+import {OBJECT_IDS, levelOrders} from "../core/orders"
+import type {Pos} from "../core/layout"
+import {FIXTURES, FOOTPRINT_R, RELATION_ZONE, homeFor} from "../core/layout"
 import type {SessionState} from "../core/session"
 import {NaredimDirector} from "../lens/NaredimDirector"
+import {GrabbableObject} from "../lens/GrabbableObject"
 import {DefaultLeafInteractor} from "Leaf.lspkg/Interactors/interactor/DefaultLeafInteractor"
 import {findInteractableByName} from "Leaf.lspkg/Interactors/InteractableUtils"
 import {Button} from "UIKit.lspkg/Scripts/Components/Button/Button"
@@ -53,6 +56,11 @@ export function probe(): Probe {
   return director.getProbe()
 }
 
+/** The lens's own view of whether a prop is in the hand (GrabbableObject.isHeld). */
+function heldNow(objectName: string): boolean {
+  return (findSceneObjectByName(objectName).getComponent(GrabbableObject.getTypeName()) as unknown as GrabbableObject).isHeld()
+}
+
 export class NaredimLeafInteractor extends DefaultLeafInteractor {
   // Fail with an error naming the awaited event, instead of waiting for the scenario timeout.
   eventTimeoutMs = 10000
@@ -67,13 +75,24 @@ export class NaredimLeafInteractor extends DefaultLeafInteractor {
    * object's world position and the target (height ignored: the object lands straight down).
    * Closed loop, so it also absorbs the manipulation's own filtering and stretch.
    */
+  /** When set, a drag must have picked up exactly the named object (the lens's own isHeld says so):
+   *  a grab that aimed through an occluder at another prop fails here instead of going unseen. */
+  assertHeld = false
+
   async dropAt(objectName: string, x: number, d: number): Promise<void> {
     const target = findInteractableByName(objectName)
     if (!target) throw new Error(`"${objectName}" has no Interactable (or is disabled)`)
+    let wrongGrab = ""
+    let checked = false
     const root = findSceneObjectByName("Naredim").getTransform()
     const here = target.getSceneObject().getTransform()
     const goal = root.getWorldTransform().multiplyPoint(new vec3(x, here.getLocalPosition().y, -d))
     const stopSteering = target.onDragUpdate.add(() => {
+      if (this.assertHeld && !checked) {
+        checked = true
+        const held = OBJECT_IDS.filter((id) => heldNow(id))
+        if (held.join(",") !== objectName) wrongGrab = `grabbed [${held.join(",")}] instead of ${objectName}`
+      }
       const err = goal.sub(here.getWorldPosition())
       const step = new vec3(err.x, 0, err.z).uniformScale(STEER_GAIN)
       this.startPoint = this.startPoint.add(step)
@@ -84,6 +103,7 @@ export class NaredimLeafInteractor extends DefaultLeafInteractor {
     } finally {
       stopSteering()
     }
+    if (wrongGrab) throw new Error(wrongGrab)
     await sleep(200)
   }
 
@@ -437,5 +457,161 @@ export async function startAt(hand: NaredimLeafInteractor, n: number): Promise<v
   for (const o of levelOrders(1).slice(0, n - 1)) {
     await solveOrder(hand, o)
     await untilOrder(Number(o.id.slice(1)) + 1)
+  }
+}
+
+// ===========================================================================
+// Level 2 helpers (c6-c8). A separate region on purpose: additive only.
+// ===========================================================================
+
+/** Scene names the Level 2 scenarios look up (from naredim-scene, 25 Nov); one place to change. */
+export const L2_NAMES = {
+  gear: "Gear",
+  panel: "PanelSurface",
+  levelButton: {1: "Level_1", 2: "Level_2"} as Record<Level, string>,
+  zoneRing: "Ring_zone",
+  beanRing: "Ring_bean",
+  bean: "Bean",
+}
+
+/** Table-frame point `side` (+1/-1) of the reference, in the middle of a relation zone.
+ *  Built from the design numbers in core/layout (footprint R, gap 2..14), not from the resolver,
+ *  so the scenario does not use the code under test as its own oracle. */
+export function relationPoint(rel: Rel, ref: Pos, refId: ObjectId, side: 1 | -1 = 1): Pos {
+  const mid = FOOTPRINT_R[refId] + (RELATION_ZONE.gapMin + RELATION_ZONE.gapMax) / 2
+  if (rel === "nextTo") return {x: ref.x + side * mid, d: ref.d}
+  if (rel === "behind") return {x: ref.x, d: ref.d + mid}
+  if (rel === "inFrontOf") return {x: ref.x, d: ref.d - mid}
+  throw new Error(`no zone for relation ${rel}`)
+}
+
+/** The opposite side of a front/behind relation: a drop that is wrong for `rel`. */
+export function wrongSidePoint(rel: Rel, ref: Pos, refId: ObjectId): Pos {
+  return relationPoint(rel === "behind" ? "inFrontOf" : "behind", ref, refId)
+}
+
+/** A spot beside the bean, inside the give disc (3 cm off its centre, nowhere near the 9 cm rim). */
+export function beanSpot(): Pos {
+  return {x: FIXTURES.bean.x + 3, d: FIXTURES.bean.d + 3}
+}
+
+/** Expected resting place of every prop at the level's home, in the table frame. */
+export const homePos = (level: Level, id: ObjectId): Pos => homeFor(level)[id]
+
+/** Wait until the object really is within `tol` cm of (x, d) in the scene. */
+export async function untilSceneNear(objectName: string, x: number, d: number, tol: number, timeoutMs: number = STEP_MS): Promise<void> {
+  await waitUntil(
+    () => {
+      const p = sceneTablePos(objectName)
+      return Math.abs(p.x - x) <= tol && Math.abs(p.d - d) <= tol
+    },
+    timeoutMs,
+    () => {
+      const p = sceneTablePos(objectName)
+      return `${objectName} is at x ${p.x.toFixed(1)}, d ${p.d.toFixed(1)}; expected x ${x.toFixed(1)}, d ${d.toFixed(1)} (+-${tol} cm)`
+    },
+  )
+}
+
+/** Every prop is at the level's home (within `tol` cm) in the SCENE, not just in core's books. */
+export async function untilAllHome(level: Level, tol: number = 1, timeoutMs: number = STEP_MS): Promise<void> {
+  for (const id of OBJECT_IDS) {
+    const h = homePos(level, id)
+    await untilSceneNear(id, h.x, h.d, tol, timeoutMs)
+  }
+}
+
+/** The panel is shown (open) or hidden: PanelSurface's own enabled flag, as c5 reads it. */
+export const panelShown = (): boolean => findSceneObjectByName(L2_NAMES.panel).enabled
+
+/** Gear -> the panel is open AND at full size (a button pressed during the 0.22 s open animation is ignored). */
+export async function openLevelPanel(hand: NaredimLeafInteractor): Promise<void> {
+  await hand.press(L2_NAMES.gear)
+  await until("the panel open", panelShown)
+  await until("the panel at full size", () => Math.abs(findSceneObjectByName(L2_NAMES.panel).getTransform().getLocalScale().x - 1) < 0.001, 1000)
+}
+
+/** With the panel open: press the level button; waits for the panel to close and core to report the level. */
+export async function pickLevel(hand: NaredimLeafInteractor, level: Level): Promise<void> {
+  await hand.pinch(L2_NAMES.levelButton[level])
+  await until(`level ${level} picked and the panel closed`, () => probe().state().level === level && !probe().state().panelOpen)
+  await waitUntil(() => !panelShown(), STEP_MS, () => "the panel is still shown after the level pick")
+}
+
+export async function chooseLevel(hand: NaredimLeafInteractor, level: Level): Promise<void> {
+  await openLevelPanel(hand)
+  await pickLevel(hand, level)
+}
+
+/** Wait until the lens itself says the object is in the hand (GrabbableObject.isHeld), or, with
+ *  `held` false, that it is not. */
+export async function untilHeld(objectName: string, held: boolean = true, timeoutMs: number = STEP_MS): Promise<void> {
+  await waitUntil(() => heldNow(objectName) === held, timeoutMs, () => `${objectName} is ${held ? "not held" : "still held"}`)
+}
+
+/** Order `id` (e.g. "o14") is active and spoken, counting only clips played after log index `since`. */
+export async function untilOrderId(id: string, since: number): Promise<void> {
+  await until(`order ${id} spoken`, () => {
+    const p = probe()
+    return p.state().orderId === id && p.state().phase === "order" && clipIds(p.log().slice(since)).indexOf(id) >= 0
+  })
+}
+
+/** The sfx AudioComponent (the Bean's second one; the first is speech). */
+export function sfxAudio(): AudioComponent {
+  const audios = findSceneObjectByName("Bean").getComponents("Component.AudioComponent") as AudioComponent[]
+  if (audios.length < 2) throw new Error("the Bean has no second (sfx) AudioComponent")
+  return audios[1]
+}
+
+/** Watch an AudioComponent frame by frame: `heard()` is true once it was seen playing. Short chimes
+ *  are over before a poll after the drop would see them, so start this BEFORE the drop. */
+export function watchAudio(audio: () => AudioComponent): {heard(): boolean; stop(): void} {
+  let on = true
+  let seen = false
+  const loop = async () => {
+    while (on) {
+      if (audio().isPlaying()) seen = true
+      await nextFrame()
+    }
+  }
+  loop()
+  return {
+    heard: () => seen,
+    stop() {
+      on = false
+    },
+  }
+}
+
+/** Do one level-2 order by hand: relation steps go to the middle of the reference's zone (read
+ *  from where the reference is NOW), give steps to the bean, plain steps as in solveOrder. */
+export async function solveOrderL2(hand: NaredimLeafInteractor, o: Order): Promise<void> {
+  for (const step of o.steps) {
+    const positions = probe().state().positions
+    if (step.rel === "give") {
+      const b = beanSpot()
+      await hand.dropAt(step.object, b.x, b.d)
+    } else if (step.rel && step.container) {
+      const p = relationPoint(step.rel, positions[step.container], step.container)
+      await hand.dropAt(step.object, p.x, p.d)
+    } else {
+      throw new Error(`solveOrderL2: ${o.id} has a level-1 step`)
+    }
+    await sleep(300)
+  }
+}
+
+/** From a fresh lens: pick level 2, then solve o13 ... o(n-1) by hand; stop with order `n` active. */
+export async function startAtL2(hand: NaredimLeafInteractor, n: number): Promise<void> {
+  await untilOrder(1)
+  const since = probe().log().length
+  await chooseLevel(hand, 2)
+  await untilOrderId("o13", since)
+  for (const o of levelOrders(2)) {
+    const k = Number(o.id.slice(1))
+    if (k >= n) break
+    await solveOrderL2(hand, o)
+    await untilOrderId(`o${k + 1}`, since) // level-2 clips are first played after the pick
   }
 }
