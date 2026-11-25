@@ -1,5 +1,6 @@
 // The language panel (design.md §2, §3 step 8; placed where it fits the device view):
-// four UI Kit buttons in a 2 x 2 grid over a rounded backing, joined to the gear
+// four UI Kit language buttons in a 2 x 2 grid with a narrow column of two level
+// buttons on its left, over a rounded backing, joined to the gear
 // by a thread of cream beads. The hosts are authored in the scene; this script
 // attaches the UI Kit components and reports picks. It holds no rules: the
 // director decides when it opens and what a pick does.
@@ -12,18 +13,24 @@ import { CanvasController } from "UIKit.lspkg/Scripts/Utility/CanvasController";
 import { createChildSceneObjectWithParentLayer } from "UIKit.lspkg/Scripts/Utility/SceneUtilities";
 import { RoundedRectangle, RoundedRectBlendMode } from "UIKit.lspkg/Scripts/Visuals/RoundedRectangle/RoundedRectangle";
 import { RoundedRectangleVisual } from "UIKit.lspkg/Scripts/Visuals/RoundedRectangle/RoundedRectangleVisual";
-import type { Lang } from "../core/orders";
+import type { Lang, Level } from "../core/orders";
 import { easeOutBack } from "./Tween";
 
 const LANG_ORDER: Lang[] = ["en", "sl", "pt", "de"];
 // Labels are always in their own language (design system, LanguagePanel).
 const LABELS: Record<Lang, string> = { en: "English", sl: "Slovenščina", pt: "Português", de: "Deutsch" };
+// Levels are numbers: the same in every language.
+const LEVELS: Level[] = [1, 2];
 
-const PANEL_W = 24;
-const PANEL_H = 17;
 const BUTTON_W = 10;
 const BUTTON_H = 6.5;
 const GAP = 2;
+const LEVEL_W = 5; // the level column, left of the languages: wider, not taller, so the panel fits the view
+const GRID_W = LEVEL_W + 2 * BUTTON_W + 2 * GAP;
+const GRID_H = 2 * BUTTON_H + GAP;
+const PANEL_W = GRID_W + 2;
+const PANEL_H = GRID_H + 2;
+const LANG_ONLY_W = 2 * BUTTON_W + GAP + 2; // the panel before the level column: its right edge stays put
 const LAYER_Z = 0.1; // depth separation: backing, then the button layer
 const BEADS = 5;
 const BEAD_CM = 0.8;
@@ -79,9 +86,17 @@ export class LanguagePanel extends BaseScriptComponent {
 
   // Set by the director.
   onPick: ((lang: Lang) => void) | null = null;
+  onPickLevel: ((level: Level) => void) | null = null;
 
   private uiButtons: Button[] = [];
+  private levelButtons: Button[] = [];
   private labels: ElementContent[] = [];
+  private levelLabels: ElementContent[] = []; // set to the language labels' size
+  // Buttons whose press began on a fully open panel. The pinch that opens the panel from the
+  // gear can land on the panel growing under it; only a fresh press may pick.
+  private armed = new Set<Button>();
+  private current: Lang = "en";
+  private level: Level = 1;
   private labelsSized = false;
   private labelWidths = new Map<ElementContent, number>(); // each label measured once, at the base size
   private lastWidths = new Map<ElementContent, number>(); // the previous frame's reading, for the stability check
@@ -101,7 +116,7 @@ export class LanguagePanel extends BaseScriptComponent {
     return this.built && this.surface.enabled && !this.closing;
   }
 
-  show(current: Lang): void {
+  show(current: Lang, level: Level): void {
     this.build();
     if (!this.built) return;
     if (!this.surface.enabled) this.k = 0;
@@ -109,7 +124,9 @@ export class LanguagePanel extends BaseScriptComponent {
     this.closing = false;
     this.opening = true;
     this.surface.enabled = true;
-    this.uiButtons.forEach((b, i) => (b.isOn = LANG_ORDER[i] === current));
+    this.current = current;
+    this.level = level;
+    this.markCurrent();
     this.sizeLabels();
     this.pose();
   }
@@ -164,22 +181,24 @@ export class LanguagePanel extends BaseScriptComponent {
       if (this.surface) this.surface.enabled = false;
       return;
     }
-    // The four button hosts are the grid's children Lang_en, Lang_sl, Lang_pt, Lang_de.
-    const hosts: SceneObject[] = [];
-    for (const lang of LANG_ORDER) {
-      let host: SceneObject | null = null;
-      for (let i = 0; i < this.grid.getChildrenCount(); i++) {
-        if (this.grid.getChild(i).name === `Lang_${lang}`) host = this.grid.getChild(i);
-      }
-      if (!host) {
-        print(`[naredim] LanguagePanel: no Lang_${lang} under Grid; panel disabled`);
-        this.surface.enabled = false;
-        return;
-      }
-      hosts.push(host);
+    // The button hosts are the grid's children Lang_en, Lang_sl, Lang_pt, Lang_de, Level_1, Level_2.
+    const hostNamed = (name: string): SceneObject | null => {
+      for (let i = 0; i < this.grid.getChildrenCount(); i++) if (this.grid.getChild(i).name === name) return this.grid.getChild(i);
+      return null;
+    };
+    const names = LANG_ORDER.map((l) => `Lang_${l}`).concat(LEVELS.map((l) => `Level_${l}`));
+    const missing = names.filter((n) => !hostNamed(n));
+    if (missing.length > 0) {
+      print(`[naredim] LanguagePanel: no ${missing.join(", ")} under Grid; panel disabled`);
+      this.surface.enabled = false;
+      return;
     }
+    const hosts = LANG_ORDER.map((l) => hostNamed(`Lang_${l}`) as SceneObject);
+    const levelHosts = LEVELS.map((l) => hostNamed(`Level_${l}`) as SceneObject);
     this.built = true;
-    this.home = this.surface.getTransform().getLocalPosition();
+    // The level column widens the panel to the left; the right edge (and the thread) stay put.
+    const st = this.surface.getTransform();
+    this.home = st.getLocalPosition().add(st.getLocalRotation().multiplyVec3(new vec3(-(PANEL_W - LANG_ONLY_W) / 2, 0, 0)));
     new CanvasController(this.surface).ensure(new vec2(PANEL_W, PANEL_H));
 
     const backing = this.backing.createComponent(RoundedRectangle.getTypeName()) as RoundedRectangle;
@@ -194,32 +213,35 @@ export class LanguagePanel extends BaseScriptComponent {
 
     this.grid.getTransform().setLocalPosition(new vec3(0, 0, LAYER_Z));
     const layout = this.grid.createComponent(GridLayout.getTypeName()) as GridLayout;
-    layout.width = 2 * BUTTON_W + GAP;
-    layout.height = 2 * BUTTON_H + GAP;
-    layout.templateColumns = "1fr 1fr";
+    layout.width = GRID_W;
+    layout.height = GRID_H;
+    // Children in order: Level_1, Lang_en, Lang_sl, Level_2, Lang_pt, Lang_de.
+    layout.templateColumns = `${LEVEL_W}fr ${BUTTON_W}fr ${BUTTON_W}fr`;
     layout.templateRows = "1fr 1fr";
     layout.columnGap = GAP;
     layout.rowGap = GAP;
 
     hosts.forEach((host, i) => {
       const lang = LANG_ORDER[i];
-      host.createComponent(GridItem.getTypeName());
-      const button = host.createComponent(Button.getTypeName()) as Button;
-      button.setVariant({ theme: "System3", shape: "Rectangle", style: "Secondary" });
-      button.size = new vec3(BUTTON_W, BUTTON_H, 1);
-      button.setIsToggleable(true); // "on" marks the current language
-      button.initialize();
-      this.style(button);
-      const content = addContentToElement(host, { text: LABELS[lang], textSize: 36 });
-      content.useTextColorOverride = true;
-      content.textColorOverride = CREAM;
+      const { button, content } = this.addButton(host, LABELS[lang], BUTTON_W); // "on" marks the current language
       this.labels.push(content);
       button.onTriggerUp.add(() => {
-        if (this.closing) return; // a pinch on a button that is already shrinking away
+        if (!this.pressCounts(button)) return;
         print(`[naredim] panel pick ${lang}`);
         if (this.onPick) this.onPick(lang);
       });
       this.uiButtons.push(button);
+    });
+    levelHosts.forEach((host, i) => {
+      const level = LEVELS[i];
+      const { button, content } = this.addButton(host, `${level}`, LEVEL_W); // "on" marks the current level
+      this.levelLabels.push(content);
+      button.onTriggerUp.add(() => {
+        if (!this.pressCounts(button)) return;
+        print(`[naredim] panel pick level ${level}`);
+        if (this.onPickLevel) this.onPickLevel(level);
+      });
+      this.levelButtons.push(button);
     });
     layout.markDirty(); // Grid has no refreshChildren(): re-run layout over the new items
 
@@ -233,6 +255,40 @@ export class LanguagePanel extends BaseScriptComponent {
     }
     // Authored enabled so every component initializes on a live host; closed at start.
     this.surface.enabled = false;
+  }
+
+  private addButton(host: SceneObject, label: string, width: number): { button: Button; content: ElementContent } {
+    host.createComponent(GridItem.getTypeName());
+    const button = host.createComponent(Button.getTypeName()) as Button;
+    button.setVariant({ theme: "System3", shape: "Rectangle", style: "Secondary" });
+    button.size = new vec3(width, BUTTON_H, 1);
+    button.setIsToggleable(true);
+    button.initialize();
+    this.style(button);
+    button.onTriggerDown.add(() => {
+      if (this.opening || this.closing) this.armed.delete(button);
+      else this.armed.add(button);
+    });
+    const content = addContentToElement(host, { text: label, textSize: 36 });
+    content.useTextColorOverride = true;
+    content.textColorOverride = CREAM;
+    return { button, content };
+  }
+
+  // A release picks only if its press began on the open panel, and not while it shrinks away.
+  private pressCounts(button: Button): boolean {
+    const armed = this.armed.has(button);
+    this.armed.delete(button);
+    if (armed && !this.closing) return true;
+    print(`[naredim] panel press ignored: ${armed ? "the panel is closing" : "it began before the panel was open"}`);
+    this.markCurrent(); // UI Kit has already toggled the button on this release: undo it
+    return false;
+  }
+
+  // "On" marks the current language and level, and nothing else.
+  private markCurrent(): void {
+    this.uiButtons.forEach((b, i) => (b.isOn = LANG_ORDER[i] === this.current));
+    this.levelButtons.forEach((b, i) => (b.isOn = LEVELS[i] === this.level));
   }
 
   // All four labels share one type size (mixed sizes in a 2 x 2 grid read as a bug), set so the
@@ -261,7 +317,7 @@ export class LanguagePanel extends BaseScriptComponent {
     let widest = 0;
     this.labelWidths.forEach((w) => (widest = Math.max(widest, w)));
     const size = this.labels[0].textSize * ((LABEL_SHARE * BUTTON_W) / widest);
-    for (const content of this.labels) content.textSize = size;
+    for (const content of this.labels.concat(this.levelLabels)) content.textSize = size; // the level digits too
     this.labelsSized = true;
   }
 

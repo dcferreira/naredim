@@ -1,10 +1,12 @@
 // Hint visuals (design.md §3 hint ladder; design system Glow and word tag):
 // word tags above objects, a breathing halo on the target, a ring on its
-// container. Presentation only: the session says what to show and when.
+// container (or on the bean, or on a free spot of the table for "next to",
+// "in front of" and "behind"). Presentation only: the session says what to show and when.
 // The pieces are transient, so they are built at runtime under a scene-authored
 // root (Naredim/Hints) and destroyed on hide.
 import { RoundedRectangle, RoundedRectBlendMode } from "UIKit.lspkg/Scripts/Visuals/RoundedRectangle/RoundedRectangle";
 import { createChildSceneObjectWithParentLayer } from "UIKit.lspkg/Scripts/Utility/SceneUtilities";
+import { tableToLocal } from "../core/tableFrame";
 import { easeOutBack } from "./Tween";
 import { unitQuad } from "./art/quad";
 
@@ -33,6 +35,9 @@ const HALO_MAX = 0.8;
 const HULL_SCALE = 1.06; // the silhouette outline: the object's own mesh a little larger, inside out
 const RAYS = 8;
 const RAY_TURN_SECONDS = 12;
+// A zone ring may lie behind a prop (behind the bowl): it is drawn over everything, so the
+// spot shows through the prop, which itself says "behind".
+const ZONE_RENDER_ORDER = 100;
 const STAR = new vec4(1, 0xd2 / 255, 0x3a / 255, 1);
 
 // Anything hints need to know about one object.
@@ -62,8 +67,9 @@ export class Hints {
   private haloRadius(target: HintTarget): number {
     return Math.min(Math.min(target.radius, GLOW_MAX_RADIUS) * HALO_SCALE, HALO_MAX_RADIUS);
   }
-  private ring: { so: SceneObject; rect: RoundedRectangle; target: HintTarget } | null = null;
+  private ring: { so: SceneObject; rect: RoundedRectangle; target: HintTarget | null } | null = null;
   private clock = 0;
+  private spotRingHidden = false;
 
   private font: Font | null = null;
 
@@ -140,7 +146,8 @@ export class Hints {
     this.tags = [];
   }
 
-  glowOn(target: HintTarget, ringTarget: HintTarget | null): void {
+  // zone: a free spot on the table (table frame, cm) for a relation order; its ring stays put.
+  glowOn(target: HintTarget, ringTarget: HintTarget | null, zone: { x: number; d: number; r: number } | null = null): void {
     this.glowOff();
     const so = createChildSceneObjectWithParentLayer(`Glow_${target.id}`, this.root);
     const r = Math.min(target.radius, GLOW_MAX_RADIUS);
@@ -197,20 +204,44 @@ export class Hints {
 
     if (ringTarget) {
       const rso = createChildSceneObjectWithParentLayer(`Ring_${ringTarget.id}`, this.root);
-      const ring = rso.createComponent(RoundedRectangle.getTypeName()) as RoundedRectangle;
-      ring.initialize();
-      ring.blendMode = RoundedRectBlendMode.Normal;
-      const rd = ringTarget.radius * 2 + 3;
-      ring.size = new vec2(rd, rd);
-      ring.cornerRadius = rd / 2;
-      ring.backgroundColor = new vec4(0, 0, 0, 0);
-      ring.border = true;
-      ring.borderSize = 0.6;
-      ring.borderColor = new vec4(CREAM.r, CREAM.g, CREAM.b, OPACITY_RING * 2.5); // brighter while active
       // Lies flat on the table under the container (positioned each frame in update()).
-      rso.getTransform().setLocalRotation(quat.angleAxis(-Math.PI / 2, vec3.right()));
-      this.ring = { so: rso, rect: ring, target: ringTarget };
+      this.ring = { so: rso, rect: this.flatRing(rso, ringTarget.radius * 2 + 3), target: ringTarget };
+    } else if (zone) {
+      const rso = createChildSceneObjectWithParentLayer("Ring_zone", this.root);
+      const rect = this.flatRing(rso, zone.r * 2);
+      const p = tableToLocal(zone.x, zone.d, 0.15);
+      rso.getTransform().setLocalPosition(new vec3(p.x, p.y, p.z));
+      rect.materialVariantsEnabled = false; // keep the material set below
+      const rmv = rect.renderMeshVisual;
+      if (rmv && rmv.mainMaterial) {
+        rmv.mainMaterial.mainPass.depthTest = false;
+        rmv.mainMaterial.mainPass.depthWrite = false;
+        rmv.renderOrder = ZONE_RENDER_ORDER;
+      }
+      this.ring = { so: rso, rect, target: null };
+      rso.enabled = !this.spotRingHidden;
     }
+  }
+
+  // A spot ring draws over everything, the open panel included: hide it while the panel is up.
+  setSpotRingVisible(on: boolean): void {
+    this.spotRingHidden = !on;
+    if (this.ring && !this.ring.target) this.ring.so.enabled = on;
+  }
+
+  // The active ring: cream, brighter than the faint ground rings, flat on the table.
+  private flatRing(so: SceneObject, diameter: number): RoundedRectangle {
+    const ring = so.createComponent(RoundedRectangle.getTypeName()) as RoundedRectangle;
+    ring.initialize();
+    ring.blendMode = RoundedRectBlendMode.Normal;
+    ring.size = new vec2(diameter, diameter);
+    ring.cornerRadius = diameter / 2;
+    ring.backgroundColor = new vec4(0, 0, 0, 0);
+    ring.border = true;
+    ring.borderSize = 0.6;
+    ring.borderColor = new vec4(CREAM.r, CREAM.g, CREAM.b, OPACITY_RING * 2.5); // brighter while active
+    so.getTransform().setLocalRotation(quat.angleAxis(-Math.PI / 2, vec3.right()));
+    return ring;
   }
 
   glowOff(): void {
@@ -257,7 +288,7 @@ export class Hints {
       }
     }
 
-    if (this.ring) {
+    if (this.ring && this.ring.target) {
       const rp = this.ring.target.so.getTransform().getLocalPosition();
       this.ring.so.getTransform().setLocalPosition(new vec3(rp.x, 0.15, rp.z));
     }

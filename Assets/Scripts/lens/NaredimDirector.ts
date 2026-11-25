@@ -2,9 +2,9 @@
 // Lens events → session inputs; session commands → scene effects.
 // Rules live in core/; this file only translates and animates.
 import type { ClipRef, Command } from "../core/commands";
-import { FIXTURES, HOME, HOME_ROTATION_DEG } from "../core/layout";
+import { FIXTURE_R, FIXTURES, HOME_ROTATION_DEG, homeFor } from "../core/layout";
 import { NOUNS, OBJECT_IDS } from "../core/orders";
-import type { Lang, ObjectId } from "../core/orders";
+import type { Lang, Level, ObjectId } from "../core/orders";
 import { createSession } from "../core/session";
 import type { Input, Session, SessionState } from "../core/session";
 import { tableToLocal } from "../core/tableFrame";
@@ -106,7 +106,7 @@ export class NaredimDirector extends BaseScriptComponent {
   }
 
   private onStart(): void {
-    // Objects, from HOME (core/layout.ts is the one source of positions).
+    // Objects, from the level's home (core/layout.ts is the one source of positions).
     for (let i = 0; i < this.objectsRoot.getChildrenCount(); i++) {
       const so = this.objectsRoot.getChild(i);
       const g = so.getComponent(GrabbableObject.getTypeName()) as GrabbableObject;
@@ -117,7 +117,8 @@ export class NaredimDirector extends BaseScriptComponent {
         continue;
       }
       this.objects[id] = g;
-      g.setHome(HOME[id].x, HOME[id].d, HOME_ROTATION_DEG[id] ?? 0);
+      const home = homeFor(this.session.state().level)[id];
+      g.setHome(home.x, home.d, HOME_ROTATION_DEG[id] ?? 0);
       g.onGrab = (o) => this.send({ type: "grab", object: o as ObjectId });
       // A release while the gear is locking objects is the panel's doing, not a drop
       // the player chose, so core settles it without scoring it as a wrong drop.
@@ -157,8 +158,10 @@ export class NaredimDirector extends BaseScriptComponent {
       this.wordmark = new Wordmark(this.hintsRoot, this.camera);
     }
     else print("[naredim] WARNING hintsRoot or camera not wired; hints disabled");
-    if (this.panel) this.panel.onPick = (lang) => this.onPick(lang);
-    else print("[naredim] WARNING no language panel wired");
+    if (this.panel) {
+      this.panel.onPick = (lang) => this.onPick(lang);
+      this.panel.onPickLevel = (level) => this.onPickLevel(level);
+    } else print("[naredim] WARNING no language panel wired");
     this.started = true;
     this.send({ type: "start" });
   }
@@ -204,7 +207,8 @@ export class NaredimDirector extends BaseScriptComponent {
     } finally {
       this.lockingForPanel = false;
     }
-    this.panel.show(this.session.state().lang);
+    this.hints?.setSpotRingVisible(false);
+    this.panel.show(this.session.state().lang, this.session.state().level);
   }
 
   private onPick(lang: Lang): void {
@@ -212,8 +216,14 @@ export class NaredimDirector extends BaseScriptComponent {
     if (this.panel.isOpen()) this.closePanel(); // e.g. ignored outside an open panel
   }
 
+  private onPickLevel(level: Level): void {
+    this.send({ type: "setLevel", level }); // core answers with closePanel, glideHome and the first order
+    if (this.panel.isOpen()) this.closePanel();
+  }
+
   private closePanel(): void {
     this.panel.hide();
+    this.hints?.setSpotRingVisible(true);
     for (const id of OBJECT_IDS) this.objects[id]?.setGrabbable(true);
   }
 
@@ -228,7 +238,7 @@ export class NaredimDirector extends BaseScriptComponent {
           this.popIn();
           break;
         case "showWordmark":
-          this.wordmark?.show();
+          this.wordmark?.show(homeFor(this.session.state().level).plate);
           break;
         case "hideWordmark":
           this.wordmark?.hide();
@@ -264,7 +274,11 @@ export class NaredimDirector extends BaseScriptComponent {
         case "glideHome":
           for (const id of c.objects) {
             const g = this.objects[id];
-            if (g) g.glideHome();
+            if (!g) continue;
+            // Home is per level: after a level change this glides to the new spot.
+            const home = homeFor(this.session.state().level)[id];
+            g.setHome(home.x, home.d, HOME_ROTATION_DEG[id] ?? 0, false);
+            g.glideHome();
           }
           break;
         case "place":
@@ -281,7 +295,8 @@ export class NaredimDirector extends BaseScriptComponent {
           break;
         case "glow": {
           const t = this.hintTarget(c.object);
-          if (t) this.hints?.glowOn(t, c.ring && c.ring !== "bean" ? this.hintTarget(c.ring) : null);
+          const ring = c.ring === "bean" ? this.beanTarget() : c.ring ? this.hintTarget(c.ring) : null;
+          if (t) this.hints?.glowOn(t, ring, c.zone ?? null);
           break;
         }
         case "clearHints":
@@ -311,7 +326,7 @@ export class NaredimDirector extends BaseScriptComponent {
       case "showTags":
         return `showTags ${c.objects.join(",")} ${c.lang}`;
       case "glow":
-        return `glow ${c.object}${c.ring ? ` ring ${c.ring}` : ""}`;
+        return `glow ${c.object}${c.ring ? ` ring ${c.ring}` : ""}${c.zone ? ` zone ${c.zone.x.toFixed(1)},${c.zone.d.toFixed(1)} r${c.zone.r}` : ""}`;
       default:
         return c.type;
     }
@@ -467,6 +482,12 @@ export class NaredimDirector extends BaseScriptComponent {
     const sc = so.getTransform().getLocalScale();
     const half = rmv ? rmv.mesh.aabbMax.sub(rmv.mesh.aabbMin).mult(sc).uniformScale(0.5) : new vec3(3, 3, 3);
     return { id, so, radius: Math.max(half.x, half.z), top: half.y };
+  }
+
+  // The bean as a ring target for "give me the X": its footprint, not the acceptance radius.
+  private beanTarget(): HintTarget | null {
+    if (!this.bean) return null;
+    return { id: "bean", so: this.bean, radius: FIXTURE_R, top: 4 };
   }
 
   private wasTalking = false;

@@ -1,7 +1,6 @@
 // The Naredim wordmark (design.md §3 start and end): it floats above the plate,
 // fades in, bobs gently, and fades out. Its texture is made from
 // Assets/Art/naredim-wordmark.svg (the design system's logo).
-import { HOME } from "../../core/layout";
 import { tableToLocal } from "../../core/tableFrame";
 import { fadeStep } from "../../art/artMath";
 import { unitQuad } from "./quad";
@@ -40,18 +39,17 @@ export class Wordmark {
     rmv.mesh = unitQuad();
     this.material = mat.clone();
     rmv.mainMaterial = this.material;
-    const h = WIDTH * ASPECT;
-    const p = tableToLocal(HOME.plate.x, HOME.plate.d, BASE_ABOVE_TABLE + h / 2);
-    this.home = new vec3(p.x, p.y, p.z);
-    const t = so.getTransform();
-    t.setLocalPosition(this.home);
-    t.setLocalScale(new vec3(WIDTH, h, 1));
+    so.getTransform().setLocalScale(new vec3(WIDTH, WIDTH * ASPECT, 1));
     so.enabled = false;
     this.so = so;
     this.apply();
   }
 
-  show(): void {
+  // over: the plate's home in the table frame (it moves with the level).
+  show(over: { x: number; d: number }): void {
+    const p = tableToLocal(over.x, over.d, BASE_ABOVE_TABLE + (WIDTH * ASPECT) / 2);
+    this.home = new vec3(p.x, p.y, p.z);
+    if (this.so) this.so.getTransform().setLocalPosition(this.home);
     this.target = 1;
     if (this.so) this.so.enabled = true;
   }

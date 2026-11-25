@@ -932,6 +932,21 @@
     - !<own> 7aa85bd8-d423-42cd-b190-473711e94929
   Components:
     []
+- !<SceneObject/406959de-de2a-4681-a6a9-9a50dc86e328>
+  PrefabRemaps:
+    []
+  Name: Level_1
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    []
 - !<SceneObject/421c3378-3246-429d-bd2f-4ee81f6751a7>
   PrefabRemaps:
     []
@@ -2387,8 +2402,10 @@
     Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
     HasSegmentScaleCompensation: false
   Children:
+    - !<own> 406959de-de2a-4681-a6a9-9a50dc86e328
     - !<own> db992d77-1d4f-4b64-b9cd-594278b7295c
     - !<own> e25c468b-0efe-4574-b4ff-594a60ac00ac
+    - !<own> d6b99cc8-18b1-4282-876d-25acce04fb68
     - !<own> dd9821cd-2c32-4d2f-b9ee-270a566bd072
     - !<own> da8b32df-ac2e-4623-bd3c-1e7d10e84522
   Components:
@@ -2654,6 +2671,21 @@
     HasSegmentScaleCompensation: false
   Children:
     - !<own> bbcbfc17-8d65-4333-bce1-6f7239f690b8
+  Components:
+    []
+- !<SceneObject/d6b99cc8-18b1-4282-876d-25acce04fb68>
+  PrefabRemaps:
+    []
+  Name: Level_2
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
   Components:
     []
 - !<RenderMeshVisual/d6ee4af3-1c9d-4715-8fc0-b4262d072b85>

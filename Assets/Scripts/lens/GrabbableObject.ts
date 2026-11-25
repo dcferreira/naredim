@@ -77,12 +77,13 @@ export class GrabbableObject extends BaseScriptComponent {
   }
 
   // Home pose in the table frame. The director sets it from core's layout
-  // (HOME and HOME_ROTATION_DEG: yaw about the table's up axis, degrees).
-  setHome(x: number, d: number, yawDeg: number = 0): void {
+  // (homeFor(level) and HOME_ROTATION_DEG: yaw about the table's up axis, degrees).
+  // place: false only records it, for the next glideHome (a level change glides there).
+  setHome(x: number, d: number, yawDeg: number = 0, place: boolean = true): void {
     this.homeX = x;
     this.homeD = d;
     this.homeRot = quat.angleAxis((yawDeg * Math.PI) / 180, vec3.up()).multiply(this.authoredRot);
-    this.placeAt(x, d);
+    if (place) this.placeAt(x, d);
   }
 
   // Instantly place on the table at (x, d), at rest height plus lift (e.g. on the plate).

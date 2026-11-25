@@ -5,7 +5,7 @@
 // They drive the lens the way a hand does (drag, pinch a puck), never through the probe.
 import type {Command} from "../core/commands"
 import type {ObjectId, Order} from "../core/orders"
-import {ORDERS} from "../core/orders"
+import {levelOrders} from "../core/orders"
 import type {SessionState} from "../core/session"
 import {NaredimDirector} from "../lens/NaredimDirector"
 import {DefaultLeafInteractor} from "Leaf.lspkg/Interactors/interactor/DefaultLeafInteractor"
@@ -434,7 +434,7 @@ export async function solveOrder(hand: NaredimLeafInteractor, o: Order): Promise
 /** Solve orders 1..n-1 and stop with order n active and spoken. */
 export async function startAt(hand: NaredimLeafInteractor, n: number): Promise<void> {
   await untilOrder(1)
-  for (const o of ORDERS.slice(0, n - 1)) {
+  for (const o of levelOrders(1).slice(0, n - 1)) {
     await solveOrder(hand, o)
     await untilOrder(Number(o.id.slice(1)) + 1)
   }
