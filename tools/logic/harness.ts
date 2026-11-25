@@ -1,7 +1,7 @@
 // Shared test harness: drives a core session the way the scene adapter will.
 
 import type { Command } from "../../Assets/Scripts/core/commands";
-import { ORDERS } from "../../Assets/Scripts/core/orders";
+import { levelOrders } from "../../Assets/Scripts/core/orders";
 import type { ClipId, Lang, ObjectId, Order } from "../../Assets/Scripts/core/orders";
 import { createSession } from "../../Assets/Scripts/core/session";
 import type { Input } from "../../Assets/Scripts/core/session";
@@ -56,7 +56,7 @@ export function harness() {
     startAt(n: number) {
       h.input({ type: "start" });
       h.advance(1.7);
-      for (const o of ORDERS.slice(0, n - 1)) h.solve(o);
+      for (const o of levelOrders(1).slice(0, n - 1)) h.solve(o);
     },
   };
   return h;

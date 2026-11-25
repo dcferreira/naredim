@@ -5,11 +5,11 @@
 // core is the authority on object positions (table frame, see layout.ts).
 
 import type { ClipRef, Command } from "./commands";
-import { isOnTable, resolveDrop } from "./drop";
-import { HOME, PUT_NEXT_AFTER, TIMING } from "./layout";
+import { hintZone, isOnTable, resolveDrop } from "./drop";
+import { homeFor, PUT_NEXT_AFTER, TIMING } from "./layout";
 import type { Pos } from "./layout";
-import { ORDERS, OBJECT_IDS, PRAISE_COUNT } from "./orders";
-import type { Lang, ObjectId, Order, OrderId, Step } from "./orders";
+import { ORDERS, OBJECT_IDS, PRAISE_COUNT, levelOrders } from "./orders";
+import type { Lang, Level, ObjectId, Order, OrderId, Step } from "./orders";
 
 export type Input =
   | { type: "start" }
@@ -22,6 +22,8 @@ export type Input =
   | { type: "openPanel" }
   | { type: "closePanel" }
   | { type: "setLanguage"; lang: Lang }
+  // Panel-only, like setLanguage: closes the panel and restarts at the first order of the level.
+  | { type: "setLevel"; level: Level }
   | { type: "clipFinished"; clip: ClipRef };
 
 export type Phase =
@@ -36,6 +38,7 @@ export type Phase =
 export type SessionState = {
   phase: Phase;
   lang: Lang;
+  level: Level;
   orderId: OrderId | null;
   stepIndex: number;
   wrongDrops: number;
@@ -59,21 +62,23 @@ type Timer = { at: number; seq: number; action: Action };
 
 const EPS = 1e-9;
 
-function homePositions(): Record<ObjectId, Pos> {
+function homePositions(level: Level): Record<ObjectId, Pos> {
+  const home = homeFor(level);
   const p = {} as Record<ObjectId, Pos>;
-  for (const id of OBJECT_IDS) p[id] = { x: HOME[id].x, d: HOME[id].d };
+  for (const id of OBJECT_IDS) p[id] = { x: home[id].x, d: home[id].d };
   return p;
 }
 
 export function createSession(): Session {
   let phase: Phase = "idle";
   let lang: Lang = "en";
+  let level: Level = 1;
   let clock = 0;
   let seq = 0;
   let timers: Timer[] = [];
-  let positions = homePositions();
+  let positions = homePositions(level);
 
-  let queue: Order[] = ORDERS.slice();
+  let queue: Order[] = levelOrders(level);
   let qi = -1;
   let recap = false;
   const hinted = new Set<OrderId>();
@@ -105,6 +110,16 @@ export function createSession(): Session {
 
   function stepObjects(step: Step): ObjectId[] {
     return step.container ? [step.object, step.container] : [step.object];
+  }
+
+  // A take step has neither a container nor a relation (a give step has a relation only).
+  function isTake(step: Step): boolean {
+    return step.container === undefined && step.rel === undefined;
+  }
+
+  function homeOf(id: ObjectId): Pos {
+    const h = homeFor(level)[id];
+    return { x: h.x, d: h.d };
   }
 
   function orderClip(slow: boolean): ClipRef {
@@ -148,7 +163,9 @@ export function createSession(): Session {
     if (qi < queue.length) return presentOrder(out);
     if (!recap && hinted.size > 0) {
       recap = true;
-      queue = ORDERS.filter((o) => hinted.has(o.id));
+      // Filtered by level on purpose: restartAtLevel clears `hinted`, so today only the
+      // current level's orders can be in it; this guards the day that stops being true.
+      queue = levelOrders(level).filter((o) => hinted.has(o.id));
       qi = -1;
       phase = "recapIntro";
       order = null;
@@ -163,7 +180,7 @@ export function createSession(): Session {
   // Every object glides home except the ones still in the hand.
   function glideAll(out: Command[]) {
     const objects = OBJECT_IDS.filter((id) => !held.has(id));
-    for (const id of objects) positions[id] = { x: HOME[id].x, d: HOME[id].d };
+    for (const id of objects) positions[id] = homeOf(id);
     if (objects.length > 0) out.push({ type: "glideHome", objects });
   }
 
@@ -220,7 +237,11 @@ export function createSession(): Session {
     } else if (wrongDrops === 4) {
       glowActive = true;
       const glow: Command = { type: "glow", object: step.object };
-      if (step.container) glow.ring = step.container;
+      if (step.rel === "give") glow.ring = "bean";
+      else if (step.rel !== undefined) {
+        const zone = hintZone(step, positions);
+        if (zone) glow.zone = zone;
+      } else if (step.container) glow.ring = step.container;
       out.push(glow);
     }
   }
@@ -228,7 +249,7 @@ export function createSession(): Session {
   // A release when no order is active: the object rests (or glides home), never a wrong drop.
   function settleFree(object: ObjectId, x: number, d: number, out: Command[]) {
     if (!isOnTable(x, d)) {
-      positions[object] = { x: HOME[object].x, d: HOME[object].d };
+      positions[object] = homeOf(object);
       out.push({ type: "glideHome", objects: [object] });
     } else {
       positions[object] = { x, d };
@@ -242,7 +263,7 @@ export function createSession(): Session {
     if (phase !== "order") return;
     if (idleElapsed !== null) idleElapsed = 0;
     const step = currentStep();
-    if (step.container === undefined && object === step.object) {
+    if (isTake(step) && object === step.object) {
       completeStep(object, true, out);
     }
   }
@@ -266,7 +287,7 @@ export function createSession(): Session {
     if (idleElapsed !== null) idleElapsed = 0;
     const res = resolveDrop(currentStep(), object, x, d, positions);
     if (res.result === "offTable") {
-      positions[object] = { x: HOME[object].x, d: HOME[object].d };
+      positions[object] = homeOf(object);
       out.push({ type: "glideHome", objects: [object] });
       return registerWrong(out);
     }
@@ -283,6 +304,38 @@ export function createSession(): Session {
     const items = Array.from(pendingReleases);
     pendingReleases.clear();
     for (const [object, p] of items) onRelease(object, p.x, p.d, out, p.forced);
+  }
+
+  // The panel's level pick: everything starts over at the first order of the level.
+  // No intro and no wordmark; the language is kept.
+  function restartAtLevel(next: Level, out: Command[]) {
+    const wasEnded = phase === "ended";
+    panelOpen = false;
+    out.push({ type: "closePanel" });
+    clearHints(out);
+    if (wasEnded) out.push({ type: "hideWordmark" });
+    level = next;
+    timers = [];
+    // An object in the hand (or released behind the panel) is somewhere the core does
+    // not know about: send it home with the rest, even if its old position is already home.
+    const inHand = new Set<ObjectId>([...held, ...pendingReleases.keys()]);
+    held.clear();
+    pendingReleases.clear();
+    hinted.clear();
+    recap = false;
+    praiseCount = 0;
+    takeObject = null;
+    currentClip = null;
+    idleElapsed = null;
+    queue = levelOrders(level);
+    qi = 0;
+    const home = homePositions(level);
+    const moved = OBJECT_IDS.filter(
+      (id) => inHand.has(id) || positions[id].x !== home[id].x || positions[id].d !== home[id].d,
+    );
+    positions = home;
+    if (moved.length > 0) out.push({ type: "glideHome", objects: moved });
+    presentOrder(out);
   }
 
   function fire(action: Action, out: Command[]) {
@@ -337,6 +390,10 @@ export function createSession(): Session {
             if (!out.some((c) => c.type === "playClip")) out.push(playOrder(false));
           }
           break;
+        case "setLevel":
+          if (!panelOpen || (event.level !== 1 && event.level !== 2)) break;
+          restartAtLevel(event.level, out);
+          break;
         case "clipFinished":
           if (panelOpen || phase !== "order" || autoRepeatUsed || currentClip === null) break;
           if (event.clip.lang === currentClip.lang && event.clip.id === currentClip.id) idleElapsed = 0;
@@ -386,6 +443,7 @@ export function createSession(): Session {
       return {
         phase,
         lang,
+        level,
         orderId: order ? order.id : null,
         stepIndex,
         wrongDrops,

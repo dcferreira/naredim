@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { HOME } from "../../Assets/Scripts/core/layout";
-import { ORDERS } from "../../Assets/Scripts/core/orders";
+import { ORDERS, levelOrders } from "../../Assets/Scripts/core/orders";
 import { clipIds, harness, ofType, types } from "./harness";
 
 describe("intro", () => {
@@ -307,7 +307,7 @@ describe("recap and ending", () => {
     const h = harness();
     h.input({ type: "start" });
     h.advance(1.7);
-    for (const o of ORDERS) {
+    for (const o of levelOrders(1)) {
       if (o.id === "o03" || o.id === "o09") {
         h.wrongDrop(o.id === "o03" ? "apple" : "apple");
         h.wrongDrop("apple");

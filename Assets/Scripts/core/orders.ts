@@ -16,16 +16,24 @@
 
 export type Lang = "en" | "sl" | "pt" | "de";
 export type ObjectId = "apple" | "cup" | "spoon" | "plate" | "bowl";
-export type OrderId =
+export type Level1OrderId =
   | "o01" | "o02" | "o03" | "o04" | "o05" | "o06"
   | "o07" | "o08" | "o09" | "o10" | "o11" | "o12";
+export type Level2OrderId = "o13" | "o14" | "o15" | "o16" | "o17" | "o18" | "o19" | "o20";
+export type OrderId = Level1OrderId | Level2OrderId;
+export type Level = 1 | 2;
 export type PraiseId = "praise_1" | "praise_2" | "praise_3";
 export type ClipId = OrderId | `${OrderId}_slow` | PraiseId | "recap_intro" | "closing";
 export type OrderKind = "take" | "put" | "two";
 
-// A step with no container is a "take" step (done when the object is grabbed).
-// A step with a container is done when the object is released on/in it.
-export type Step = { object: ObjectId; container?: ObjectId };
+// A relation a level-2 step asks for. "give" targets the bean (no container).
+export type Rel = "nextTo" | "inFrontOf" | "behind" | "give";
+
+// A step with neither container nor rel is a "take" step (done when the object is grabbed).
+// A step with a container and no rel is done when the object is released on/in it.
+// A step with a rel is done when the object is released in the relation zone of
+// its container (the reference object), or, for "give", within reach of the bean.
+export type Step = { object: ObjectId; container?: ObjectId; rel?: Rel };
 export type Order = { id: OrderId; kind: OrderKind; steps: Step[] };
 
 export const LANGS: Lang[] = ["en", "sl", "pt", "de"];
@@ -59,7 +67,42 @@ export const ORDERS: Order[] = [
       { object: "apple", container: "bowl" },
     ],
   },
+  // Level 2 (relations and "give me"). The references are the ones with free
+  // lanes at HOME_L2; the sanity test in tools/logic/level2.test.ts is the arbiter.
+  { id: "o13", kind: "put", steps: [{ object: "apple", container: "cup", rel: "nextTo" }] },
+  { id: "o14", kind: "put", steps: [{ object: "cup", container: "bowl", rel: "inFrontOf" }] },
+  { id: "o15", kind: "put", steps: [{ object: "cup", container: "bowl", rel: "behind" }] },
+  { id: "o16", kind: "put", steps: [{ object: "apple", rel: "give" }] },
+  { id: "o17", kind: "put", steps: [{ object: "spoon", container: "bowl", rel: "behind" }] },
+  { id: "o18", kind: "put", steps: [{ object: "apple", container: "bowl", rel: "inFrontOf" }] },
+  {
+    id: "o19",
+    kind: "two",
+    steps: [
+      { object: "apple", container: "bowl", rel: "behind" },
+      { object: "cup", rel: "give" },
+    ],
+  },
+  {
+    id: "o20",
+    kind: "two",
+    steps: [
+      { object: "apple", container: "plate", rel: "nextTo" },
+      { object: "spoon", rel: "give" },
+    ],
+  },
 ];
+
+// Level 1 is o01-o12, level 2 is o13-o20. The session plays one level at a time.
+export const LEVELS: Record<Level, OrderId[]> = {
+  1: ["o01", "o02", "o03", "o04", "o05", "o06", "o07", "o08", "o09", "o10", "o11", "o12"],
+  2: ["o13", "o14", "o15", "o16", "o17", "o18", "o19", "o20"],
+};
+
+export function levelOrders(level: Level): Order[] {
+  const ids = LEVELS[level];
+  return ORDERS.filter((o) => ids.includes(o.id));
+}
 
 // Dictionary form, used for the word tags (design.md §5).
 export const NOUNS: Record<Lang, Record<ObjectId, string>> = {
@@ -69,7 +112,7 @@ export const NOUNS: Record<Lang, Record<ObjectId, string>> = {
   de: { apple: "Apfel", cup: "Tasse", spoon: "Löffel", plate: "Teller", bowl: "Schüssel" },
 };
 
-export const ORDER_TEXT: Record<Lang, Record<OrderId, string>> = {
+const LEVEL1_TEXT: Record<Lang, Record<Level1OrderId, string>> = {
   en: {
     o01: "Take the apple.",
     o02: "Take the cup.",
@@ -131,6 +174,63 @@ export const ORDER_TEXT: Record<Lang, Record<OrderId, string>> = {
   },
 };
 
+// ============================================================================
+// LEVEL 2 — NEEDS NATIVE-SPEAKER CHECK (Daniel)
+//   All level-2 order lines (en, sl, pt, de) live in this one block.
+//   de: accusative for movement (neben den Teller, vor die Schüssel).
+//   pt: European Portuguese, informal "tu" (Dá-me a maçã).
+//   sl: informal; za/pred take the accusative for movement, poleg the genitive.
+// ============================================================================
+const LEVEL2_TEXT: Record<Lang, Record<Level2OrderId, string>> = {
+  en: {
+    o13: "Put the apple next to the cup.",
+    o14: "Put the cup in front of the bowl.",
+    o15: "Put the cup behind the bowl.",
+    o16: "Give me the apple.",
+    o17: "Put the spoon behind the bowl.",
+    o18: "Put the apple in front of the bowl.",
+    o19: "Put the apple behind the bowl, then give me the cup.",
+    o20: "Put the apple next to the plate, then give me the spoon.",
+  },
+  sl: {
+    o13: "Daj jabolko poleg skodelice.",
+    o14: "Daj skodelico pred skledo.",
+    o15: "Daj skodelico za skledo.",
+    o16: "Daj mi jabolko.",
+    o17: "Daj žlico za skledo.",
+    o18: "Daj jabolko pred skledo.",
+    o19: "Daj jabolko za skledo, potem mi daj skodelico.",
+    o20: "Daj jabolko poleg krožnika, potem mi daj žlico.",
+  },
+  pt: {
+    o13: "Põe a maçã ao lado da chávena.",
+    o14: "Põe a chávena à frente da taça.",
+    o15: "Põe a chávena atrás da taça.",
+    o16: "Dá-me a maçã.",
+    o17: "Põe a colher atrás da taça.",
+    o18: "Põe a maçã à frente da taça.",
+    o19: "Põe a maçã atrás da taça, depois dá-me a chávena.",
+    o20: "Põe a maçã ao lado do prato, depois dá-me a colher.",
+  },
+  de: {
+    o13: "Leg den Apfel neben die Tasse.",
+    o14: "Stell die Tasse vor die Schüssel.",
+    o15: "Stell die Tasse hinter die Schüssel.",
+    o16: "Gib mir den Apfel.",
+    o17: "Leg den Löffel hinter die Schüssel.",
+    o18: "Leg den Apfel vor die Schüssel.",
+    o19: "Leg den Apfel hinter die Schüssel, dann gib mir die Tasse.",
+    o20: "Leg den Apfel neben den Teller, dann gib mir den Löffel.",
+  },
+};
+
+export const ORDER_TEXT: Record<Lang, Record<OrderId, string>> = {
+  en: { ...LEVEL1_TEXT.en, ...LEVEL2_TEXT.en },
+  sl: { ...LEVEL1_TEXT.sl, ...LEVEL2_TEXT.sl },
+  pt: { ...LEVEL1_TEXT.pt, ...LEVEL2_TEXT.pt },
+  de: { ...LEVEL1_TEXT.de, ...LEVEL2_TEXT.de },
+};
+
 // Praise clips rotate 1, 2, 3. Each must stay under 1.8 s when spoken.
 export const PRAISE: Record<Lang, [string, string, string]> = {
   en: ["Well done!", "Great!", "That's right!"],
@@ -153,7 +253,7 @@ export const CLOSING: Record<Lang, string> = {
   de: "Super, wir sind fertig.", // NEEDS NATIVE-SPEAKER CHECK (Daniel)
 };
 
-// All 29 clip ids per language, in a stable order.
+// All 45 clip ids per language, in a stable order.
 export const CLIP_IDS: ClipId[] = [
   ...ORDERS.map((o) => o.id),
   ...ORDERS.map((o): ClipId => `${o.id}_slow`),

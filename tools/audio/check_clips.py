@@ -85,7 +85,7 @@ def main():
                 errors.append(f"{label}: {durations[label]:.2f} s, recap_intro must be at most {RECAP_MAX_S} s")
             if cid.startswith("praise_") and durations.get(label, 0) > PRAISE_MAX_S:
                 errors.append(f"{label}: {durations[label]:.2f} s, praise must be at most {PRAISE_MAX_S} s")
-        for n in range(1, 13):
+        for n in range(1, 21):
             a, b = durations.get(f"{lang}/o{n:02d}"), durations.get(f"{lang}/o{n:02d}_slow")
             if a and b and b < SLOW_RATIO * a:
                 errors.append(f"{lang}/o{n:02d}_slow: {b:.2f} s is under {SLOW_RATIO}x the normal take ({a:.2f} s)")

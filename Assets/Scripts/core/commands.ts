@@ -19,7 +19,7 @@ export type Command =
   | { type: "place"; object: ObjectId; x: number; d: number; tiltDeg?: number }
   | { type: "showTags"; objects: ObjectId[]; lang: Lang }
   | { type: "hideTags" }
-  | { type: "glow"; object: ObjectId; ring?: ObjectId }
+  | { type: "glow"; object: ObjectId; ring?: ObjectId | "bean"; zone?: { x: number; d: number; r: number } }
   | { type: "clearHints" }
   | { type: "closePanel" }
   | { type: "end" };

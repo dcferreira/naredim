@@ -5,6 +5,8 @@ import {
   CLIP_IDS,
   CLIP_TEXT,
   LANGS,
+  LEVELS,
+  levelOrders,
   NOUNS,
   OBJECT_IDS,
   ORDERS,
@@ -12,16 +14,20 @@ import {
 } from "../../Assets/Scripts/core/orders";
 
 describe("orders data", () => {
-  it("has 12 orders: 5 take, 5 put, 2 two-step", () => {
+  it("has 20 orders: 5 take, 11 put, 4 two-step; level 1 = o01-o12, level 2 = o13-o20", () => {
     expect(ORDERS.map((o) => o.id)).toEqual(
-      Array.from({ length: 12 }, (_, i) => `o${String(i + 1).padStart(2, "0")}`),
+      Array.from({ length: 20 }, (_, i) => `o${String(i + 1).padStart(2, "0")}`),
     );
     const n = (k: string) => ORDERS.filter((o) => o.kind === k).length;
-    expect([n("take"), n("put"), n("two")]).toEqual([5, 5, 2]);
+    expect([n("take"), n("put"), n("two")]).toEqual([5, 11, 4]);
+    expect(LEVELS[1]).toEqual(ORDERS.slice(0, 12).map((o) => o.id));
+    expect(LEVELS[2]).toEqual(ORDERS.slice(12).map((o) => o.id));
+    expect(levelOrders(1).map((o) => o.id)).toEqual(LEVELS[1]);
+    expect(levelOrders(2).map((o) => o.id)).toEqual(LEVELS[2]);
   });
 
   it("steps are consistent with kind and use valid objects", () => {
-    for (const o of ORDERS) {
+    for (const o of levelOrders(1)) {
       expect(o.steps.length).toBe(o.kind === "two" ? 2 : 1);
       for (const s of o.steps) {
         expect(OBJECT_IDS).toContain(s.object);
@@ -32,9 +38,9 @@ describe("orders data", () => {
     }
   });
 
-  it("has 29 clip ids and a non-empty text for each of them in every language", () => {
-    expect(CLIP_IDS.length).toBe(29);
-    expect(new Set(CLIP_IDS).size).toBe(29);
+  it("has 45 clip ids and a non-empty text for each of them in every language", () => {
+    expect(CLIP_IDS.length).toBe(45);
+    expect(new Set(CLIP_IDS).size).toBe(45);
     expect(PRAISE_COUNT).toBe(3);
     let total = 0;
     for (const lang of LANGS) {
@@ -44,7 +50,7 @@ describe("orders data", () => {
         total++;
       }
     }
-    expect(total).toBe(116);
+    expect(total).toBe(180);
   });
 
   it("slow clips default to the same text as the normal take", () => {
@@ -78,8 +84,8 @@ describe("orders data", () => {
 
   it("flags every sl/pt/de draft for Daniel's native-speaker check", () => {
     const src = readFileSync(new URL("../../Assets/Scripts/core/orders.ts", import.meta.url), "utf8");
-    // 1 header + 3 order tables + (praise, recap_intro, closing) x 3 languages
-    expect((src.match(/NEEDS NATIVE-SPEAKER CHECK \(Daniel\)/g) ?? []).length).toBe(13);
+    // 1 header + 3 order tables + (praise, recap_intro, closing) x 3 languages + the level-2 block
+    expect((src.match(/NEEDS NATIVE-SPEAKER CHECK \(Daniel\)/g) ?? []).length).toBe(14);
   });
 
   it("nouns follow the design table", () => {
@@ -92,7 +98,7 @@ describe("orders data", () => {
   });
 
   it("put orders end in the container named by the design brief", () => {
-    const targets = ORDERS.map((o) => o.steps.map((s) => `${s.object}>${s.container ?? "-"}`).join(","));
+    const targets = levelOrders(1).map((o) => o.steps.map((s) => `${s.object}>${s.container ?? "-"}`).join(","));
     expect(targets).toEqual([
       "apple>-", "cup>-", "spoon>-", "plate>-", "bowl>-",
       "apple>plate", "spoon>cup", "apple>bowl", "cup>plate", "spoon>bowl",
@@ -108,6 +114,6 @@ describe("orders data", () => {
       ["--input-type=module", "-e", `import { CLIP_TEXT } from ${JSON.stringify(path.href)}; console.log(Object.keys(CLIP_TEXT.en).length)`],
       { encoding: "utf8" },
     );
-    expect(out.trim()).toBe("29");
+    expect(out.trim()).toBe("45");
   });
 });

@@ -3,7 +3,7 @@
     python3 tools/audio/gen_table.py
 
 requireAsset needs string literals, so the table is generated, never computed at runtime.
-Keys are "<lang>/<id>" for the 116 clips and "sfx/<name>" for the 3 sfx.
+Keys are "<lang>/<id>" for the 180 clips and "sfx/<name>" for the 3 sfx.
 """
 from clips import FORMAT, LANGS, ROOT, clip_ids
 

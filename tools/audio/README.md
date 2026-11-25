@@ -44,7 +44,7 @@ clip is rendered again. Piper is stochastic, so a re-rendered clip is not byte-i
 written to a temporary file, checked and moved into place, and the manifest is saved after each clip.
 
 Known limit: loudness is levelled per clip with a single-pass `loudnorm`, so integrated loudness
-varies between roughly -22 and -17 LUFS across the 116 clips (medians about -18.5). A two-pass
+varies between roughly -22 and -17 LUFS across the 180 clips (medians about -18.5). A two-pass
 `loudnorm` would tighten it.
 
 ## Credits

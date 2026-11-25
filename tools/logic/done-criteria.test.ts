@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from "vitest";
 import { HOME } from "../../Assets/Scripts/core/layout";
-import { CLIP_IDS, CLIP_TEXT, ORDERS } from "../../Assets/Scripts/core/orders";
+import { CLIP_IDS, CLIP_TEXT, levelOrders } from "../../Assets/Scripts/core/orders";
 import { clipIds, harness, ofType, types } from "./harness";
 
 describe("done criterion 1: hear an order, act, get the reward, the next order follows", () => {
@@ -84,7 +84,7 @@ describe("done criterion 5: switch to Slovene, then 12 orders, the recap and the
     h.input({ type: "start" });
     h.advance(1.7);
 
-    for (const o of ORDERS) {
+    for (const o of levelOrders(1)) {
       if (o.id === "o04") {
         h.wrongDrop();
         h.wrongDrop(); // 2 wrong drops: hinted
@@ -114,9 +114,9 @@ describe("done criterion 5: switch to Slovene, then 12 orders, the recap and the
     expect(h.s.state().recap).toBe(true);
     expect(h.s.state().orderId).toBe("o04");
     expect(h.s.state().wrongDrops).toBe(0); // fresh ladder
-    h.solve(ORDERS[3]);
+    h.solve(levelOrders(1)[3]);
     expect(h.s.state().orderId).toBe("o09");
-    h.solve(ORDERS[8]);
+    h.solve(levelOrders(1)[8]);
 
     // The recap replays exactly the hinted orders, in Slovene, between its intro and the closing line.
     const spoken = ofType(h.log, "playClip")

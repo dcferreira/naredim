@@ -16,11 +16,11 @@ FORMAT = json.loads((ROOT / "tools" / "audio" / "format.json").read_text())
 
 def clip_ids():
     ids = []
-    for n in range(1, 13):
+    for n in range(1, 21):
         ids += [f"o{n:02d}", f"o{n:02d}_slow"]
     ids += [f"praise_{n}" for n in (1, 2, 3)]
     ids += ["recap_intro", "closing"]
-    return ids  # 29
+    return ids  # 45
 
 
 def is_slow(clip_id):
