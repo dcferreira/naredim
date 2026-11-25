@@ -483,13 +483,40 @@ describe("setLevel", () => {
     expect(h.s.state().orderId).toBe("o13");
   });
 
-  it("selecting the same level restarts it; selecting 1 goes back to o01 and the level-1 home", () => {
+  it("selecting the same level keeps the progress: closes the panel and replays the order, like a language pick", () => {
+    const h = startLevel2();
+    solveL2(h, levelOrders(2)[0]);
+    badDrop(h);
+    badDrop(h); // o14 hinted, slow replay
+    expect(h.s.state()).toMatchObject({ orderId: "o14", hinted: ["o14"], wrongDrops: 2 });
+    h.input({ type: "openPanel" });
+    const out = h.input({ type: "setLevel", level: 2 });
+    expect(types(out)).toContain("closePanel");
+    expect(types(out)).not.toContain("glideHome");
+    expect(ofType(out, "playClip").map((c) => c.clip)).toEqual([{ lang: "en", id: "o14" }]);
+    expect(h.s.state()).toMatchObject({ level: 2, orderId: "o14", hinted: ["o14"], wrongDrops: 2, panelOpen: false });
+    // the same on level 1
+    const h1 = harness();
+    h1.startAt(3);
+    h1.input({ type: "openPanel" });
+    expect(ofType(h1.input({ type: "setLevel", level: 1 }), "playClip").map((c) => c.clip)).toEqual([{ lang: "en", id: "o03" }]);
+    expect(h1.s.state()).toMatchObject({ level: 1, orderId: "o03", panelOpen: false });
+  });
+
+  it("selecting the same level after the end starts it again", () => {
+    const h = startLevel2();
+    for (const o of levelOrders(2)) solveL2(h, o);
+    expect(h.s.state().phase).toBe("ended");
+    h.input({ type: "openPanel" });
+    const out = h.input({ type: "setLevel", level: 2 });
+    expect(out).toContainEqual({ type: "hideWordmark" });
+    expect(h.s.state()).toMatchObject({ phase: "order", orderId: "o13", level: 2 });
+  });
+
+  it("selecting 1 from level 2 goes back to o01 and the level-1 home", () => {
     const h = startLevel2();
     solveL2(h, levelOrders(2)[0]);
     expect(h.s.state().orderId).toBe("o14");
-    h.input({ type: "openPanel" });
-    h.input({ type: "setLevel", level: 2 });
-    expect(h.s.state().orderId).toBe("o13");
     h.input({ type: "openPanel" });
     const out = h.input({ type: "setLevel", level: 1 });
     expect(h.s.state()).toMatchObject({ level: 1, orderId: "o01" });
@@ -507,19 +534,35 @@ describe("setLevel", () => {
     expect(h.s.state()).toMatchObject({ phase: "order", orderId: "o01", level: 1 });
   });
 
-  it("an object in the hand when the level is picked glides home, even on a same-level restart", () => {
+  it("an object in the hand when another level is picked glides to its new home", () => {
     const h = harness();
     h.input({ type: "start" });
     h.advance(1.7);
     h.grab("apple"); // o01: the take is done, apple still in the hand
     h.input({ type: "openPanel" });
     h.input({ type: "release", object: "apple", x: 5, d: 30, forced: true }); // the panel's forced release
-    const out = h.input({ type: "setLevel", level: 1 });
+    const out = h.input({ type: "setLevel", level: 2 });
     expect(out).toContainEqual({ type: "glideHome", objects: expect.arrayContaining(["apple"]) });
-    expect(h.s.state().positions.apple).toEqual(HOME.apple);
+    expect(h.s.state().positions.apple).toEqual(level2Home().apple);
     // the real release after the panel is ignored (nothing held), and nothing breaks
     expect(h.release("apple", 5, 30)).toEqual([]);
-    expect(h.s.state()).toMatchObject({ level: 1, orderId: "o01", phase: "order" });
+    expect(h.s.state()).toMatchObject({ level: 2, orderId: "o13", phase: "order" });
+  });
+
+  it("an object in the hand on a same-level pick is settled like on a language pick", () => {
+    const viaLevel = harness();
+    const viaLang = harness();
+    for (const h of [viaLevel, viaLang]) {
+      h.input({ type: "start" });
+      h.advance(1.7);
+      h.grab("apple");
+      h.input({ type: "openPanel" });
+      h.input({ type: "release", object: "apple", x: 5, d: 30, forced: true });
+    }
+    const a = viaLevel.input({ type: "setLevel", level: 1 });
+    const b = viaLang.input({ type: "setLanguage", lang: "en" });
+    expect(a).toEqual(b);
+    expect(viaLevel.s.state()).toEqual(viaLang.s.state());
   });
 
   it("keeps the language", () => {
@@ -560,6 +603,33 @@ describe("hint ladder on level 2", () => {
     badDrop(h);
     expect(badDrop(h)).toContainEqual({ type: "showTags", objects: ["apple"], lang: "en" });
     expect(badDrop(h)).toContainEqual({ type: "glow", object: "apple", ring: "bean" });
+  });
+
+  it("relation order: each wrong drop after the glow re-emits it with the zone from the reference's current spot", () => {
+    const h = atOrder("o13"); // apple next to the cup
+    for (let i = 0; i < 4; i++) badDrop(h);
+    // the player moves the reference: a wrong drop that also moves the cup
+    h.grab("cup");
+    const out = h.release("cup", -5, 40);
+    expect(h.s.state().positions.cup).toEqual({ x: -5, d: 40 });
+    const step = levelOrders(2)[0].steps[0];
+    const zone = hintZone(step, h.s.state().positions);
+    expect(zone).not.toEqual(hintZone(step, { ...h.s.state().positions, cup: level2Home().cup }));
+    expect(ofType(out, "glow")).toEqual([{ type: "glow", object: "apple", zone }]);
+    expect(ofType(badDrop(h), "glow")).toEqual([{ type: "glow", object: "apple", zone }]); // and on every later one
+  });
+
+  it("give order: no repeated glow after the fourth wrong drop", () => {
+    const h = atOrder("o16");
+    for (let i = 0; i < 4; i++) badDrop(h);
+    expect(types(badDrop(h))).not.toContain("glow");
+  });
+
+  it("level 1: no repeated glow after the fourth wrong drop", () => {
+    const h = harness();
+    h.startAt(9);
+    for (let i = 0; i < 4; i++) h.wrongDrop();
+    expect(types(h.wrongDrop())).not.toContain("glow");
   });
 
   it("level-1 glow commands stay byte-identical", () => {

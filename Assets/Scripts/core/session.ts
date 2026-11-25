@@ -236,14 +236,21 @@ export function createSession(): Session {
       out.push({ type: "showTags", objects: stepObjects(step), lang });
     } else if (wrongDrops === 4) {
       glowActive = true;
-      const glow: Command = { type: "glow", object: step.object };
-      if (step.rel === "give") glow.ring = "bean";
-      else if (step.rel !== undefined) {
-        const zone = hintZone(step, positions);
-        if (zone) glow.zone = zone;
-      } else if (step.container) glow.ring = step.container;
-      out.push(glow);
+      out.push(glowFor(step));
+    } else if (wrongDrops > 4 && glowActive && step.rel !== undefined && step.rel !== "give") {
+      // The player may have moved the reference: the spot follows it.
+      out.push(glowFor(step));
     }
+  }
+
+  function glowFor(step: Step): Command {
+    const glow: Command = { type: "glow", object: step.object };
+    if (step.rel === "give") glow.ring = "bean";
+    else if (step.rel !== undefined) {
+      const zone = hintZone(step, positions);
+      if (zone) glow.zone = zone;
+    } else if (step.container) glow.ring = step.container;
+    return glow;
   }
 
   // A release when no order is active: the object rests (or glides home), never a wrong drop.
@@ -338,6 +345,20 @@ export function createSession(): Session {
     presentOrder(out);
   }
 
+  // A panel pick that keeps the session where it is: close, settle releases made behind
+  // the panel, and replay the current order (in the language now set).
+  function closePanelAndResume(out: Command[]) {
+    panelOpen = false;
+    out.push({ type: "closePanel" });
+    flushPendingReleases(out);
+    if (phase === "order") {
+      if (tagsActive && !out.some((c) => c.type === "showTags"))
+        out.push({ type: "showTags", objects: stepObjects(currentStep()), lang });
+      // A release behind the panel may already have started a (slow) replay.
+      if (!out.some((c) => c.type === "playClip")) out.push(playOrder(false));
+    }
+  }
+
   function fire(action: Action, out: Command[]) {
     if (action === "hideWordmark") out.push({ type: "hideWordmark" });
     else if (action === "glideAll") glideAll(out);
@@ -379,22 +400,18 @@ export function createSession(): Session {
           break;
         case "setLanguage":
           if (!panelOpen) break;
-          panelOpen = false;
           lang = event.lang;
-          out.push({ type: "closePanel" });
-          flushPendingReleases(out);
-          if (phase === "order") {
-            if (tagsActive && !out.some((c) => c.type === "showTags"))
-              out.push({ type: "showTags", objects: stepObjects(currentStep()), lang });
-            // A release behind the panel may already have started a (slow) replay.
-            if (!out.some((c) => c.type === "playClip")) out.push(playOrder(false));
-          }
+          closePanelAndResume(out);
           break;
         case "setLevel":
           if (!panelOpen || (event.level !== 1 && event.level !== 2)) break;
-          restartAtLevel(event.level, out);
+          // The lit level tapped again keeps the progress (like a language pick); after the
+          // end it starts that level again.
+          if (event.level === level && phase !== "ended") closePanelAndResume(out);
+          else restartAtLevel(event.level, out);
           break;
         case "clipFinished":
+
           if (panelOpen || phase !== "order" || autoRepeatUsed || currentClip === null) break;
           if (event.clip.lang === currentClip.lang && event.clip.id === currentClip.id) idleElapsed = 0;
           break;
