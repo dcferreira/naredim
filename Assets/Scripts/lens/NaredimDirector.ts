@@ -109,7 +109,16 @@ export class NaredimDirector extends BaseScriptComponent {
       this.objects[id] = g;
       g.setHome(HOME[id].x, HOME[id].d, HOME_ROTATION_DEG[id] ?? 0);
       g.onGrab = (o) => this.send({ type: "grab", object: o as ObjectId });
-      g.onRelease = (o, x, d) => this.send({ type: "release", object: o as ObjectId, x, d });
+      // A release while the gear is locking objects is the panel's doing, not a drop
+      // the player chose (ruling 15): core settles it without scoring.
+      g.onRelease = (o, x, d) => {
+        if (this.lockingForPanel) print(`[naredim] release ${o} forced by the panel`);
+        this.send(
+          this.lockingForPanel
+            ? { type: "release", object: o as ObjectId, x, d, forced: true }
+            : { type: "release", object: o as ObjectId, x, d },
+        );
+      };
     }
     for (const id of OBJECT_IDS) if (!this.objects[id]) print(`[naredim] WARNING no GrabbableObject for ${id}`);
 
@@ -167,8 +176,14 @@ export class NaredimDirector extends BaseScriptComponent {
     this.send({ type: "openPanel" });
     if (!this.session.state().panelOpen) return;
     // IK would still move objects that core ignores: lock them while open. A held
-    // object's manipulation ends here and core queues its release.
-    for (const id of OBJECT_IDS) this.objects[id]?.setGrabbable(false);
+    // object's manipulation ends here, synchronously (verified in preview), and its
+    // release goes to core flagged forced.
+    this.lockingForPanel = true;
+    try {
+      for (const id of OBJECT_IDS) this.objects[id]?.setGrabbable(false);
+    } finally {
+      this.lockingForPanel = false;
+    }
     this.panel.show(this.session.state().lang);
   }
 
@@ -425,4 +440,5 @@ export class NaredimDirector extends BaseScriptComponent {
   }
 
   private wasTalking = false;
+  private lockingForPanel = false;
 }
