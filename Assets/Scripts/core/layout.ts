@@ -10,8 +10,8 @@ export type Pos = { x: number; d: number };
 export const TABLE = { width: 120, depth: 80 };
 
 // Home positions. One block: scene measurements edit these numbers only.
-// Re-fitted by naredim-scene to the SPECS 27 preview view (fov 36.6 degrees,
-// aspect 0.8755), tech lead ruling 15; design.md §2 had the 63.5 degree fit.
+// Re-fitted to the device's 36.6 degree view (preview aspect 0.8755); the first
+// layout in design.md §2 assumed a 63.5 degree view and did not fit.
 // The near-edge distance (50 cm) lives in core/tableFrame.ts, not here.
 export const HOME: Record<ObjectId, Pos> = {
   plate: { x: -9, d: 41 },
