@@ -1,0 +1,59 @@
+- !<AssetImportMetadata/965ab398-6549-4ffe-923b-6f06219f6bd9>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> b23a00a7-bdb7-46c9-9e19-b53799a6964a
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> b23a00a7-bdb7-46c9-9e19-b53799a6964a
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> 3eb58362-2395-4084-ac4e-ba9dc8900b18
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/3eb58362-2395-4084-ac4e-ba9dc8900b18>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: 11da5eed-37c0-4cb8-ab0a-d329e408f182
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    bean: false
+    buttonsRoot: false
+    objectsRoot: false
+    sfx: false
+    speech: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - objectsRoot: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      buttonsRoot: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      bean: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      speech: !<reference.AudioComponent> 00000000-0000-0000-0000-000000000000
+      sfx: !<reference.AudioComponent> 00000000-0000-0000-0000-000000000000
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - '// @input SceneObject objectsRoot {"hint":"Parent of the grabbable objects"}'
+    - '// @input SceneObject buttonsRoot {"hint":"Parent of the Repeat / Slower / gear pucks"}'
+    - // @input SceneObject bean
+    - '// @input Component.AudioComponent speech {"hint":"Speech, spatial, on the bean"}'
+    - '// @input Component.AudioComponent sfx {"hint":"Chime / step chime / pop, on the bean"}'

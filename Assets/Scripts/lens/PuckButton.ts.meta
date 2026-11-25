@@ -1,0 +1,47 @@
+- !<AssetImportMetadata/808c4291-e950-46b9-9b8f-85285a37e0b0>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> 45a38acf-a339-4ed5-80a3-260a83eee516
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> 45a38acf-a339-4ed5-80a3-260a83eee516
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> 2ab299b6-7b32-4834-ac50-b52c888f4bd6
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/2ab299b6-7b32-4834-ac50-b52c888f4bd6>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: 550b7081-7558-4bae-beb4-1172684fd8e9
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    action: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - action: ""
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - '// @input string action {"hint":"repeat | slower | gear"}'

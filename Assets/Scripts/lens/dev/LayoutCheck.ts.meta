@@ -1,0 +1,50 @@
+- !<AssetImportMetadata/0f9d715f-6d8d-46db-8aee-56d00c3be6b6>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> 84c3300c-0856-4eb5-842e-01d4ef34d4f2
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> 84c3300c-0856-4eb5-842e-01d4ef34d4f2
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> a2287a81-1227-447c-b7bc-1e6a12de339f
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/a2287a81-1227-447c-b7bc-1e6a12de339f>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: e60831a9-860d-45ea-92e3-4abffffc761a
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    camera: false
+    delay: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - camera: !<reference.Camera> 00000000-0000-0000-0000-000000000000
+      delay: 0.500000
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - // @input Component.Camera camera
+    - '// @input float delay = 0.5 {"hint":"Seconds after start before measuring"}'
