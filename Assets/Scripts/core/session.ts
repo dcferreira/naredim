@@ -1,0 +1,401 @@
+// The Naredim session state machine (devpost/design.md §3).
+//
+// Engine-free and deterministic: time enters only through tick(dt), every
+// input and tick returns the plain commands the adapter must execute, and the
+// core is the authority on object positions (table frame, see layout.ts).
+
+import type { ClipRef, Command } from "./commands";
+import { isOnTable, resolveDrop } from "./drop";
+import { HOME, PUT_NEXT_AFTER, TIMING } from "./layout";
+import type { Pos } from "./layout";
+import { ORDERS, OBJECT_IDS, PRAISE_COUNT } from "./orders";
+import type { Lang, ObjectId, Order, OrderId, Step } from "./orders";
+
+export type Input =
+  | { type: "start" }
+  | { type: "grab"; object: ObjectId }
+  | { type: "release"; object: ObjectId; x: number; d: number }
+  | { type: "pressRepeat" }
+  | { type: "pressSlower" }
+  | { type: "openPanel" }
+  | { type: "closePanel" }
+  | { type: "setLanguage"; lang: Lang }
+  | { type: "clipFinished"; clip: ClipRef };
+
+export type Phase =
+  | "idle" // before start
+  | "intro" // start until the first order is spoken
+  | "order" // an order is active and accepts grabs and drops
+  | "takeHeld" // a take order is done, waiting for the object to be let go
+  | "reward" // timed reward, glide home, quiet
+  | "recapIntro" // recap intro clip, then the first recap order
+  | "ended";
+
+export type SessionState = {
+  phase: Phase;
+  lang: Lang;
+  orderId: OrderId | null;
+  stepIndex: number;
+  wrongDrops: number;
+  hinted: OrderId[];
+  panelOpen: boolean;
+  positions: Record<ObjectId, Pos>;
+  tagsActive: boolean;
+  glowActive: boolean;
+  recap: boolean;
+  clock: number;
+};
+
+export type Session = {
+  input(event: Input): Command[];
+  tick(dtSeconds: number): Command[];
+  state(): SessionState;
+};
+
+type Action = "hideWordmark" | "glideAll" | "nextOrder";
+type Timer = { at: number; seq: number; action: Action };
+
+const EPS = 1e-9;
+
+function homePositions(): Record<ObjectId, Pos> {
+  const p = {} as Record<ObjectId, Pos>;
+  for (const id of OBJECT_IDS) p[id] = { x: HOME[id].x, d: HOME[id].d };
+  return p;
+}
+
+export function createSession(): Session {
+  let phase: Phase = "idle";
+  let lang: Lang = "en";
+  let clock = 0;
+  let seq = 0;
+  let timers: Timer[] = [];
+  let positions = homePositions();
+
+  let queue: Order[] = ORDERS.slice();
+  let qi = -1;
+  let recap = false;
+  const hinted = new Set<OrderId>();
+  let praiseCount = 0;
+
+  let order: Order | null = null;
+  let stepIndex = 0;
+  let wrongDrops = 0;
+  let tagsActive = false;
+  let glowActive = false;
+  let autoRepeatUsed = false;
+  let idleElapsed: number | null = null;
+  let currentClip: ClipRef | null = null;
+  let takeObject: ObjectId | null = null;
+  // Objects currently in the hand, tracked in every phase (a grab or release is
+  // only applied if it pairs with the other one).
+  const held = new Set<ObjectId>();
+  // Releases made while the panel was open: applied when the panel closes.
+  const pendingReleases = new Map<ObjectId, Pos>();
+  let panelOpen = false;
+
+  function schedule(after: number, action: Action) {
+    timers.push({ at: clock + after, seq: seq++, action });
+  }
+
+  function currentStep(): Step {
+    return (order as Order).steps[stepIndex];
+  }
+
+  function stepObjects(step: Step): ObjectId[] {
+    return step.container ? [step.object, step.container] : [step.object];
+  }
+
+  function orderClip(slow: boolean): ClipRef {
+    const id = (order as Order).id;
+    return { lang, id: slow ? (`${id}_slow` as ClipRef["id"]) : id };
+  }
+
+  function playOrder(slow: boolean): Command {
+    currentClip = orderClip(slow);
+    idleElapsed = null; // restarts when this clip finishes
+    return { type: "playClip", clip: currentClip };
+  }
+
+  function presentOrder(out: Command[]) {
+    order = queue[qi];
+    phase = "order";
+    stepIndex = 0;
+    wrongDrops = 0;
+    tagsActive = false;
+    glowActive = false;
+    autoRepeatUsed = false;
+    takeObject = null;
+    out.push(playOrder(false));
+  }
+
+  function finish(out: Command[]) {
+    phase = "ended";
+    order = null;
+    currentClip = null;
+    out.push(
+      { type: "playClip", clip: { lang, id: "closing" } },
+      { type: "beanHop" },
+      { type: "hopAll" },
+      { type: "showWordmark" },
+      { type: "end" },
+    );
+  }
+
+  function nextOrder(out: Command[]) {
+    qi++;
+    if (qi < queue.length) return presentOrder(out);
+    if (!recap && hinted.size > 0) {
+      recap = true;
+      queue = ORDERS.filter((o) => hinted.has(o.id));
+      qi = -1;
+      phase = "recapIntro";
+      order = null;
+      currentClip = null;
+      out.push({ type: "playClip", clip: { lang, id: "recap_intro" } });
+      schedule(TIMING.recapIntro, "nextOrder");
+      return;
+    }
+    finish(out);
+  }
+
+  // Every object glides home except the ones still in the hand.
+  function glideAll(out: Command[]) {
+    const objects = OBJECT_IDS.filter((id) => !held.has(id));
+    for (const id of objects) positions[id] = { x: HOME[id].x, d: HOME[id].d };
+    if (objects.length > 0) out.push({ type: "glideHome", objects });
+  }
+
+  function clearHints(out: Command[]) {
+    if (tagsActive) out.push({ type: "hideTags" });
+    if (glowActive) out.push({ type: "clearHints" });
+    tagsActive = false;
+    glowActive = false;
+  }
+
+  function reward(object: ObjectId, take: boolean, out: Command[]) {
+    const praise = (praiseCount % PRAISE_COUNT) + 1;
+    praiseCount++;
+    currentClip = null;
+    idleElapsed = null;
+    out.push(
+      { type: "playSfx", sfx: "chime" },
+      { type: "playClip", clip: { lang, id: `praise_${praise}` as ClipRef["id"] } },
+      { type: "sparkle", object },
+      { type: "beanHop" },
+    );
+    if (take) {
+      phase = "takeHeld";
+      takeObject = object;
+    } else {
+      phase = "reward";
+      schedule(TIMING.rewardGlideAfter, "glideAll");
+      schedule(PUT_NEXT_AFTER, "nextOrder");
+    }
+  }
+
+  function completeStep(object: ObjectId, take: boolean, out: Command[]) {
+    const last = stepIndex === (order as Order).steps.length - 1;
+    clearHints(out);
+    stepIndex++;
+    wrongDrops = 0;
+    if (!last) {
+      out.push({ type: "playSfx", sfx: "step_chime" });
+      if (idleElapsed !== null) idleElapsed = 0;
+      return;
+    }
+    reward(object, take, out);
+  }
+
+  function registerWrong(out: Command[]) {
+    wrongDrops++;
+    const step = currentStep();
+    if (wrongDrops === 2) {
+      hinted.add((order as Order).id);
+      out.push(playOrder(true));
+    } else if (wrongDrops === 3) {
+      tagsActive = true;
+      out.push({ type: "showTags", objects: stepObjects(step), lang });
+    } else if (wrongDrops === 4) {
+      glowActive = true;
+      const glow: Command = { type: "glow", object: step.object };
+      if (step.container) glow.ring = step.container;
+      out.push(glow);
+    }
+  }
+
+  // A release when no order is active: the object rests (or glides home), never a wrong drop.
+  function settleFree(object: ObjectId, x: number, d: number, out: Command[]) {
+    if (!isOnTable(x, d)) {
+      positions[object] = { x: HOME[object].x, d: HOME[object].d };
+      out.push({ type: "glideHome", objects: [object] });
+    } else {
+      positions[object] = { x, d };
+      out.push({ type: "place", object, x, d });
+    }
+  }
+
+  function onGrab(object: ObjectId, out: Command[]) {
+    if (panelOpen) return;
+    held.add(object);
+    if (phase !== "order") return;
+    if (idleElapsed !== null) idleElapsed = 0;
+    const step = currentStep();
+    if (step.container === undefined && object === step.object) {
+      completeStep(object, true, out);
+    }
+  }
+
+  function onRelease(object: ObjectId, x: number, d: number, out: Command[]) {
+    if (!held.has(object)) return; // never grabbed: ignore
+    if (panelOpen) {
+      pendingReleases.set(object, { x, d });
+      return;
+    }
+    held.delete(object);
+    if (phase === "takeHeld") {
+      if (object !== takeObject) return settleFree(object, x, d, out);
+      glideAll(out);
+      takeObject = null;
+      phase = "reward";
+      schedule(TIMING.takeNextAfterRelease, "nextOrder");
+      return;
+    }
+    if (phase !== "order") return settleFree(object, x, d, out);
+    if (idleElapsed !== null) idleElapsed = 0;
+    const res = resolveDrop(currentStep(), object, x, d, positions);
+    if (res.result === "offTable") {
+      positions[object] = { x: HOME[object].x, d: HOME[object].d };
+      out.push({ type: "glideHome", objects: [object] });
+      return registerWrong(out);
+    }
+    positions[object] = { x: res.place.x, d: res.place.d };
+    const place: Command = { type: "place", object, x: res.place.x, d: res.place.d };
+    if (res.place.tiltDeg !== undefined) place.tiltDeg = res.place.tiltDeg;
+    out.push(place);
+    if (res.result === "wrong") return registerWrong(out);
+    completeStep(object, false, out);
+  }
+
+  // The panel closed: apply the releases that happened behind it.
+  function flushPendingReleases(out: Command[]) {
+    const items = Array.from(pendingReleases);
+    pendingReleases.clear();
+    for (const [object, p] of items) onRelease(object, p.x, p.d, out);
+  }
+
+  function fire(action: Action, out: Command[]) {
+    if (action === "hideWordmark") out.push({ type: "hideWordmark" });
+    else if (action === "glideAll") glideAll(out);
+    else nextOrder(out);
+  }
+
+  const session: Session = {
+    input(event: Input): Command[] {
+      const out: Command[] = [];
+      switch (event.type) {
+        case "start":
+          if (phase !== "idle") break;
+          phase = "intro";
+          out.push({ type: "popIn" }, { type: "showWordmark" });
+          schedule(TIMING.wordmarkUntil, "hideWordmark");
+          schedule(TIMING.firstOrderAt, "nextOrder");
+          break;
+        case "grab":
+          onGrab(event.object, out);
+          break;
+        case "release":
+          onRelease(event.object, event.x, event.d, out);
+          break;
+        case "pressRepeat":
+        case "pressSlower":
+          if (panelOpen || phase !== "order") break;
+          out.push(playOrder(event.type === "pressSlower"));
+          break;
+        case "openPanel":
+          if (panelOpen || phase === "idle" || phase === "intro") break;
+          panelOpen = true;
+          out.push({ type: "stopSpeech" });
+          break;
+        case "closePanel":
+          if (!panelOpen) break;
+          panelOpen = false;
+          flushPendingReleases(out);
+          if (phase === "order" && !autoRepeatUsed) idleElapsed = 0;
+          break;
+        case "setLanguage":
+          if (!panelOpen) break;
+          panelOpen = false;
+          lang = event.lang;
+          out.push({ type: "closePanel" });
+          flushPendingReleases(out);
+          if (phase === "order") {
+            if (tagsActive && !out.some((c) => c.type === "showTags"))
+              out.push({ type: "showTags", objects: stepObjects(currentStep()), lang });
+            // A release behind the panel may already have started a (slow) replay.
+            if (!out.some((c) => c.type === "playClip")) out.push(playOrder(false));
+          }
+          break;
+        case "clipFinished":
+          if (panelOpen || phase !== "order" || autoRepeatUsed || currentClip === null) break;
+          if (event.clip.lang === currentClip.lang && event.clip.id === currentClip.id) idleElapsed = 0;
+          break;
+      }
+      return out;
+    },
+
+    tick(dtSeconds: number): Command[] {
+      const out: Command[] = [];
+      if (panelOpen || phase === "idle" || phase === "ended") return out;
+      let remaining = dtSeconds;
+      while (remaining > 1e-12) {
+        let seg = remaining;
+        if (timers.length > 0) {
+          const next = Math.min(...timers.map((t) => t.at));
+          seg = Math.min(seg, Math.max(0, next - clock));
+        }
+        const idling = phase === "order" && idleElapsed !== null && held.size === 0;
+        if (idling) seg = Math.min(seg, Math.max(0, TIMING.idleRepeatAfter - (idleElapsed as number)));
+        clock += seg;
+        remaining -= seg;
+        if (idling) idleElapsed = (idleElapsed as number) + seg;
+
+        const due = timers.filter((t) => t.at <= clock + EPS).sort((a, b) => a.at - b.at || a.seq - b.seq);
+        timers = timers.filter((t) => t.at > clock + EPS);
+        for (const t of due) fire(t.action, out);
+
+        if (
+          phase === "order" &&
+          idleElapsed !== null &&
+          held.size === 0 &&
+          !autoRepeatUsed &&
+          idleElapsed >= TIMING.idleRepeatAfter - EPS
+        ) {
+          autoRepeatUsed = true;
+          out.push(playOrder(false));
+        }
+        if ((phase as Phase) === "ended") break; // fire() may have ended the session
+      }
+      return out;
+    },
+
+    state(): SessionState {
+      const p = {} as Record<ObjectId, Pos>;
+      for (const id of OBJECT_IDS) p[id] = { x: positions[id].x, d: positions[id].d };
+      return {
+        phase,
+        lang,
+        orderId: order ? order.id : null,
+        stepIndex,
+        wrongDrops,
+        hinted: ORDERS.filter((o) => hinted.has(o.id)).map((o) => o.id),
+        panelOpen,
+        positions: p,
+        tagsActive,
+        glowActive,
+        recap,
+        clock,
+      };
+    },
+  };
+  return session;
+}
