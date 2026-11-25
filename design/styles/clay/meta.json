@@ -1,0 +1,21 @@
+{"key":"clay","name":"Lit Clay",
+ "pitch":"Chunky matte plasticine objects in pale pastels, shaped by soft key light and a bright rim instead of shadows, with a glowing apricot clay pebble as the tutor.",
+ "swatches":[
+  {"hex":"#5c1c10","use":"apple clay (added light; lands as soft coral on wood)"},
+  {"hex":"#16348e","use":"cup clay (lands as periwinkle)"},
+  {"hex":"#4e400a","use":"spoon clay (lands as butter yellow)"},
+  {"hex":"#0e5432","use":"plate clay (lands as pale mint)"},
+  {"hex":"#3e1e80","use":"bowl clay (lands as lilac-rose)"},
+  {"hex":"#ff9c5a","use":"tutor pebble and its rings"},
+  {"hex":"#2e2466","use":"button discs, panel slab"},
+  {"hex":"#4a3caa","use":"aimed / hovered button"},
+  {"hex":"#4e200c","use":"pressed button (warm apricot flash)"},
+  {"hex":"#ffd890","use":"hint glow halo (honey)"},
+  {"hex":"#fff4e4","use":"cream type, icons, rim light"}],
+ "fonts":"Nunito 900 (wordmark, titles) · Nunito 800 (in-lens words, language names) · Nunito 600 (small print)",
+ "build":"Objects are simple chunky meshes with an unlit-plus-fake-light shader: a soft key gradient from the top left, a fresnel rim term in a pale tint of the object's colour, and a faint noise term for the matte clay grain. UI Kit buttons and the language panel are themed as rounded discs and pills in the lavender clay material with cream Nunito labels and icons; aimed adds a bright rim ring and a small lift, pressed squashes the disc and tints it apricot. Glow is an additive billboard halo plus a raised emissive value; the sparkle is a short particle burst of rounded four-point stars and tiny clay beads in the five object colours.",
+ "notes":{
+  "Shape":"Everything is fat and rounded: thick rims, no thin edges or sharp corners, buttons are thick discs, the panel and labels are pill-shaped slabs. The i in the wordmark is dotted with the tutor pebble.",
+  "Objects":"One pastel per object (coral apple, periwinkle cup, butter spoon, mint plate, lilac bowl), so each word maps to a colour as well as a shape. Openings of cup and bowl are the darkest part (little added light) so they read as hollow. Each object sits on a faint warm light pool instead of a shadow.",
+  "Motion":"Squash and stretch, slow and soft. The pebble breathes when idle, sends flattened clay-coil rings across the table while speaking, and hops up with a little arc of five coloured beads for praise. Buttons dip when pressed. Objects glide back with an ease-out, like a toy being set down.",
+  "On the glasses":"Colours are authored as added light at mid values, so on a mid-brown table they land as pastels and only the lit top left clips to white; full-strength pastels would wash to plain white (seen in the first render pass). Form comes from light, not shade: key gradient, rim and specular blob. Risks: on a very pale table or bright window light the pastels may flatten toward white, and hovered panel buttons lose some label contrast because cream text sits on a brighter fill. Labels and language names use bold 24 to 27 px cream with only a faint tag behind them for this reason. The language panel floats over the bowl, which shows through it (unavoidable additively)."}}

@@ -1,0 +1,17 @@
+{"key":"lightline","name":"Drawn in Light","pitch":"Every object is one calm stroke of coloured light on the real table, with a pure point of light as the tutor.",
+ "swatches":[
+  {"hex":"#FF8670","use":"apple stroke and fill"},
+  {"hex":"#86C8FF","use":"cup stroke and fill"},
+  {"hex":"#E9F0FF","use":"spoon stroke and fill"},
+  {"hex":"#9EF0C8","use":"plate stroke and fill"},
+  {"hex":"#BFA2FF","use":"bowl stroke and fill"},
+  {"hex":"#FFF4E4","use":"UI rings, line icons, text, dot ripples"},
+  {"hex":"#FFFBF2","use":"tutor dot core"},
+  {"hex":"#FFD27A","use":"hint glow, praise, sparkle, current-language mark"}],
+ "fonts":"Outfit 300 (display) · Outfit 500 (labels, buttons)",
+ "build":"Each object is a simple mesh with an unlit additive material: a fresnel/rim term in the object's colour gives the bright outline and a 0.1 alpha fill gives the faint body, plus a soft bloom (a camera-facing blurred billboard or post glow). UI Kit buttons are themed to transparent backgrounds with a 2.6 px warm-white ring and line icons in the same weight; hover thickens the ring and adds an outer ring, press tints it gold. The tutor dot is an emissive sphere with a billboard halo and flat ripple rings on the table; sparkle is a small VFX burst of four-point star sprites plus one gold ring on the plate.",
+ "notes":{
+  "Shape":"One stroke weight everywhere (about 4 mm in the world), round caps, perspective ellipses for rims. Grounding is a faint light ring under each object, never a shadow. Pills and circles only; no brackets or frames.",
+  "Objects":"Outline plus a 9% fill in one pale colour per object (coral apple, sky cup, silver spoon, mint plate, lilac bowl), with one white highlight stroke for volume. Hint step 3 adds a warm gold aura and outer outline; step 2 floats the word above the object on a thin light tick.",
+  "Motion":"The dot breathes; while speaking, flat ripple rings spread across the table from it. Praise: the dot warms to gold and three motes rise. A right drop sends one gold ring across the plate and a short twinkle of stars. When the language panel opens, objects behind it fade to about 20%.",
+  "On the glasses":"Built for additive light: nothing relies on dark. On the bright wooden table the per-object colours wash towards white, so they are pushed fairly saturated and the line, not the fill, carries the shape. Thin lines are the risk: keep the stroke at or above about 4 mm and the bloom on, and keep labels at Outfit 500, 30 px or more (about 5 cm). Filled states (aimed, pressed, current) must stay low alpha or the icon text washes out."}}

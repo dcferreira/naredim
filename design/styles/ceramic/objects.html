@@ -1,0 +1,90 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Naredim ceramic: style sheet</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@300;400;500&display=swap">
+<style>
+html,body{margin:0;background:#0b0a09;color:#FFF3DF;font-family:"Albert Sans",sans-serif}
+.page{width:1600px;margin:0 auto;padding:40px 0 60px}
+header{display:flex;align-items:flex-end;gap:40px;padding:0 56px 18px}
+header img{width:380px}
+header p{font-weight:300;font-size:22px;line-height:1.4;max-width:760px;margin:0 0 14px;opacity:.85}
+h2{font-weight:400;font-size:15px;letter-spacing:.22em;text-transform:uppercase;opacity:.6;margin:34px 56px 10px}
+.band{position:relative;height:240px}
+.band.grey{background:#808080}
+.band .lens{position:absolute;inset:0;mix-blend-mode:plus-lighter;isolation:isolate}
+.cap{position:absolute;font-size:15px;letter-spacing:.06em;opacity:.7;transform:translateX(-50%)}
+.band.grey .cap{color:#fff;opacity:.9}
+.row{display:flex;gap:22px;padding:0 56px;flex-wrap:wrap}
+.sw{width:158px}
+.sw i{display:block;height:84px;border-radius:42px;border:1px solid #FFF3DF33}
+.sw b{display:block;font-weight:500;font-size:16px;margin-top:10px}
+.sw span{font-size:14px;opacity:.65;line-height:1.35}
+.type{padding:0 56px}
+.type .d{font-weight:300;font-size:64px;letter-spacing:.02em;margin:0}
+.type .l{font-weight:500;font-size:40px;margin:6px 0}
+.type .b{font-weight:400;font-size:24px;opacity:.85;margin:6px 0}
+.type .s{font-size:15px;opacity:.6}
+</style></head><body><div class="page">
+<header><img src="logo.svg" alt="Naredim"><p>Nordic ceramic. Pale glazed stoneware and porcelain, a honey-glazed bead that speaks, and a thin warm-white line for everything you touch.</p></header>
+
+<h2>Objects, authored (on black = what the lens emits)</h2>
+<div class="band" id="b1"><div class="lens"></div></div>
+<h2>Objects over mid-grey, additive (plus-lighter)</h2>
+<div class="band grey" id="b2"><div class="lens"></div></div>
+<h2>Tutor bead: idle · speaking · praise, then over grey</h2>
+<div class="band" id="b3"><div class="lens"></div></div>
+<h2>Buttons: idle · aimed · pressed (over grey)</h2>
+<div class="band grey" id="b4" style="height:220px"><div class="lens"></div></div>
+<h2>Hint label · hint glow · sparkle (over grey)</h2>
+<div class="band grey" id="b5" style="height:260px"><div class="lens"></div></div>
+
+<h2>Glaze palette</h2>
+<div class="row" id="sw"></div>
+<p class="type s" style="font-size:15px;opacity:.6;margin:14px 0 0">These are the glazes as you should perceive them. The lens emits each object body at about half value with extra chroma (see the black band), and the room light adds the rest. Highlights, lines and the bead stay near full value.</p>
+<h2>Type: Albert Sans (one family)</h2>
+<div class="type">
+  <p class="d">naredim · do it</p>
+  <p class="l">apple · jabolko · maçã · Apfel</p>
+  <p class="b">English · Slovenščina · Português · Deutsch</p>
+  <p class="s">Light 300 for the wordmark and large display. Medium 500 for hint words (34 px at ~50 cm). Regular 400 for panel buttons. Never below 24 px in the lens.</p>
+</div>
+</div>
+<script src="ceramic.js"></script>
+<script>
+const W = 1600;
+const svg = (h, inner) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${h}" width="${W}" height="${h}"><style>${PAGE_CSS}</style>${defs()}${inner}</svg>`;
+const caps = (el, items) => items.forEach(([x, y, t]) => { const d = document.createElement('div'); d.className = 'cap'; d.style.left = x + 'px'; d.style.top = y + 'px'; d.textContent = t; el.appendChild(d); });
+// scale objects up 2x so the glaze is legible on the sheet
+const big = (s, x, y) => `<g transform="translate(${x},${y}) scale(2)">${s}</g>`;
+const row = () => big(apple(0, 0), 190, 105) + big(cup(0, 0), 470, 110) + big(spoon(0, 0), 780, 110) + big(plate(0, 0), 1090, 118) + big(bowl(0, 0), 1400, 112);
+const names = [[190, 'apple · blush glaze'], [470, 'cup · porcelain, oat foot'], [780, 'spoon · celadon'], [1090, 'plate · porcelain, ash band'], [1400, 'bowl · ash glaze']];
+document.fonts.load('500 34px "Albert Sans"').then(() => {
+  for (const id of ['b1', 'b2']) {
+    document.querySelector(`#${id} .lens`).innerHTML = svg(240, row());
+    caps(document.getElementById(id), names.map(([x, t]) => [x, 206, t]));
+  }
+  document.querySelector('#b3 .lens').innerHTML = svg(240,
+    big(dot(0, 0, 'idle'), 160, 100) + big(dot(0, 0, 'speak'), 460, 100) + big(dot(0, 0, 'praise'), 760, 100));
+  caps(document.getElementById('b3'), [[160, 206, 'idle: warm, still'], [460, 206, 'speaking: glaze ripples'], [760, 206, 'praise: a ring of glaze beads']]);
+  // the same three over grey, inside the same band, right side
+  const g = document.getElementById('b3');
+  const grey = document.createElement('div'); grey.style.cssText = 'position:absolute;left:1000px;top:0;width:600px;height:240px;background:#808080';
+  grey.innerHTML = '<div class="lens" style="position:absolute;inset:0;mix-blend-mode:plus-lighter;isolation:isolate">' +
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 240" width="600" height="240"><style>${PAGE_CSS}</style>${defs()}` +
+    big(dot(0, 0, 'idle'), 110, 100) + big(dot(0, 0, 'speak'), 300, 100) + big(dot(0, 0, 'praise'), 490, 100) + '</svg></div>';
+  g.insertBefore(grey, g.firstChild);
+  const kinds = ['repeat', 'slower', 'gear'], st = ['idle', 'aim', 'press'];
+  let b = '';
+  kinds.forEach((k, i) => st.forEach((s, j) => { b += btn(k, 150 + i * 520 + j * 150, 100, k === 'gear' ? 30 : 46, s); }));
+  document.querySelector('#b4 .lens').innerHTML = svg(220, b);
+  caps(document.getElementById('b4'), kinds.flatMap((k, i) => st.map((s, j) => [150 + i * 520 + j * 150, 176, `${k} · ${s}`])));
+  document.querySelector('#b5 .lens').innerHTML = svg(260,
+    big(apple(0, 0), 230, 150) + label('jabolko', 230, 62, 230, 96, '#FFE9DF') +
+    big(apple(0, 0, { glow: true }), 700, 150) +
+    big(plate(0, 0), 1200, 160) + big(apple(5, -20), 1200, 160) + sparkle(1210, 110));
+  caps(document.getElementById('b5'), [[230, 228, 'hint 2: the word, light only, no plate'], [700, 228, 'hint 3: the object glows blush'], [1200, 228, 'right drop: sparkle']]);
+  document.getElementById('sw').innerHTML = [
+    ['#FFF3DF', 'Line white', 'all UI strokes, text'], ['#F3ECDD', 'Porcelain', 'plate, cup'], ['#BFE6CE', 'Celadon', 'spoon, current tile'],
+    ['#BCD7EA', 'Ash blue', 'bowl, plate band'], ['#F7B9A3', 'Blush', 'apple, hint glow'], ['#E8D2AE', 'Oat', 'unglazed feet, bowl lip'],
+    ['#FFD394', 'Honey', 'tutor bead'], ['#FFF6E0', 'Ember', 'bead inner light']
+  ].map(([h, n, u]) => `<div class="sw"><i style="background:${h}"></i><b>${n} ${h}</b><span>${u}</span></div>`).join('');
+});
+</script></body></html>

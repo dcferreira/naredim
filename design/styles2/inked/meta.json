@@ -1,0 +1,24 @@
+{"key":"inked","name":"Milkline Toons",
+ "pitch":"Breakfast becomes a calm Saturday-morning cartoon: chunky toon objects drawn with a wobbly milk-cream outline, squashy and a bit goofy, with a little sun-bean tutor who stretches when it talks and hops when you get it right.",
+ "swatches":[
+  {"hex":"#FFF3D6","use":"milk-line: the light inverted-hull outline on every object, button and frame; never black"},
+  {"hex":"#FFFDF4","use":"brightest highlight: specular blobs, word-card and button text"},
+  {"hex":"#FFB000","use":"sun-bean tutor body, glow halo"},
+  {"hex":"#FFD21A","use":"tutor light band, hint glow hull, aimed and current outlines, sparkle stars"},
+  {"hex":"#E0141E","use":"apple (light band #FF4A1A, shade band #B0105A)"},
+  {"hex":"#1A50E8","use":"cup, Repeat button (shade #3A20C8)"},
+  {"hex":"#7A2CE8","use":"spoon, gear button, language panel tint"},
+  {"hex":"#E88400","use":"plate, marmalade glaze (shade #C84010)"},
+  {"hex":"#00A878","use":"bowl (shade #007CA0)"},
+  {"hex":"#10A040","use":"Slower button, Português"},
+  {"hex":"#F0207A","use":"tutor cheeks, sparkle accents, cup band dots"},
+  {"hex":"#000000","use":"holes: tutor eyes and mouth, cup opening, button icons cut out of the face"}
+ ],
+ "fonts":"Chewy (hand-lettered display: word cards, headings) · Baloo 2 500/700/800 (readable body, language buttons) · no mono; logo is hand-drawn stroke lettering",
+ "build":"Objects are chunky low-poly meshes with an unlit toon material: a 2-band step on N·L (base colour plus a less-bright, more saturated shade colour), a painted highlight blob, and a second inverted-hull pass (front-face culled, pushed out along normals) in milk-cream, with a small noise offset in the vertex shader stepped at about 8 fps for the line boil. UI Kit buttons are themed as squat pucks with the same hull, icons as alpha cut-outs, and the language panel as an outline-only frame with Baloo 2 labels. Glow swaps the hull colour to sun yellow, thickens it and adds an additive halo quad; the sparkle is a VFX burst of 4-point star sprites and short pop-line streaks; squash and stretch is a simple scale tween on drop and on the tutor.",
+ "notes":{
+  "Shape":"Round, chunky, slightly oversized and goofy. Every silhouette carries a bold milk-cream outline that wobbles a little, like a hand-inked cel that boils. No black lines anywhere.",
+  "Objects":"Apple: red with a big shiny blob and a cheeky leaf, squashes wide when it lands. Cup: blue mug with a cream band of pink dots and a cut-out opening. Spoon: lilac with a gently bent, rubbery handle. Plate: marmalade-orange with painted rim dots. Bowl: teal on a little foot with a cream wave. Tutor: a round sun-bean with nub rays, big hole eyes and pink cheeks; idle (slow bob), speaking (stretches tall, mouth opens, sound puffs on both sides), praise (hops, happy closed eyes, a star pops above).",
+  "Motion":"Cartoon physics, turned down for breakfast: squash on landing, a small stretch-and-settle when the tutor speaks, a hop on praise, buttons lift when aimed and squash flat when pressed. The outline boils slowly. Nothing shakes or flashes; objects glide home with a soft overshoot.",
+  "On the glasses":"Colours are authored deep and saturated (minor channels near zero) so they keep their hue after being added to the table; even so, on a mid-brown table they wash toward pastel, and the plate reads almost butter-yellow. The milk-cream hull is the brightest thing on each object, so silhouettes hold even when the fills wash out. Detail that must read is either light (word cards, button text on empty frames) or a hole (eyes, icons). Weak spots: the faint ground rings, the thin painted dots, and the lilac panel tint mostly disappear on a bright table; Slovenščina is the tightest fit in its button at 19 px."
+ }}

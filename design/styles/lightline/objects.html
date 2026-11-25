@@ -1,0 +1,532 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Drawn in Light</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap">
+<style>
+:root{--ink:#EDE7DC;--mute:#9a948a;--bg:#0b0b0c}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Outfit,sans-serif}
+main{max-width:1500px;margin:0 auto;padding:48px 32px 80px}
+h1{font-weight:300;font-size:56px;margin:0 0 4px;letter-spacing:.5px}
+h2{font-weight:500;font-size:15px;letter-spacing:2.5px;text-transform:uppercase;color:var(--mute);margin:48px 0 16px}
+p.lead{color:var(--mute);font-size:20px;max-width:900px;line-height:1.45;margin:8px 0 0}
+.row{display:flex;flex-wrap:wrap;gap:16px}
+.tile{position:relative;border-radius:14px;overflow:hidden;isolation:isolate}
+figcaption{font-size:13px;color:var(--mute);margin-top:6px}
+.sw{display:flex;align-items:center;gap:10px;width:220px;font-size:14px}
+.sw span{width:36px;height:36px;border-radius:50%;box-shadow:0 0 14px currentColor}
+.sw i{color:var(--mute);font-style:normal}
+.spec{display:flex;gap:56px;flex-wrap:wrap;align-items:flex-end}
+.spec div{text-shadow:0 0 10px rgba(255,236,200,.45)}
+.logo{background:#000;border-radius:14px;padding:24px;display:inline-block}
+</style></head><body><main>
+<h1>Drawn in Light</h1>
+<p class="lead">Every object is a single-weight stroke of light (2.6 px at 6 px/cm, about 4 mm) with a 9% fill and a soft bloom. One pale colour per object. The tutor dot is a pure point of light. Buttons are thin rings with line icons. Black is air.</p>
+<h2>Objects · on black (what is drawn)</h2><div class="row"><figure style="margin:0"><div class="tile" style="width:200px;height:180px;background:#000"><svg style="position:absolute;inset:0" viewBox="-60 -60 120 120" width="200" height="180">
+<defs>
+  <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="lite" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="1.3" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="soft" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="7"/></filter>
+  <filter id="wide" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="16"/></filter>
+  <radialGradient id="dotcore"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFBF2"/><stop offset="1" stop-color="#FFE7B8"/></radialGradient>
+  <radialGradient id="dothalo"><stop offset="0" stop-color="#FFF1D2" stop-opacity=".9"/><stop offset=".35" stop-color="#FFE2A8" stop-opacity=".45"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="praisehalo"><stop offset="0" stop-color="#FFF0C8" stop-opacity="1"/><stop offset=".4" stop-color="#FFD27A" stop-opacity=".55"/><stop offset="1" stop-color="#FFB85C" stop-opacity="0"/></radialGradient>
+  <radialGradient id="goldhalo"><stop offset="0" stop-color="#FFD27A" stop-opacity=".75"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+</defs><ellipse cx="0" cy="26" rx="20" ry="5.5" fill="none" stroke="#FF8670" stroke-width="1.4" stroke-opacity="0.35" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><ellipse cx="0" cy="26" rx="16.0" ry="4.4" fill="#FF8670" opacity="0.0875" filter="url(#soft)"/><g filter="url(#glow)"><path d="M0,-17 C8,-24 24,-20 25,-4 C26,12 14,26 4,24 C2,23 -2,23 -4,24 C-14,26 -26,12 -25,-4 C-24,-20 -8,-24 0,-17 Z" fill="#FF8670" fill-opacity="0.1" fill="none" stroke="#FF8670" stroke-width="2.6" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0,-17 C0,-22 1,-26 3,-30" fill="none" stroke="#FF8670" stroke-width="2.6" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M3,-25 C8,-31 15,-30 18,-27 C13,-22 7,-22 3,-25 Z" fill="#FF8670" fill-opacity=".2" fill="none" stroke="#FF8670" stroke-width="2" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M-16,-6 C-16,-12 -12,-15 -8,-16" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-opacity="0.7" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g></svg></div><figcaption>apple</figcaption></figure><figure style="margin:0"><div class="tile" style="width:200px;height:180px;background:#000"><svg style="position:absolute;inset:0" viewBox="-60 -60 120 120" width="200" height="180">
+<defs>
+  <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="lite" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="1.3" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="soft" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="7"/></filter>
+  <filter id="wide" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="16"/></filter>
+  <radialGradient id="dotcore"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFBF2"/><stop offset="1" stop-color="#FFE7B8"/></radialGradient>
+  <radialGradient id="dothalo"><stop offset="0" stop-color="#FFF1D2" stop-opacity=".9"/><stop offset=".35" stop-color="#FFE2A8" stop-opacity=".45"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="praisehalo"><stop offset="0" stop-color="#FFF0C8" stop-opacity="1"/><stop offset=".4" stop-color="#FFD27A" stop-opacity=".55"/><stop offset="1" stop-color="#FFB85C" stop-opacity="0"/></radialGradient>
+  <radialGradient id="goldhalo"><stop offset="0" stop-color="#FFD27A" stop-opacity=".75"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+</defs><ellipse cx="0" cy="26" rx="24" ry="6.5" fill="none" stroke="#86C8FF" stroke-width="1.4" stroke-opacity="0.35" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><ellipse cx="0" cy="26" rx="19.200000000000003" ry="5.2" fill="#86C8FF" opacity="0.0875" filter="url(#soft)"/><g filter="url(#glow)"><path d="M-22,-24 L-18,24 A18,6 0 0 0 18,24 L22,-24 A22,7 0 0 1 -22,-24 Z" fill="#86C8FF" fill-opacity=".09" stroke="none"/><ellipse cx="0" cy="-24" rx="22" ry="7" fill="none" stroke="#86C8FF" stroke-width="2.6" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M-22,-24 L-18,24 A18,6 0 0 0 18,24 L22,-24" fill="none" stroke="#86C8FF" stroke-width="2.6" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M21.2,-14 C35,-15 36,9 19,9" fill="none" stroke="#86C8FF" stroke-width="2.6" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M-14,-12 L-11.5,14" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-opacity="0.55" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g></svg></div><figcaption>cup</figcaption></figure><figure style="margin:0"><div class="tile" style="width:200px;height:180px;background:#000"><svg style="position:absolute;inset:0" viewBox="-70 -60 140 120" width="200" height="180">
+<defs>
+  <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="lite" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="1.3" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="soft" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="7"/></filter>
+  <filter id="wide" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="16"/></filter>
+  <radialGradient id="dotcore"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFBF2"/><stop offset="1" stop-color="#FFE7B8"/></radialGradient>
+  <radialGradient id="dothalo"><stop offset="0" stop-color="#FFF1D2" stop-opacity=".9"/><stop offset=".35" stop-color="#FFE2A8" stop-opacity=".45"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="praisehalo"><stop offset="0" stop-color="#FFF0C8" stop-opacity="1"/><stop offset=".4" stop-color="#FFD27A" stop-opacity=".55"/><stop offset="1" stop-color="#FFB85C" stop-opacity="0"/></radialGradient>
+  <radialGradient id="goldhalo"><stop offset="0" stop-color="#FFD27A" stop-opacity=".75"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+</defs><g transform="scale(1,0.62) rotate(-32)"><ellipse cx="0" cy="6" rx="58" ry="10" fill="#E9F0FF" opacity=".08" filter="url(#soft)"/></g><g filter="url(#glow)"><g transform="scale(1,0.62) rotate(-32)"><ellipse cx="-38" cy="0" rx="17" ry="10.5" fill="#E9F0FF" fill-opacity=".1" fill="none" stroke="#E9F0FF" stroke-width="2.6" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M-46,-3 C-42,-7 -36,-7 -32,-5" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-opacity="0.6" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M-21,-2 C0,-3 30,-4.5 52,-4.5 A4.5,4.5 0 0 1 52,4.5 C30,4.5 0,3 -21,2" fill="#E9F0FF" fill-opacity=".1" fill="none" stroke="#E9F0FF" stroke-width="2.6" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g></g></svg></div><figcaption>spoon</figcaption></figure><figure style="margin:0"><div class="tile" style="width:260px;height:180px;background:#000"><svg style="position:absolute;inset:0" viewBox="-100 -60 200 120" width="260" height="180">
+<defs>
+  <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="lite" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="1.3" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="soft" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="7"/></filter>
+  <filter id="wide" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="16"/></filter>
+  <radialGradient id="dotcore"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFBF2"/><stop offset="1" stop-color="#FFE7B8"/></radialGradient>
+  <radialGradient id="dothalo"><stop offset="0" stop-color="#FFF1D2" stop-opacity=".9"/><stop offset=".35" stop-color="#FFE2A8" stop-opacity=".45"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="praisehalo"><stop offset="0" stop-color="#FFF0C8" stop-opacity="1"/><stop offset=".4" stop-color="#FFD27A" stop-opacity=".55"/><stop offset="1" stop-color="#FFB85C" stop-opacity="0"/></radialGradient>
+  <radialGradient id="goldhalo"><stop offset="0" stop-color="#FFD27A" stop-opacity=".75"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+</defs><ellipse cx="0" cy="4" rx="90" ry="34" fill="#9EF0C8" opacity=".08" filter="url(#soft)"/><g filter="url(#glow)"><ellipse cx="0" cy="0" rx="82" ry="30" fill="#9EF0C8" fill-opacity=".07" fill="none" stroke="#9EF0C8" stroke-width="2.6" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M-82,0 L-81,4 A81,30 0 0 0 81,4 L82,0" fill="none" stroke="#9EF0C8" stroke-width="1.8" stroke-opacity="0.7" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><ellipse cx="0" cy="1.5" rx="58" ry="20" fill="none" stroke="#9EF0C8" stroke-width="1.8" stroke-opacity="0.75" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M-50,-9 A58,20 0 0 1 -20,-18" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-opacity="0.55" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g></svg></div><figcaption>plate</figcaption></figure><figure style="margin:0"><div class="tile" style="width:200px;height:180px;background:#000"><svg style="position:absolute;inset:0" viewBox="-70 -55 140 120" width="200" height="180">
+<defs>
+  <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="lite" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="1.3" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="soft" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="7"/></filter>
+  <filter id="wide" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="16"/></filter>
+  <radialGradient id="dotcore"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFBF2"/><stop offset="1" stop-color="#FFE7B8"/></radialGradient>
+  <radialGradient id="dothalo"><stop offset="0" stop-color="#FFF1D2" stop-opacity=".9"/><stop offset=".35" stop-color="#FFE2A8" stop-opacity=".45"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="praisehalo"><stop offset="0" stop-color="#FFF0C8" stop-opacity="1"/><stop offset=".4" stop-color="#FFD27A" stop-opacity=".55"/><stop offset="1" stop-color="#FFB85C" stop-opacity="0"/></radialGradient>
+  <radialGradient id="goldhalo"><stop offset="0" stop-color="#FFD27A" stop-opacity=".75"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+</defs><ellipse cx="0" cy="35" rx="30" ry="7" fill="none" stroke="#BFA2FF" stroke-width="1.4" stroke-opacity="0.35" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><ellipse cx="0" cy="35" rx="24.0" ry="5.6000000000000005" fill="#BFA2FF" opacity="0.0875" filter="url(#soft)"/><g filter="url(#glow)"><path d="M-47,-15 C-46,20 -24,32 0,32 C24,32 46,20 47,-15 A47,15 0 0 1 -47,-15 Z" fill="#BFA2FF" fill-opacity=".09" stroke="none"/><ellipse cx="0" cy="-15" rx="47" ry="15" fill="none" stroke="#BFA2FF" stroke-width="2.6" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><ellipse cx="0" cy="-14" rx="41" ry="12" fill="none" stroke="#BFA2FF" stroke-width="1.6" stroke-opacity="0.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M-47,-15 C-46,20 -24,32 0,32 C24,32 46,20 47,-15" fill="none" stroke="#BFA2FF" stroke-width="2.6" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M-15,31 L-14,35 A14,4 0 0 0 14,35 L15,31" fill="none" stroke="#BFA2FF" stroke-width="2" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M-36,0 C-33,10 -26,17 -17,21" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-opacity="0.55" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g></svg></div><figcaption>bowl</figcaption></figure></div>
+<h2>Objects · over mid-grey, plus-lighter</h2><div class="row"><figure style="margin:0"><div class="tile" style="width:200px;height:180px;background:#7d7a74"><svg style="mix-blend-mode:plus-lighter;position:absolute;inset:0" viewBox="-60 -60 120 120" width="200" height="180">
+<defs>
+  <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="lite" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="1.3" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="soft" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="7"/></filter>
+  <filter id="wide" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="16"/></filter>
+  <radialGradient id="dotcore"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFBF2"/><stop offset="1" stop-color="#FFE7B8"/></radialGradient>
+  <radialGradient id="dothalo"><stop offset="0" stop-color="#FFF1D2" stop-opacity=".9"/><stop offset=".35" stop-color="#FFE2A8" stop-opacity=".45"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="praisehalo"><stop offset="0" stop-color="#FFF0C8" stop-opacity="1"/><stop offset=".4" stop-color="#FFD27A" stop-opacity=".55"/><stop offset="1" stop-color="#FFB85C" stop-opacity="0"/></radialGradient>
+  <radialGradient id="goldhalo"><stop offset="0" stop-color="#FFD27A" stop-opacity=".75"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+</defs><ellipse cx="0" cy="26" rx="20" ry="5.5" fill="none" stroke="#FF8670" stroke-width="1.4" stroke-opacity="0.35" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><ellipse cx="0" cy="26" rx="16.0" ry="4.4" fill="#FF8670" opacity="0.0875" filter="url(#soft)"/><g filter="url(#glow)"><path d="M0,-17 C8,-24 24,-20 25,-4 C26,12 14,26 4,24 C2,23 -2,23 -4,24 C-14,26 -26,12 -25,-4 C-24,-20 -8,-24 0,-17 Z" fill="#FF8670" fill-opacity="0.1" fill="none" stroke="#FF8670" stroke-width="2.6" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0,-17 C0,-22 1,-26 3,-30" fill="none" stroke="#FF8670" stroke-width="2.6" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M3,-25 C8,-31 15,-30 18,-27 C13,-22 7,-22 3,-25 Z" fill="#FF8670" fill-opacity=".2" fill="none" stroke="#FF8670" stroke-width="2" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M-16,-6 C-16,-12 -12,-15 -8,-16" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-opacity="0.7" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g></svg></div><figcaption>apple · over mid-grey, additive</figcaption></figure><figure style="margin:0"><div class="tile" style="width:200px;height:180px;background:#7d7a74"><svg style="mix-blend-mode:plus-lighter;position:absolute;inset:0" viewBox="-60 -60 120 120" width="200" height="180">
+<defs>
+  <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="lite" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="1.3" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="soft" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="7"/></filter>
+  <filter id="wide" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="16"/></filter>
+  <radialGradient id="dotcore"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFBF2"/><stop offset="1" stop-color="#FFE7B8"/></radialGradient>
+  <radialGradient id="dothalo"><stop offset="0" stop-color="#FFF1D2" stop-opacity=".9"/><stop offset=".35" stop-color="#FFE2A8" stop-opacity=".45"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="praisehalo"><stop offset="0" stop-color="#FFF0C8" stop-opacity="1"/><stop offset=".4" stop-color="#FFD27A" stop-opacity=".55"/><stop offset="1" stop-color="#FFB85C" stop-opacity="0"/></radialGradient>
+  <radialGradient id="goldhalo"><stop offset="0" stop-color="#FFD27A" stop-opacity=".75"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+</defs><ellipse cx="0" cy="26" rx="24" ry="6.5" fill="none" stroke="#86C8FF" stroke-width="1.4" stroke-opacity="0.35" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><ellipse cx="0" cy="26" rx="19.200000000000003" ry="5.2" fill="#86C8FF" opacity="0.0875" filter="url(#soft)"/><g filter="url(#glow)"><path d="M-22,-24 L-18,24 A18,6 0 0 0 18,24 L22,-24 A22,7 0 0 1 -22,-24 Z" fill="#86C8FF" fill-opacity=".09" stroke="none"/><ellipse cx="0" cy="-24" rx="22" ry="7" fill="none" stroke="#86C8FF" stroke-width="2.6" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M-22,-24 L-18,24 A18,6 0 0 0 18,24 L22,-24" fill="none" stroke="#86C8FF" stroke-width="2.6" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M21.2,-14 C35,-15 36,9 19,9" fill="none" stroke="#86C8FF" stroke-width="2.6" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M-14,-12 L-11.5,14" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-opacity="0.55" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g></svg></div><figcaption>cup · over mid-grey, additive</figcaption></figure><figure style="margin:0"><div class="tile" style="width:200px;height:180px;background:#7d7a74"><svg style="mix-blend-mode:plus-lighter;position:absolute;inset:0" viewBox="-70 -60 140 120" width="200" height="180">
+<defs>
+  <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="lite" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="1.3" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="soft" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="7"/></filter>
+  <filter id="wide" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="16"/></filter>
+  <radialGradient id="dotcore"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFBF2"/><stop offset="1" stop-color="#FFE7B8"/></radialGradient>
+  <radialGradient id="dothalo"><stop offset="0" stop-color="#FFF1D2" stop-opacity=".9"/><stop offset=".35" stop-color="#FFE2A8" stop-opacity=".45"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="praisehalo"><stop offset="0" stop-color="#FFF0C8" stop-opacity="1"/><stop offset=".4" stop-color="#FFD27A" stop-opacity=".55"/><stop offset="1" stop-color="#FFB85C" stop-opacity="0"/></radialGradient>
+  <radialGradient id="goldhalo"><stop offset="0" stop-color="#FFD27A" stop-opacity=".75"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+</defs><g transform="scale(1,0.62) rotate(-32)"><ellipse cx="0" cy="6" rx="58" ry="10" fill="#E9F0FF" opacity=".08" filter="url(#soft)"/></g><g filter="url(#glow)"><g transform="scale(1,0.62) rotate(-32)"><ellipse cx="-38" cy="0" rx="17" ry="10.5" fill="#E9F0FF" fill-opacity=".1" fill="none" stroke="#E9F0FF" stroke-width="2.6" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M-46,-3 C-42,-7 -36,-7 -32,-5" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-opacity="0.6" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M-21,-2 C0,-3 30,-4.5 52,-4.5 A4.5,4.5 0 0 1 52,4.5 C30,4.5 0,3 -21,2" fill="#E9F0FF" fill-opacity=".1" fill="none" stroke="#E9F0FF" stroke-width="2.6" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g></g></svg></div><figcaption>spoon · over mid-grey, additive</figcaption></figure><figure style="margin:0"><div class="tile" style="width:260px;height:180px;background:#7d7a74"><svg style="mix-blend-mode:plus-lighter;position:absolute;inset:0" viewBox="-100 -60 200 120" width="260" height="180">
+<defs>
+  <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="lite" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="1.3" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="soft" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="7"/></filter>
+  <filter id="wide" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="16"/></filter>
+  <radialGradient id="dotcore"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFBF2"/><stop offset="1" stop-color="#FFE7B8"/></radialGradient>
+  <radialGradient id="dothalo"><stop offset="0" stop-color="#FFF1D2" stop-opacity=".9"/><stop offset=".35" stop-color="#FFE2A8" stop-opacity=".45"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="praisehalo"><stop offset="0" stop-color="#FFF0C8" stop-opacity="1"/><stop offset=".4" stop-color="#FFD27A" stop-opacity=".55"/><stop offset="1" stop-color="#FFB85C" stop-opacity="0"/></radialGradient>
+  <radialGradient id="goldhalo"><stop offset="0" stop-color="#FFD27A" stop-opacity=".75"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+</defs><ellipse cx="0" cy="4" rx="90" ry="34" fill="#9EF0C8" opacity=".08" filter="url(#soft)"/><g filter="url(#glow)"><ellipse cx="0" cy="0" rx="82" ry="30" fill="#9EF0C8" fill-opacity=".07" fill="none" stroke="#9EF0C8" stroke-width="2.6" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M-82,0 L-81,4 A81,30 0 0 0 81,4 L82,0" fill="none" stroke="#9EF0C8" stroke-width="1.8" stroke-opacity="0.7" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><ellipse cx="0" cy="1.5" rx="58" ry="20" fill="none" stroke="#9EF0C8" stroke-width="1.8" stroke-opacity="0.75" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M-50,-9 A58,20 0 0 1 -20,-18" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-opacity="0.55" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g></svg></div><figcaption>plate · over mid-grey, additive</figcaption></figure><figure style="margin:0"><div class="tile" style="width:200px;height:180px;background:#7d7a74"><svg style="mix-blend-mode:plus-lighter;position:absolute;inset:0" viewBox="-70 -55 140 120" width="200" height="180">
+<defs>
+  <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="lite" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="1.3" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="soft" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="7"/></filter>
+  <filter id="wide" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="16"/></filter>
+  <radialGradient id="dotcore"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFBF2"/><stop offset="1" stop-color="#FFE7B8"/></radialGradient>
+  <radialGradient id="dothalo"><stop offset="0" stop-color="#FFF1D2" stop-opacity=".9"/><stop offset=".35" stop-color="#FFE2A8" stop-opacity=".45"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="praisehalo"><stop offset="0" stop-color="#FFF0C8" stop-opacity="1"/><stop offset=".4" stop-color="#FFD27A" stop-opacity=".55"/><stop offset="1" stop-color="#FFB85C" stop-opacity="0"/></radialGradient>
+  <radialGradient id="goldhalo"><stop offset="0" stop-color="#FFD27A" stop-opacity=".75"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+</defs><ellipse cx="0" cy="35" rx="30" ry="7" fill="none" stroke="#BFA2FF" stroke-width="1.4" stroke-opacity="0.35" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><ellipse cx="0" cy="35" rx="24.0" ry="5.6000000000000005" fill="#BFA2FF" opacity="0.0875" filter="url(#soft)"/><g filter="url(#glow)"><path d="M-47,-15 C-46,20 -24,32 0,32 C24,32 46,20 47,-15 A47,15 0 0 1 -47,-15 Z" fill="#BFA2FF" fill-opacity=".09" stroke="none"/><ellipse cx="0" cy="-15" rx="47" ry="15" fill="none" stroke="#BFA2FF" stroke-width="2.6" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><ellipse cx="0" cy="-14" rx="41" ry="12" fill="none" stroke="#BFA2FF" stroke-width="1.6" stroke-opacity="0.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M-47,-15 C-46,20 -24,32 0,32 C24,32 46,20 47,-15" fill="none" stroke="#BFA2FF" stroke-width="2.6" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M-15,31 L-14,35 A14,4 0 0 0 14,35 L15,31" fill="none" stroke="#BFA2FF" stroke-width="2" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M-36,0 C-33,10 -26,17 -17,21" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-opacity="0.55" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g></svg></div><figcaption>bowl · over mid-grey, additive</figcaption></figure></div>
+<h2>Objects · over the table wood, plus-lighter</h2><div class="row"><figure style="margin:0"><div class="tile" style="width:200px;height:180px;background:#9c7c58"><svg style="mix-blend-mode:plus-lighter;position:absolute;inset:0" viewBox="-60 -60 120 120" width="200" height="180">
+<defs>
+  <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="lite" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="1.3" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="soft" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="7"/></filter>
+  <filter id="wide" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="16"/></filter>
+  <radialGradient id="dotcore"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFBF2"/><stop offset="1" stop-color="#FFE7B8"/></radialGradient>
+  <radialGradient id="dothalo"><stop offset="0" stop-color="#FFF1D2" stop-opacity=".9"/><stop offset=".35" stop-color="#FFE2A8" stop-opacity=".45"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="praisehalo"><stop offset="0" stop-color="#FFF0C8" stop-opacity="1"/><stop offset=".4" stop-color="#FFD27A" stop-opacity=".55"/><stop offset="1" stop-color="#FFB85C" stop-opacity="0"/></radialGradient>
+  <radialGradient id="goldhalo"><stop offset="0" stop-color="#FFD27A" stop-opacity=".75"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+</defs><ellipse cx="0" cy="26" rx="20" ry="5.5" fill="none" stroke="#FF8670" stroke-width="1.4" stroke-opacity="0.35" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><ellipse cx="0" cy="26" rx="16.0" ry="4.4" fill="#FF8670" opacity="0.0875" filter="url(#soft)"/><g filter="url(#glow)"><path d="M0,-17 C8,-24 24,-20 25,-4 C26,12 14,26 4,24 C2,23 -2,23 -4,24 C-14,26 -26,12 -25,-4 C-24,-20 -8,-24 0,-17 Z" fill="#FF8670" fill-opacity="0.1" fill="none" stroke="#FF8670" stroke-width="2.6" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0,-17 C0,-22 1,-26 3,-30" fill="none" stroke="#FF8670" stroke-width="2.6" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M3,-25 C8,-31 15,-30 18,-27 C13,-22 7,-22 3,-25 Z" fill="#FF8670" fill-opacity=".2" fill="none" stroke="#FF8670" stroke-width="2" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M-16,-6 C-16,-12 -12,-15 -8,-16" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-opacity="0.7" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g></svg></div><figcaption>apple · over table wood, additive</figcaption></figure><figure style="margin:0"><div class="tile" style="width:200px;height:180px;background:#9c7c58"><svg style="mix-blend-mode:plus-lighter;position:absolute;inset:0" viewBox="-60 -60 120 120" width="200" height="180">
+<defs>
+  <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="lite" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="1.3" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="soft" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="7"/></filter>
+  <filter id="wide" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="16"/></filter>
+  <radialGradient id="dotcore"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFBF2"/><stop offset="1" stop-color="#FFE7B8"/></radialGradient>
+  <radialGradient id="dothalo"><stop offset="0" stop-color="#FFF1D2" stop-opacity=".9"/><stop offset=".35" stop-color="#FFE2A8" stop-opacity=".45"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="praisehalo"><stop offset="0" stop-color="#FFF0C8" stop-opacity="1"/><stop offset=".4" stop-color="#FFD27A" stop-opacity=".55"/><stop offset="1" stop-color="#FFB85C" stop-opacity="0"/></radialGradient>
+  <radialGradient id="goldhalo"><stop offset="0" stop-color="#FFD27A" stop-opacity=".75"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+</defs><ellipse cx="0" cy="26" rx="24" ry="6.5" fill="none" stroke="#86C8FF" stroke-width="1.4" stroke-opacity="0.35" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><ellipse cx="0" cy="26" rx="19.200000000000003" ry="5.2" fill="#86C8FF" opacity="0.0875" filter="url(#soft)"/><g filter="url(#glow)"><path d="M-22,-24 L-18,24 A18,6 0 0 0 18,24 L22,-24 A22,7 0 0 1 -22,-24 Z" fill="#86C8FF" fill-opacity=".09" stroke="none"/><ellipse cx="0" cy="-24" rx="22" ry="7" fill="none" stroke="#86C8FF" stroke-width="2.6" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M-22,-24 L-18,24 A18,6 0 0 0 18,24 L22,-24" fill="none" stroke="#86C8FF" stroke-width="2.6" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M21.2,-14 C35,-15 36,9 19,9" fill="none" stroke="#86C8FF" stroke-width="2.6" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M-14,-12 L-11.5,14" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-opacity="0.55" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g></svg></div><figcaption>cup · over table wood, additive</figcaption></figure><figure style="margin:0"><div class="tile" style="width:200px;height:180px;background:#9c7c58"><svg style="mix-blend-mode:plus-lighter;position:absolute;inset:0" viewBox="-70 -60 140 120" width="200" height="180">
+<defs>
+  <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="lite" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="1.3" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="soft" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="7"/></filter>
+  <filter id="wide" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="16"/></filter>
+  <radialGradient id="dotcore"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFBF2"/><stop offset="1" stop-color="#FFE7B8"/></radialGradient>
+  <radialGradient id="dothalo"><stop offset="0" stop-color="#FFF1D2" stop-opacity=".9"/><stop offset=".35" stop-color="#FFE2A8" stop-opacity=".45"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="praisehalo"><stop offset="0" stop-color="#FFF0C8" stop-opacity="1"/><stop offset=".4" stop-color="#FFD27A" stop-opacity=".55"/><stop offset="1" stop-color="#FFB85C" stop-opacity="0"/></radialGradient>
+  <radialGradient id="goldhalo"><stop offset="0" stop-color="#FFD27A" stop-opacity=".75"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+</defs><g transform="scale(1,0.62) rotate(-32)"><ellipse cx="0" cy="6" rx="58" ry="10" fill="#E9F0FF" opacity=".08" filter="url(#soft)"/></g><g filter="url(#glow)"><g transform="scale(1,0.62) rotate(-32)"><ellipse cx="-38" cy="0" rx="17" ry="10.5" fill="#E9F0FF" fill-opacity=".1" fill="none" stroke="#E9F0FF" stroke-width="2.6" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M-46,-3 C-42,-7 -36,-7 -32,-5" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-opacity="0.6" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M-21,-2 C0,-3 30,-4.5 52,-4.5 A4.5,4.5 0 0 1 52,4.5 C30,4.5 0,3 -21,2" fill="#E9F0FF" fill-opacity=".1" fill="none" stroke="#E9F0FF" stroke-width="2.6" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g></g></svg></div><figcaption>spoon · over table wood, additive</figcaption></figure><figure style="margin:0"><div class="tile" style="width:260px;height:180px;background:#9c7c58"><svg style="mix-blend-mode:plus-lighter;position:absolute;inset:0" viewBox="-100 -60 200 120" width="260" height="180">
+<defs>
+  <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="lite" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="1.3" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="soft" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="7"/></filter>
+  <filter id="wide" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="16"/></filter>
+  <radialGradient id="dotcore"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFBF2"/><stop offset="1" stop-color="#FFE7B8"/></radialGradient>
+  <radialGradient id="dothalo"><stop offset="0" stop-color="#FFF1D2" stop-opacity=".9"/><stop offset=".35" stop-color="#FFE2A8" stop-opacity=".45"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="praisehalo"><stop offset="0" stop-color="#FFF0C8" stop-opacity="1"/><stop offset=".4" stop-color="#FFD27A" stop-opacity=".55"/><stop offset="1" stop-color="#FFB85C" stop-opacity="0"/></radialGradient>
+  <radialGradient id="goldhalo"><stop offset="0" stop-color="#FFD27A" stop-opacity=".75"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+</defs><ellipse cx="0" cy="4" rx="90" ry="34" fill="#9EF0C8" opacity=".08" filter="url(#soft)"/><g filter="url(#glow)"><ellipse cx="0" cy="0" rx="82" ry="30" fill="#9EF0C8" fill-opacity=".07" fill="none" stroke="#9EF0C8" stroke-width="2.6" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M-82,0 L-81,4 A81,30 0 0 0 81,4 L82,0" fill="none" stroke="#9EF0C8" stroke-width="1.8" stroke-opacity="0.7" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><ellipse cx="0" cy="1.5" rx="58" ry="20" fill="none" stroke="#9EF0C8" stroke-width="1.8" stroke-opacity="0.75" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M-50,-9 A58,20 0 0 1 -20,-18" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-opacity="0.55" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g></svg></div><figcaption>plate · over table wood, additive</figcaption></figure><figure style="margin:0"><div class="tile" style="width:200px;height:180px;background:#9c7c58"><svg style="mix-blend-mode:plus-lighter;position:absolute;inset:0" viewBox="-70 -55 140 120" width="200" height="180">
+<defs>
+  <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="lite" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="1.3" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="soft" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="7"/></filter>
+  <filter id="wide" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="16"/></filter>
+  <radialGradient id="dotcore"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFBF2"/><stop offset="1" stop-color="#FFE7B8"/></radialGradient>
+  <radialGradient id="dothalo"><stop offset="0" stop-color="#FFF1D2" stop-opacity=".9"/><stop offset=".35" stop-color="#FFE2A8" stop-opacity=".45"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="praisehalo"><stop offset="0" stop-color="#FFF0C8" stop-opacity="1"/><stop offset=".4" stop-color="#FFD27A" stop-opacity=".55"/><stop offset="1" stop-color="#FFB85C" stop-opacity="0"/></radialGradient>
+  <radialGradient id="goldhalo"><stop offset="0" stop-color="#FFD27A" stop-opacity=".75"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+</defs><ellipse cx="0" cy="35" rx="30" ry="7" fill="none" stroke="#BFA2FF" stroke-width="1.4" stroke-opacity="0.35" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><ellipse cx="0" cy="35" rx="24.0" ry="5.6000000000000005" fill="#BFA2FF" opacity="0.0875" filter="url(#soft)"/><g filter="url(#glow)"><path d="M-47,-15 C-46,20 -24,32 0,32 C24,32 46,20 47,-15 A47,15 0 0 1 -47,-15 Z" fill="#BFA2FF" fill-opacity=".09" stroke="none"/><ellipse cx="0" cy="-15" rx="47" ry="15" fill="none" stroke="#BFA2FF" stroke-width="2.6" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><ellipse cx="0" cy="-14" rx="41" ry="12" fill="none" stroke="#BFA2FF" stroke-width="1.6" stroke-opacity="0.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M-47,-15 C-46,20 -24,32 0,32 C24,32 46,20 47,-15" fill="none" stroke="#BFA2FF" stroke-width="2.6" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M-15,31 L-14,35 A14,4 0 0 0 14,35 L15,31" fill="none" stroke="#BFA2FF" stroke-width="2" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M-36,0 C-33,10 -26,17 -17,21" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-opacity="0.55" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g></svg></div><figcaption>bowl · over table wood, additive</figcaption></figure></div>
+<h2>Tutor dot</h2><div class="row"><figure style="margin:0"><div class="tile" style="width:220px;height:200px;background:#7d7a74"><svg style="mix-blend-mode:plus-lighter;position:absolute;inset:0" viewBox="-100 -95 200 180" width="220" height="200">
+<defs>
+  <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="lite" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="1.3" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="soft" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="7"/></filter>
+  <filter id="wide" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="16"/></filter>
+  <radialGradient id="dotcore"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFBF2"/><stop offset="1" stop-color="#FFE7B8"/></radialGradient>
+  <radialGradient id="dothalo"><stop offset="0" stop-color="#FFF1D2" stop-opacity=".9"/><stop offset=".35" stop-color="#FFE2A8" stop-opacity=".45"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="praisehalo"><stop offset="0" stop-color="#FFF0C8" stop-opacity="1"/><stop offset=".4" stop-color="#FFD27A" stop-opacity=".55"/><stop offset="1" stop-color="#FFB85C" stop-opacity="0"/></radialGradient>
+  <radialGradient id="goldhalo"><stop offset="0" stop-color="#FFD27A" stop-opacity=".75"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+</defs><ellipse cx="0" cy="5" rx="24" ry="8.5" fill="none" stroke="#FFF4E4" stroke-width="1.4" stroke-opacity="0.35" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><circle r="30" fill="url(#dothalo)" opacity=".75"/><circle r="13" fill="url(#dotcore)" filter="url(#glow)"/></svg></div><figcaption>tutor dot · idle</figcaption></figure><figure style="margin:0"><div class="tile" style="width:220px;height:200px;background:#7d7a74"><svg style="mix-blend-mode:plus-lighter;position:absolute;inset:0" viewBox="-100 -95 200 180" width="220" height="200">
+<defs>
+  <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="lite" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="1.3" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="soft" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="7"/></filter>
+  <filter id="wide" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="16"/></filter>
+  <radialGradient id="dotcore"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFBF2"/><stop offset="1" stop-color="#FFE7B8"/></radialGradient>
+  <radialGradient id="dothalo"><stop offset="0" stop-color="#FFF1D2" stop-opacity=".9"/><stop offset=".35" stop-color="#FFE2A8" stop-opacity=".45"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="praisehalo"><stop offset="0" stop-color="#FFF0C8" stop-opacity="1"/><stop offset=".4" stop-color="#FFD27A" stop-opacity=".55"/><stop offset="1" stop-color="#FFB85C" stop-opacity="0"/></radialGradient>
+  <radialGradient id="goldhalo"><stop offset="0" stop-color="#FFD27A" stop-opacity=".75"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+</defs><ellipse cx="0" cy="5" rx="30" ry="10.8" fill="none" stroke="#FFF4E4" stroke-width="2.2" stroke-opacity="0.85" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><ellipse cx="0" cy="5" rx="47" ry="16.9" fill="none" stroke="#FFF4E4" stroke-width="1.8" stroke-opacity="0.55" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><ellipse cx="0" cy="5" rx="66" ry="23.8" fill="none" stroke="#FFF4E4" stroke-width="1.4" stroke-opacity="0.3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><ellipse cx="0" cy="5" rx="86" ry="31.0" fill="none" stroke="#FFF4E4" stroke-width="1.2" stroke-opacity="0.14" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><circle r="46" fill="url(#dothalo)"/><circle r="15" fill="url(#dotcore)" filter="url(#glow)" class="pulse"/></svg></div><figcaption>tutor dot · speaking</figcaption></figure><figure style="margin:0"><div class="tile" style="width:220px;height:200px;background:#7d7a74"><svg style="mix-blend-mode:plus-lighter;position:absolute;inset:0" viewBox="-100 -95 200 180" width="220" height="200">
+<defs>
+  <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="lite" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="1.3" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="soft" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="7"/></filter>
+  <filter id="wide" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="16"/></filter>
+  <radialGradient id="dotcore"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFBF2"/><stop offset="1" stop-color="#FFE7B8"/></radialGradient>
+  <radialGradient id="dothalo"><stop offset="0" stop-color="#FFF1D2" stop-opacity=".9"/><stop offset=".35" stop-color="#FFE2A8" stop-opacity=".45"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="praisehalo"><stop offset="0" stop-color="#FFF0C8" stop-opacity="1"/><stop offset=".4" stop-color="#FFD27A" stop-opacity=".55"/><stop offset="1" stop-color="#FFB85C" stop-opacity="0"/></radialGradient>
+  <radialGradient id="goldhalo"><stop offset="0" stop-color="#FFD27A" stop-opacity=".75"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+</defs><circle r="58" fill="url(#praisehalo)"/><ellipse cx="0" cy="6" rx="46" ry="16" fill="none" stroke="#FFD27A" stroke-width="2" stroke-opacity="0.75" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" filter="url(#glow)"/><ellipse cx="0" cy="6" rx="74" ry="26" fill="none" stroke="#FFD27A" stroke-width="1.4" stroke-opacity="0.35" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><circle cx="-12" cy="-34" r="7.68" fill="url(#goldhalo)"/><circle cx="-12" cy="-34" r="3.2" fill="#FFF6DE" opacity="0.95"/><circle cx="10" cy="-50" r="6.24" fill="url(#goldhalo)"/><circle cx="10" cy="-50" r="2.6" fill="#FFF6DE" opacity="0.8"/><circle cx="-2" cy="-68" r="4.8" fill="url(#goldhalo)"/><circle cx="-2" cy="-68" r="2" fill="#FFF6DE" opacity="0.6"/><circle r="15" fill="#FFF0C8" filter="url(#glow)"/><circle r="11" fill="#FFFFFF"/></svg></div><figcaption>tutor dot · praise</figcaption></figure></div>
+<h2>Controls · idle / aimed / pressed</h2><div class="row"><figure style="margin:0"><div class="tile" style="width:150px;height:150px;background:#7d7a74"><svg style="mix-blend-mode:plus-lighter;position:absolute;inset:0" viewBox="-60 -60 120 120" width="150" height="150">
+<defs>
+  <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="lite" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="1.3" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="soft" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="7"/></filter>
+  <filter id="wide" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="16"/></filter>
+  <radialGradient id="dotcore"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFBF2"/><stop offset="1" stop-color="#FFE7B8"/></radialGradient>
+  <radialGradient id="dothalo"><stop offset="0" stop-color="#FFF1D2" stop-opacity=".9"/><stop offset=".35" stop-color="#FFE2A8" stop-opacity=".45"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="praisehalo"><stop offset="0" stop-color="#FFF0C8" stop-opacity="1"/><stop offset=".4" stop-color="#FFD27A" stop-opacity=".55"/><stop offset="1" stop-color="#FFB85C" stop-opacity="0"/></radialGradient>
+  <radialGradient id="goldhalo"><stop offset="0" stop-color="#FFD27A" stop-opacity=".75"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+</defs><circle r="35" fill="#FFF4E4" fill-opacity=".05" fill="none" stroke="#FFF4E4" stroke-width="2.2" stroke-opacity="0.85" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><g transform="scale(1.3)"><g filter="url(#lite)" opacity=".95"><path d="M-9.19,-9.19 A13,13 0 1 0 6.50,-11.26" fill="none" stroke="#FFF4E4" stroke-width="2.6" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M14.45,-13.02 L5.63,-11.76 L8.95,-3.50" fill="none" stroke="#FFF4E4" stroke-width="2.6" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g></g></svg></div><figcaption>repeat · idle</figcaption></figure><figure style="margin:0"><div class="tile" style="width:150px;height:150px;background:#7d7a74"><svg style="mix-blend-mode:plus-lighter;position:absolute;inset:0" viewBox="-60 -60 120 120" width="150" height="150">
+<defs>
+  <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="lite" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="1.3" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="soft" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="7"/></filter>
+  <filter id="wide" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="16"/></filter>
+  <radialGradient id="dotcore"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFBF2"/><stop offset="1" stop-color="#FFE7B8"/></radialGradient>
+  <radialGradient id="dothalo"><stop offset="0" stop-color="#FFF1D2" stop-opacity=".9"/><stop offset=".35" stop-color="#FFE2A8" stop-opacity=".45"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="praisehalo"><stop offset="0" stop-color="#FFF0C8" stop-opacity="1"/><stop offset=".4" stop-color="#FFD27A" stop-opacity=".55"/><stop offset="1" stop-color="#FFB85C" stop-opacity="0"/></radialGradient>
+  <radialGradient id="goldhalo"><stop offset="0" stop-color="#FFD27A" stop-opacity=".75"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+</defs><circle r="47" fill="url(#dothalo)" opacity=".28"/><circle r="42" fill="none" stroke="#FFF4E4" stroke-width="1.4" stroke-opacity="0.45" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><circle r="35" fill="#FFF4E4" fill-opacity=".14" fill="none" stroke="#FFF4E4" stroke-width="3" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" filter="url(#glow)"/><g transform="scale(1.3)"><g filter="url(#lite)"><path d="M-9.19,-9.19 A13,13 0 1 0 6.50,-11.26" fill="none" stroke="#FFF4E4" stroke-width="2.6" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M14.45,-13.02 L5.63,-11.76 L8.95,-3.50" fill="none" stroke="#FFF4E4" stroke-width="2.6" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g></g></svg></div><figcaption>repeat · aimed</figcaption></figure><figure style="margin:0"><div class="tile" style="width:150px;height:150px;background:#7d7a74"><svg style="mix-blend-mode:plus-lighter;position:absolute;inset:0" viewBox="-60 -60 120 120" width="150" height="150">
+<defs>
+  <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="lite" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="1.3" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="soft" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="7"/></filter>
+  <filter id="wide" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="16"/></filter>
+  <radialGradient id="dotcore"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFBF2"/><stop offset="1" stop-color="#FFE7B8"/></radialGradient>
+  <radialGradient id="dothalo"><stop offset="0" stop-color="#FFF1D2" stop-opacity=".9"/><stop offset=".35" stop-color="#FFE2A8" stop-opacity=".45"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="praisehalo"><stop offset="0" stop-color="#FFF0C8" stop-opacity="1"/><stop offset=".4" stop-color="#FFD27A" stop-opacity=".55"/><stop offset="1" stop-color="#FFB85C" stop-opacity="0"/></radialGradient>
+  <radialGradient id="goldhalo"><stop offset="0" stop-color="#FFD27A" stop-opacity=".75"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+</defs><circle r="51" fill="url(#praisehalo)" opacity=".3"/><circle r="32.2" fill="#FFD27A" fill-opacity=".18" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" filter="url(#glow)"/><g transform="scale(1.3)"><g filter="url(#lite)" transform="scale(.92)"><path d="M-9.19,-9.19 A13,13 0 1 0 6.50,-11.26" fill="none" stroke="#FFF4E4" stroke-width="2.6" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M14.45,-13.02 L5.63,-11.76 L8.95,-3.50" fill="none" stroke="#FFF4E4" stroke-width="2.6" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g></g></svg></div><figcaption>repeat · pressed</figcaption></figure><figure style="margin:0"><div class="tile" style="width:150px;height:150px;background:#7d7a74"><svg style="mix-blend-mode:plus-lighter;position:absolute;inset:0" viewBox="-60 -60 120 120" width="150" height="150">
+<defs>
+  <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="lite" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="1.3" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="soft" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="7"/></filter>
+  <filter id="wide" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="16"/></filter>
+  <radialGradient id="dotcore"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFBF2"/><stop offset="1" stop-color="#FFE7B8"/></radialGradient>
+  <radialGradient id="dothalo"><stop offset="0" stop-color="#FFF1D2" stop-opacity=".9"/><stop offset=".35" stop-color="#FFE2A8" stop-opacity=".45"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="praisehalo"><stop offset="0" stop-color="#FFF0C8" stop-opacity="1"/><stop offset=".4" stop-color="#FFD27A" stop-opacity=".55"/><stop offset="1" stop-color="#FFB85C" stop-opacity="0"/></radialGradient>
+  <radialGradient id="goldhalo"><stop offset="0" stop-color="#FFD27A" stop-opacity=".75"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+</defs><circle r="35" fill="#FFF4E4" fill-opacity=".05" fill="none" stroke="#FFF4E4" stroke-width="2.2" stroke-opacity="0.85" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><g transform="scale(1.3)"><g filter="url(#lite)" opacity=".95"><path d="M2.00,-1.80 L1.91,-1.76 L1.81,-1.73 L1.71,-1.71 L1.61,-1.69 L1.50,-1.68 L1.39,-1.69 L1.27,-1.70 L1.16,-1.72 L1.04,-1.75 L0.93,-1.79 L0.81,-1.84 L0.70,-1.91 L0.59,-1.98 L0.48,-2.06 L0.38,-2.15 L0.29,-2.26 L0.20,-2.37 L0.12,-2.49 L0.04,-2.62 L-0.02,-2.76 L-0.07,-2.90 L-0.12,-3.06 L-0.15,-3.21 L-0.17,-3.38 L-0.18,-3.54 L-0.17,-3.71 L-0.15,-3.88 L-0.12,-4.06 L-0.07,-4.23 L-0.01,-4.40 L0.06,-4.57 L0.15,-4.73 L0.25,-4.89 L0.37,-5.05 L0.50,-5.20 L0.64,-5.33 L0.80,-5.46 L0.96,-5.58 L1.14,-5.69 L1.33,-5.79 L1.52,-5.87 L1.73,-5.94 L1.94,-5.99 L2.16,-6.03 L2.39,-6.05 L2.62,-6.06 L2.85,-6.04 L3.08,-6.01 L3.31,-5.97 L3.54,-5.90 L3.77,-5.82 L4.00,-5.71 L4.22,-5.59 L4.43,-5.45 L4.63,-5.30 L4.82,-5.13 L5.01,-4.94 L5.18,-4.74 L5.33,-4.52 L5.47,-4.29 L5.60,-4.04 L5.70,-3.79 L5.79,-3.52 L5.86,-3.25 L5.91,-2.97 L5.94,-2.68 L5.95,-2.39 L5.93,-2.10 L5.90,-1.80 L5.84,-1.51 L5.76,-1.21 L5.66,-0.93 L5.53,-0.64 L5.38,-0.37 L5.21,-0.10 L5.02,0.16 L4.81,0.40 L4.58,0.63 L4.33,0.84 L4.07,1.04 L3.79,1.22 L3.49,1.37 L3.18,1.51 L2.86,1.62 L2.52,1.72 L2.18,1.78 L1.83,1.83 L1.48,1.84 L1.12,1.83 L0.76,1.80 L0.40,1.73 L0.05,1.64 L-0.30,1.53 L-0.65,1.38 L-0.98,1.21 L-1.31,1.02 L-1.62,0.80 L-1.91,0.55 L-2.19,0.29 L-2.46,-0.00 L-2.70,-0.31 L-2.92,-0.64 L-3.12,-0.99 L-3.29,-1.36 L-3.43,-1.73 L-3.55,-2.13 L-3.64,-2.53 L-3.70,-2.94 L-3.74,-3.35 L-3.74,-3.77 L-3.71,-4.20 L-3.64,-4.62 L-3.55,-5.04 L-3.43,-5.45 L-3.27,-5.86 L-3.08,-6.26 L-2.87,-6.64 L-2.62,-7.01 L-2.35,-7.37 L-2.05,-7.70 L-1.72,-8.02 L-1.37,-8.31 L-0.99,-8.58 L-0.60,-8.82 L-0.18,-9.03 L0.25,-9.21 L0.70,-9.36 L1.16,-9.48 L1.63,-9.57 L2.10,-9.62 L2.59,-9.64 L3.08,-9.62 L3.56,-9.56 L4.05,-9.47 L4.53,-9.35 L5.00,-9.18 L5.46,-8.99 L5.91,-8.75 L6.34,-8.49 L6.76,-8.19 L7.15,-7.86 L7.52,-7.50 L7.87,-7.11 L8.19,-6.69 L8.48,-6.25 L8.73,-5.79 L8.96,-5.31 L9.15,-4.81 L9.30,-4.29 L9.42,-3.76 L9.49,-3.22 L9.53,-2.68 L9.53,-2.13 L9.49,-1.58 L9.41,-1.03 L9.28,-0.48 L9.12,0.06 L8.92,0.59 L8.67,1.10 L8.39,1.60 L8.07,2.08 L7.72,2.53 L7.33,2.96 L6.91,3.37 L6.46,3.74 L5.98,4.08 L5.47,4.39 L4.94,4.66 L4.39,4.90 L3.82,5.09 L3.23,5.24 L2.63,5.35 L2.03,5.42 L1.41,5.44 L0.80,5.41 L0.18,5.34 L-0.43,5.23 L-1.04,5.07 L-1.63,4.87 L-2.21,4.62 L-2.78,4.33 L-3.32,4.00 L-3.84,3.62 L-4.34,3.21 L-4.80,2.76 L-5.24,2.28 L-5.64,1.76 L-6.00,1.21 L-6.32,0.64 L-6.60,0.04 L-6.84,-0.58 L-7.03,-1.22 L-7.18,-1.88 L-7.28,-2.55 L-7.33,-3.22 L-7.33,-3.90 L-7.28,-4.58 L-7.18,-5.26 L-7.04,-5.94" fill="none" stroke="#FFF4E4" stroke-width="2.2" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M-16,8.5 L11,8.5 C15.5,8.5 16.5,4 15.5,0" fill="none" stroke="#FFF4E4" stroke-width="2.6" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M14.5,0 L12.5,-7 M16,0.5 L19.5,-5.5" fill="none" stroke="#FFF4E4" stroke-width="2" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g></g></svg></div><figcaption>slower · idle</figcaption></figure><figure style="margin:0"><div class="tile" style="width:150px;height:150px;background:#7d7a74"><svg style="mix-blend-mode:plus-lighter;position:absolute;inset:0" viewBox="-60 -60 120 120" width="150" height="150">
+<defs>
+  <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="lite" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="1.3" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="soft" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="7"/></filter>
+  <filter id="wide" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="16"/></filter>
+  <radialGradient id="dotcore"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFBF2"/><stop offset="1" stop-color="#FFE7B8"/></radialGradient>
+  <radialGradient id="dothalo"><stop offset="0" stop-color="#FFF1D2" stop-opacity=".9"/><stop offset=".35" stop-color="#FFE2A8" stop-opacity=".45"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="praisehalo"><stop offset="0" stop-color="#FFF0C8" stop-opacity="1"/><stop offset=".4" stop-color="#FFD27A" stop-opacity=".55"/><stop offset="1" stop-color="#FFB85C" stop-opacity="0"/></radialGradient>
+  <radialGradient id="goldhalo"><stop offset="0" stop-color="#FFD27A" stop-opacity=".75"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+</defs><circle r="47" fill="url(#dothalo)" opacity=".28"/><circle r="42" fill="none" stroke="#FFF4E4" stroke-width="1.4" stroke-opacity="0.45" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><circle r="35" fill="#FFF4E4" fill-opacity=".14" fill="none" stroke="#FFF4E4" stroke-width="3" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" filter="url(#glow)"/><g transform="scale(1.3)"><g filter="url(#lite)"><path d="M2.00,-1.80 L1.91,-1.76 L1.81,-1.73 L1.71,-1.71 L1.61,-1.69 L1.50,-1.68 L1.39,-1.69 L1.27,-1.70 L1.16,-1.72 L1.04,-1.75 L0.93,-1.79 L0.81,-1.84 L0.70,-1.91 L0.59,-1.98 L0.48,-2.06 L0.38,-2.15 L0.29,-2.26 L0.20,-2.37 L0.12,-2.49 L0.04,-2.62 L-0.02,-2.76 L-0.07,-2.90 L-0.12,-3.06 L-0.15,-3.21 L-0.17,-3.38 L-0.18,-3.54 L-0.17,-3.71 L-0.15,-3.88 L-0.12,-4.06 L-0.07,-4.23 L-0.01,-4.40 L0.06,-4.57 L0.15,-4.73 L0.25,-4.89 L0.37,-5.05 L0.50,-5.20 L0.64,-5.33 L0.80,-5.46 L0.96,-5.58 L1.14,-5.69 L1.33,-5.79 L1.52,-5.87 L1.73,-5.94 L1.94,-5.99 L2.16,-6.03 L2.39,-6.05 L2.62,-6.06 L2.85,-6.04 L3.08,-6.01 L3.31,-5.97 L3.54,-5.90 L3.77,-5.82 L4.00,-5.71 L4.22,-5.59 L4.43,-5.45 L4.63,-5.30 L4.82,-5.13 L5.01,-4.94 L5.18,-4.74 L5.33,-4.52 L5.47,-4.29 L5.60,-4.04 L5.70,-3.79 L5.79,-3.52 L5.86,-3.25 L5.91,-2.97 L5.94,-2.68 L5.95,-2.39 L5.93,-2.10 L5.90,-1.80 L5.84,-1.51 L5.76,-1.21 L5.66,-0.93 L5.53,-0.64 L5.38,-0.37 L5.21,-0.10 L5.02,0.16 L4.81,0.40 L4.58,0.63 L4.33,0.84 L4.07,1.04 L3.79,1.22 L3.49,1.37 L3.18,1.51 L2.86,1.62 L2.52,1.72 L2.18,1.78 L1.83,1.83 L1.48,1.84 L1.12,1.83 L0.76,1.80 L0.40,1.73 L0.05,1.64 L-0.30,1.53 L-0.65,1.38 L-0.98,1.21 L-1.31,1.02 L-1.62,0.80 L-1.91,0.55 L-2.19,0.29 L-2.46,-0.00 L-2.70,-0.31 L-2.92,-0.64 L-3.12,-0.99 L-3.29,-1.36 L-3.43,-1.73 L-3.55,-2.13 L-3.64,-2.53 L-3.70,-2.94 L-3.74,-3.35 L-3.74,-3.77 L-3.71,-4.20 L-3.64,-4.62 L-3.55,-5.04 L-3.43,-5.45 L-3.27,-5.86 L-3.08,-6.26 L-2.87,-6.64 L-2.62,-7.01 L-2.35,-7.37 L-2.05,-7.70 L-1.72,-8.02 L-1.37,-8.31 L-0.99,-8.58 L-0.60,-8.82 L-0.18,-9.03 L0.25,-9.21 L0.70,-9.36 L1.16,-9.48 L1.63,-9.57 L2.10,-9.62 L2.59,-9.64 L3.08,-9.62 L3.56,-9.56 L4.05,-9.47 L4.53,-9.35 L5.00,-9.18 L5.46,-8.99 L5.91,-8.75 L6.34,-8.49 L6.76,-8.19 L7.15,-7.86 L7.52,-7.50 L7.87,-7.11 L8.19,-6.69 L8.48,-6.25 L8.73,-5.79 L8.96,-5.31 L9.15,-4.81 L9.30,-4.29 L9.42,-3.76 L9.49,-3.22 L9.53,-2.68 L9.53,-2.13 L9.49,-1.58 L9.41,-1.03 L9.28,-0.48 L9.12,0.06 L8.92,0.59 L8.67,1.10 L8.39,1.60 L8.07,2.08 L7.72,2.53 L7.33,2.96 L6.91,3.37 L6.46,3.74 L5.98,4.08 L5.47,4.39 L4.94,4.66 L4.39,4.90 L3.82,5.09 L3.23,5.24 L2.63,5.35 L2.03,5.42 L1.41,5.44 L0.80,5.41 L0.18,5.34 L-0.43,5.23 L-1.04,5.07 L-1.63,4.87 L-2.21,4.62 L-2.78,4.33 L-3.32,4.00 L-3.84,3.62 L-4.34,3.21 L-4.80,2.76 L-5.24,2.28 L-5.64,1.76 L-6.00,1.21 L-6.32,0.64 L-6.60,0.04 L-6.84,-0.58 L-7.03,-1.22 L-7.18,-1.88 L-7.28,-2.55 L-7.33,-3.22 L-7.33,-3.90 L-7.28,-4.58 L-7.18,-5.26 L-7.04,-5.94" fill="none" stroke="#FFF4E4" stroke-width="2.2" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M-16,8.5 L11,8.5 C15.5,8.5 16.5,4 15.5,0" fill="none" stroke="#FFF4E4" stroke-width="2.6" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M14.5,0 L12.5,-7 M16,0.5 L19.5,-5.5" fill="none" stroke="#FFF4E4" stroke-width="2" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g></g></svg></div><figcaption>slower · aimed</figcaption></figure><figure style="margin:0"><div class="tile" style="width:150px;height:150px;background:#7d7a74"><svg style="mix-blend-mode:plus-lighter;position:absolute;inset:0" viewBox="-60 -60 120 120" width="150" height="150">
+<defs>
+  <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="lite" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="1.3" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="soft" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="7"/></filter>
+  <filter id="wide" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="16"/></filter>
+  <radialGradient id="dotcore"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFBF2"/><stop offset="1" stop-color="#FFE7B8"/></radialGradient>
+  <radialGradient id="dothalo"><stop offset="0" stop-color="#FFF1D2" stop-opacity=".9"/><stop offset=".35" stop-color="#FFE2A8" stop-opacity=".45"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="praisehalo"><stop offset="0" stop-color="#FFF0C8" stop-opacity="1"/><stop offset=".4" stop-color="#FFD27A" stop-opacity=".55"/><stop offset="1" stop-color="#FFB85C" stop-opacity="0"/></radialGradient>
+  <radialGradient id="goldhalo"><stop offset="0" stop-color="#FFD27A" stop-opacity=".75"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+</defs><circle r="51" fill="url(#praisehalo)" opacity=".3"/><circle r="32.2" fill="#FFD27A" fill-opacity=".18" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" filter="url(#glow)"/><g transform="scale(1.3)"><g filter="url(#lite)" transform="scale(.92)"><path d="M2.00,-1.80 L1.91,-1.76 L1.81,-1.73 L1.71,-1.71 L1.61,-1.69 L1.50,-1.68 L1.39,-1.69 L1.27,-1.70 L1.16,-1.72 L1.04,-1.75 L0.93,-1.79 L0.81,-1.84 L0.70,-1.91 L0.59,-1.98 L0.48,-2.06 L0.38,-2.15 L0.29,-2.26 L0.20,-2.37 L0.12,-2.49 L0.04,-2.62 L-0.02,-2.76 L-0.07,-2.90 L-0.12,-3.06 L-0.15,-3.21 L-0.17,-3.38 L-0.18,-3.54 L-0.17,-3.71 L-0.15,-3.88 L-0.12,-4.06 L-0.07,-4.23 L-0.01,-4.40 L0.06,-4.57 L0.15,-4.73 L0.25,-4.89 L0.37,-5.05 L0.50,-5.20 L0.64,-5.33 L0.80,-5.46 L0.96,-5.58 L1.14,-5.69 L1.33,-5.79 L1.52,-5.87 L1.73,-5.94 L1.94,-5.99 L2.16,-6.03 L2.39,-6.05 L2.62,-6.06 L2.85,-6.04 L3.08,-6.01 L3.31,-5.97 L3.54,-5.90 L3.77,-5.82 L4.00,-5.71 L4.22,-5.59 L4.43,-5.45 L4.63,-5.30 L4.82,-5.13 L5.01,-4.94 L5.18,-4.74 L5.33,-4.52 L5.47,-4.29 L5.60,-4.04 L5.70,-3.79 L5.79,-3.52 L5.86,-3.25 L5.91,-2.97 L5.94,-2.68 L5.95,-2.39 L5.93,-2.10 L5.90,-1.80 L5.84,-1.51 L5.76,-1.21 L5.66,-0.93 L5.53,-0.64 L5.38,-0.37 L5.21,-0.10 L5.02,0.16 L4.81,0.40 L4.58,0.63 L4.33,0.84 L4.07,1.04 L3.79,1.22 L3.49,1.37 L3.18,1.51 L2.86,1.62 L2.52,1.72 L2.18,1.78 L1.83,1.83 L1.48,1.84 L1.12,1.83 L0.76,1.80 L0.40,1.73 L0.05,1.64 L-0.30,1.53 L-0.65,1.38 L-0.98,1.21 L-1.31,1.02 L-1.62,0.80 L-1.91,0.55 L-2.19,0.29 L-2.46,-0.00 L-2.70,-0.31 L-2.92,-0.64 L-3.12,-0.99 L-3.29,-1.36 L-3.43,-1.73 L-3.55,-2.13 L-3.64,-2.53 L-3.70,-2.94 L-3.74,-3.35 L-3.74,-3.77 L-3.71,-4.20 L-3.64,-4.62 L-3.55,-5.04 L-3.43,-5.45 L-3.27,-5.86 L-3.08,-6.26 L-2.87,-6.64 L-2.62,-7.01 L-2.35,-7.37 L-2.05,-7.70 L-1.72,-8.02 L-1.37,-8.31 L-0.99,-8.58 L-0.60,-8.82 L-0.18,-9.03 L0.25,-9.21 L0.70,-9.36 L1.16,-9.48 L1.63,-9.57 L2.10,-9.62 L2.59,-9.64 L3.08,-9.62 L3.56,-9.56 L4.05,-9.47 L4.53,-9.35 L5.00,-9.18 L5.46,-8.99 L5.91,-8.75 L6.34,-8.49 L6.76,-8.19 L7.15,-7.86 L7.52,-7.50 L7.87,-7.11 L8.19,-6.69 L8.48,-6.25 L8.73,-5.79 L8.96,-5.31 L9.15,-4.81 L9.30,-4.29 L9.42,-3.76 L9.49,-3.22 L9.53,-2.68 L9.53,-2.13 L9.49,-1.58 L9.41,-1.03 L9.28,-0.48 L9.12,0.06 L8.92,0.59 L8.67,1.10 L8.39,1.60 L8.07,2.08 L7.72,2.53 L7.33,2.96 L6.91,3.37 L6.46,3.74 L5.98,4.08 L5.47,4.39 L4.94,4.66 L4.39,4.90 L3.82,5.09 L3.23,5.24 L2.63,5.35 L2.03,5.42 L1.41,5.44 L0.80,5.41 L0.18,5.34 L-0.43,5.23 L-1.04,5.07 L-1.63,4.87 L-2.21,4.62 L-2.78,4.33 L-3.32,4.00 L-3.84,3.62 L-4.34,3.21 L-4.80,2.76 L-5.24,2.28 L-5.64,1.76 L-6.00,1.21 L-6.32,0.64 L-6.60,0.04 L-6.84,-0.58 L-7.03,-1.22 L-7.18,-1.88 L-7.28,-2.55 L-7.33,-3.22 L-7.33,-3.90 L-7.28,-4.58 L-7.18,-5.26 L-7.04,-5.94" fill="none" stroke="#FFF4E4" stroke-width="2.2" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M-16,8.5 L11,8.5 C15.5,8.5 16.5,4 15.5,0" fill="none" stroke="#FFF4E4" stroke-width="2.6" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M14.5,0 L12.5,-7 M16,0.5 L19.5,-5.5" fill="none" stroke="#FFF4E4" stroke-width="2" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g></g></svg></div><figcaption>slower · pressed</figcaption></figure><figure style="margin:0"><div class="tile" style="width:150px;height:150px;background:#7d7a74"><svg style="mix-blend-mode:plus-lighter;position:absolute;inset:0" viewBox="-60 -60 120 120" width="150" height="150">
+<defs>
+  <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="lite" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="1.3" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="soft" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="7"/></filter>
+  <filter id="wide" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="16"/></filter>
+  <radialGradient id="dotcore"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFBF2"/><stop offset="1" stop-color="#FFE7B8"/></radialGradient>
+  <radialGradient id="dothalo"><stop offset="0" stop-color="#FFF1D2" stop-opacity=".9"/><stop offset=".35" stop-color="#FFE2A8" stop-opacity=".45"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="praisehalo"><stop offset="0" stop-color="#FFF0C8" stop-opacity="1"/><stop offset=".4" stop-color="#FFD27A" stop-opacity=".55"/><stop offset="1" stop-color="#FFB85C" stop-opacity="0"/></radialGradient>
+  <radialGradient id="goldhalo"><stop offset="0" stop-color="#FFD27A" stop-opacity=".75"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+</defs><circle r="22" fill="#FFF4E4" fill-opacity=".05" fill="none" stroke="#FFF4E4" stroke-width="2.2" stroke-opacity="0.85" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><g transform="scale(1.15)"><g filter="url(#lite)" opacity=".95"><path d="M7.84,-1.59 L10.92,-1.32 L10.92,1.32 L7.84,1.59 L6.67,4.42 L8.65,6.79 L6.79,8.65 L4.42,6.67 L1.59,7.84 L1.32,10.92 L-1.32,10.92 L-1.59,7.84 L-4.42,6.67 L-6.79,8.65 L-8.65,6.79 L-6.67,4.42 L-7.84,1.59 L-10.92,1.32 L-10.92,-1.32 L-7.84,-1.59 L-6.67,-4.42 L-8.65,-6.79 L-6.79,-8.65 L-4.42,-6.67 L-1.59,-7.84 L-1.32,-10.92 L1.32,-10.92 L1.59,-7.84 L4.42,-6.67 L6.79,-8.65 L8.65,-6.79 L6.67,-4.42 Z" fill="none" stroke="#FFF4E4" stroke-width="2.1" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><circle r="3.6" fill="none" stroke="#FFF4E4" stroke-width="2.1" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g></g></svg></div><figcaption>gear · idle</figcaption></figure><figure style="margin:0"><div class="tile" style="width:150px;height:150px;background:#7d7a74"><svg style="mix-blend-mode:plus-lighter;position:absolute;inset:0" viewBox="-60 -60 120 120" width="150" height="150">
+<defs>
+  <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="lite" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="1.3" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="soft" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="7"/></filter>
+  <filter id="wide" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="16"/></filter>
+  <radialGradient id="dotcore"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFBF2"/><stop offset="1" stop-color="#FFE7B8"/></radialGradient>
+  <radialGradient id="dothalo"><stop offset="0" stop-color="#FFF1D2" stop-opacity=".9"/><stop offset=".35" stop-color="#FFE2A8" stop-opacity=".45"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="praisehalo"><stop offset="0" stop-color="#FFF0C8" stop-opacity="1"/><stop offset=".4" stop-color="#FFD27A" stop-opacity=".55"/><stop offset="1" stop-color="#FFB85C" stop-opacity="0"/></radialGradient>
+  <radialGradient id="goldhalo"><stop offset="0" stop-color="#FFD27A" stop-opacity=".75"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+</defs><circle r="34" fill="url(#dothalo)" opacity=".28"/><circle r="29" fill="none" stroke="#FFF4E4" stroke-width="1.4" stroke-opacity="0.45" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><circle r="22" fill="#FFF4E4" fill-opacity=".14" fill="none" stroke="#FFF4E4" stroke-width="3" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" filter="url(#glow)"/><g transform="scale(1.15)"><g filter="url(#lite)"><path d="M7.84,-1.59 L10.92,-1.32 L10.92,1.32 L7.84,1.59 L6.67,4.42 L8.65,6.79 L6.79,8.65 L4.42,6.67 L1.59,7.84 L1.32,10.92 L-1.32,10.92 L-1.59,7.84 L-4.42,6.67 L-6.79,8.65 L-8.65,6.79 L-6.67,4.42 L-7.84,1.59 L-10.92,1.32 L-10.92,-1.32 L-7.84,-1.59 L-6.67,-4.42 L-8.65,-6.79 L-6.79,-8.65 L-4.42,-6.67 L-1.59,-7.84 L-1.32,-10.92 L1.32,-10.92 L1.59,-7.84 L4.42,-6.67 L6.79,-8.65 L8.65,-6.79 L6.67,-4.42 Z" fill="none" stroke="#FFF4E4" stroke-width="2.1" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><circle r="3.6" fill="none" stroke="#FFF4E4" stroke-width="2.1" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g></g></svg></div><figcaption>gear · aimed</figcaption></figure><figure style="margin:0"><div class="tile" style="width:150px;height:150px;background:#7d7a74"><svg style="mix-blend-mode:plus-lighter;position:absolute;inset:0" viewBox="-60 -60 120 120" width="150" height="150">
+<defs>
+  <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="lite" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="1.3" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="soft" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="7"/></filter>
+  <filter id="wide" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="16"/></filter>
+  <radialGradient id="dotcore"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFBF2"/><stop offset="1" stop-color="#FFE7B8"/></radialGradient>
+  <radialGradient id="dothalo"><stop offset="0" stop-color="#FFF1D2" stop-opacity=".9"/><stop offset=".35" stop-color="#FFE2A8" stop-opacity=".45"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="praisehalo"><stop offset="0" stop-color="#FFF0C8" stop-opacity="1"/><stop offset=".4" stop-color="#FFD27A" stop-opacity=".55"/><stop offset="1" stop-color="#FFB85C" stop-opacity="0"/></radialGradient>
+  <radialGradient id="goldhalo"><stop offset="0" stop-color="#FFD27A" stop-opacity=".75"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+</defs><circle r="38" fill="url(#praisehalo)" opacity=".3"/><circle r="20.240000000000002" fill="#FFD27A" fill-opacity=".18" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" filter="url(#glow)"/><g transform="scale(1.15)"><g filter="url(#lite)" transform="scale(.92)"><path d="M7.84,-1.59 L10.92,-1.32 L10.92,1.32 L7.84,1.59 L6.67,4.42 L8.65,6.79 L6.79,8.65 L4.42,6.67 L1.59,7.84 L1.32,10.92 L-1.32,10.92 L-1.59,7.84 L-4.42,6.67 L-6.79,8.65 L-8.65,6.79 L-6.67,4.42 L-7.84,1.59 L-10.92,1.32 L-10.92,-1.32 L-7.84,-1.59 L-6.67,-4.42 L-8.65,-6.79 L-6.79,-8.65 L-4.42,-6.67 L-1.59,-7.84 L-1.32,-10.92 L1.32,-10.92 L1.59,-7.84 L4.42,-6.67 L6.79,-8.65 L8.65,-6.79 L6.67,-4.42 Z" fill="none" stroke="#FFF4E4" stroke-width="2.1" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><circle r="3.6" fill="none" stroke="#FFF4E4" stroke-width="2.1" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g></g></svg></div><figcaption>gear · pressed</figcaption></figure></div>
+<h2>Hint, glow, sparkle</h2><div class="row"><figure style="margin:0"><div class="tile" style="width:220px;height:220px;background:#7d7a74"><svg style="mix-blend-mode:plus-lighter;position:absolute;inset:0" viewBox="-110 -90 220 180" width="220" height="220">
+<defs>
+  <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="lite" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="1.3" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="soft" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="7"/></filter>
+  <filter id="wide" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="16"/></filter>
+  <radialGradient id="dotcore"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFBF2"/><stop offset="1" stop-color="#FFE7B8"/></radialGradient>
+  <radialGradient id="dothalo"><stop offset="0" stop-color="#FFF1D2" stop-opacity=".9"/><stop offset=".35" stop-color="#FFE2A8" stop-opacity=".45"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="praisehalo"><stop offset="0" stop-color="#FFF0C8" stop-opacity="1"/><stop offset=".4" stop-color="#FFD27A" stop-opacity=".55"/><stop offset="1" stop-color="#FFB85C" stop-opacity="0"/></radialGradient>
+  <radialGradient id="goldhalo"><stop offset="0" stop-color="#FFD27A" stop-opacity=".75"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+</defs><g transform="translate(0,30)"><ellipse cx="0" cy="26" rx="20" ry="5.5" fill="none" stroke="#FF8670" stroke-width="1.4" stroke-opacity="0.35" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><ellipse cx="0" cy="26" rx="16.0" ry="4.4" fill="#FF8670" opacity="0.0875" filter="url(#soft)"/><g filter="url(#glow)"><path d="M0,-17 C8,-24 24,-20 25,-4 C26,12 14,26 4,24 C2,23 -2,23 -4,24 C-14,26 -26,12 -25,-4 C-24,-20 -8,-24 0,-17 Z" fill="#FF8670" fill-opacity="0.1" fill="none" stroke="#FF8670" stroke-width="2.6" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0,-17 C0,-22 1,-26 3,-30" fill="none" stroke="#FF8670" stroke-width="2.6" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M3,-25 C8,-31 15,-30 18,-27 C13,-22 7,-22 3,-25 Z" fill="#FF8670" fill-opacity=".2" fill="none" stroke="#FF8670" stroke-width="2" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M-16,-6 C-16,-12 -12,-15 -8,-16" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-opacity="0.7" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g></g><g filter="url(#lite)"><text x="0" y="-40" text-anchor="middle" font-family="Outfit, sans-serif" font-weight="500" font-size="32" letter-spacing="0.5" fill="#FFE4DC">apple</text></g><path d="M0,-30 L0,-8" fill="none" stroke="#FFE4DC" stroke-width="1.6" stroke-opacity="0.7" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><circle cx="0" cy="-8" r="2.4" fill="#FFE4DC"/></svg></div><figcaption>hint label (step 2)</figcaption></figure><figure style="margin:0"><div class="tile" style="width:220px;height:220px;background:#7d7a74"><svg style="mix-blend-mode:plus-lighter;position:absolute;inset:0" viewBox="-110 -100 220 200" width="220" height="220">
+<defs>
+  <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="lite" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="1.3" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="soft" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="7"/></filter>
+  <filter id="wide" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="16"/></filter>
+  <radialGradient id="dotcore"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFBF2"/><stop offset="1" stop-color="#FFE7B8"/></radialGradient>
+  <radialGradient id="dothalo"><stop offset="0" stop-color="#FFF1D2" stop-opacity=".9"/><stop offset=".35" stop-color="#FFE2A8" stop-opacity=".45"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="praisehalo"><stop offset="0" stop-color="#FFF0C8" stop-opacity="1"/><stop offset=".4" stop-color="#FFD27A" stop-opacity=".55"/><stop offset="1" stop-color="#FFB85C" stop-opacity="0"/></radialGradient>
+  <radialGradient id="goldhalo"><stop offset="0" stop-color="#FFD27A" stop-opacity=".75"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+</defs><g transform="translate(0,10)"><ellipse cx="0" cy="0" rx="56" ry="52" fill="url(#goldhalo)" opacity=".6"/><path d="M0,-17 C8,-24 24,-20 25,-4 C26,12 14,26 4,24 C2,23 -2,23 -4,24 C-14,26 -26,12 -25,-4 C-24,-20 -8,-24 0,-17 Z" fill="none" stroke="#FFD27A" stroke-width="10" opacity=".7" filter="url(#soft)"/><path d="M0,-17 C8,-24 24,-20 25,-4 C26,12 14,26 4,24 C2,23 -2,23 -4,24 C-14,26 -26,12 -25,-4 C-24,-20 -8,-24 0,-17 Z" transform="scale(1.32)" fill="none" stroke="#FFD27A" stroke-width="1.6" stroke-opacity="0.8" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><ellipse cx="0" cy="26" rx="20" ry="5.5" fill="none" stroke="#FF8670" stroke-width="1.4" stroke-opacity="0.35" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><ellipse cx="0" cy="26" rx="16.0" ry="4.4" fill="#FF8670" opacity="0.0875" filter="url(#soft)"/><g filter="url(#glow)"><path d="M0,-17 C8,-24 24,-20 25,-4 C26,12 14,26 4,24 C2,23 -2,23 -4,24 C-14,26 -26,12 -25,-4 C-24,-20 -8,-24 0,-17 Z" fill="#FF8670" fill-opacity="0.16" fill="none" stroke="#FF8670" stroke-width="2.6" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0,-17 C0,-22 1,-26 3,-30" fill="none" stroke="#FF8670" stroke-width="2.6" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M3,-25 C8,-31 15,-30 18,-27 C13,-22 7,-22 3,-25 Z" fill="#FF8670" fill-opacity=".2" fill="none" stroke="#FF8670" stroke-width="2" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M-16,-6 C-16,-12 -12,-15 -8,-16" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-opacity="0.7" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g></g></svg></div><figcaption>hint glow (step 3)</figcaption></figure><figure style="margin:0"><div class="tile" style="width:300px;height:220px;background:#7d7a74"><svg style="mix-blend-mode:plus-lighter;position:absolute;inset:0" viewBox="-130 -100 260 200" width="300" height="220">
+<defs>
+  <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="lite" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="1.3" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="soft" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="7"/></filter>
+  <filter id="wide" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="16"/></filter>
+  <radialGradient id="dotcore"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFBF2"/><stop offset="1" stop-color="#FFE7B8"/></radialGradient>
+  <radialGradient id="dothalo"><stop offset="0" stop-color="#FFF1D2" stop-opacity=".9"/><stop offset=".35" stop-color="#FFE2A8" stop-opacity=".45"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="praisehalo"><stop offset="0" stop-color="#FFF0C8" stop-opacity="1"/><stop offset=".4" stop-color="#FFD27A" stop-opacity=".55"/><stop offset="1" stop-color="#FFB85C" stop-opacity="0"/></radialGradient>
+  <radialGradient id="goldhalo"><stop offset="0" stop-color="#FFD27A" stop-opacity=".75"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+</defs><g transform="translate(0,30)"><ellipse cx="0" cy="4" rx="90" ry="34" fill="#9EF0C8" opacity=".08" filter="url(#soft)"/><g filter="url(#glow)"><ellipse cx="0" cy="0" rx="82" ry="30" fill="#9EF0C8" fill-opacity=".07" fill="none" stroke="#9EF0C8" stroke-width="2.6" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M-82,0 L-81,4 A81,30 0 0 0 81,4 L82,0" fill="none" stroke="#9EF0C8" stroke-width="1.8" stroke-opacity="0.7" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><ellipse cx="0" cy="1.5" rx="58" ry="20" fill="none" stroke="#9EF0C8" stroke-width="1.8" stroke-opacity="0.75" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M-50,-9 A58,20 0 0 1 -20,-18" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-opacity="0.55" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g></g><g transform="translate(0,10)"><ellipse cx="0" cy="26" rx="20" ry="5.5" fill="none" stroke="#FF8670" stroke-width="1.4" stroke-opacity="0.35" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><ellipse cx="0" cy="26" rx="16.0" ry="4.4" fill="#FF8670" opacity="0.0875" filter="url(#soft)"/><g filter="url(#glow)"><path d="M0,-17 C8,-24 24,-20 25,-4 C26,12 14,26 4,24 C2,23 -2,23 -4,24 C-14,26 -26,12 -25,-4 C-24,-20 -8,-24 0,-17 Z" fill="#FF8670" fill-opacity="0.1" fill="none" stroke="#FF8670" stroke-width="2.6" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0,-17 C0,-22 1,-26 3,-30" fill="none" stroke="#FF8670" stroke-width="2.6" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M3,-25 C8,-31 15,-30 18,-27 C13,-22 7,-22 3,-25 Z" fill="#FF8670" fill-opacity=".2" fill="none" stroke="#FF8670" stroke-width="2" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M-16,-6 C-16,-12 -12,-15 -8,-16" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-opacity="0.7" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g></g><ellipse cx="0" cy="32" rx="70" ry="24" fill="none" stroke="#FFD27A" stroke-width="2" stroke-opacity="0.8" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" filter="url(#glow)"/><ellipse cx="0" cy="32" rx="96" ry="33" fill="none" stroke="#FFD27A" stroke-width="1.2" stroke-opacity="0.35" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><g transform="translate(-36,-20)" opacity="1"><circle r="16.900000000000002" fill="url(#goldhalo)"/><path d="M0,-13 C1.56,-1.56 1.56,-1.56 13,0 C1.56,1.56 1.56,1.56 0,13 C-1.56,1.56 -1.56,1.56 -13,0 C-1.56,-1.56 -1.56,-1.56 0,-13 Z" fill="#FFFFFF" filter="url(#glow)"/></g><g transform="translate(34,-28)" opacity="0.95"><circle r="11.700000000000001" fill="url(#goldhalo)"/><path d="M0,-9 C1.08,-1.08 1.08,-1.08 9,0 C1.08,1.08 1.08,1.08 0,9 C-1.08,1.08 -1.08,1.08 -9,0 C-1.08,-1.08 -1.08,-1.08 0,-9 Z" fill="#FFF1CC" filter="url(#glow)"/></g><g transform="translate(44,4)" opacity="0.9"><circle r="7.800000000000001" fill="url(#goldhalo)"/><path d="M0,-6 C0.72,-0.72 0.72,-0.72 6,0 C0.72,0.72 0.72,0.72 0,6 C-0.72,0.72 -0.72,0.72 -6,0 C-0.72,-0.72 -0.72,-0.72 0,-6 Z" fill="#FFFFFF" filter="url(#glow)"/></g><g transform="translate(-46,12)" opacity="0.8"><circle r="6.5" fill="url(#goldhalo)"/><path d="M0,-5 C0.6,-0.6 0.6,-0.6 5,0 C0.6,0.6 0.6,0.6 0,5 C-0.6,0.6 -0.6,0.6 -5,0 C-0.6,-0.6 -0.6,-0.6 0,-5 Z" fill="#FFE6A8" filter="url(#glow)"/></g><g transform="translate(6,-48)" opacity="0.85"><circle r="9.1" fill="url(#goldhalo)"/><path d="M0,-7 C0.84,-0.84 0.84,-0.84 7,0 C0.84,0.84 0.84,0.84 0,7 C-0.84,0.84 -0.84,0.84 -7,0 C-0.84,-0.84 -0.84,-0.84 0,-7 Z" fill="#FFFFFF" filter="url(#glow)"/></g><g transform="translate(-14,-36)" opacity="0.8"><circle r="4.55" fill="url(#goldhalo)"/><path d="M0,-3.5 C0.42,-0.42 0.42,-0.42 3.5,0 C0.42,0.42 0.42,0.42 0,3.5 C-0.42,0.42 -0.42,0.42 -3.5,0 C-0.42,-0.42 -0.42,-0.42 0,-3.5 Z" fill="#FFF6DE" filter="url(#glow)"/></g><g transform="translate(22,-52)" opacity="0.7"><circle r="3.9000000000000004" fill="url(#goldhalo)"/><path d="M0,-3 C0.36,-0.36 0.36,-0.36 3,0 C0.36,0.36 0.36,0.36 0,3 C-0.36,0.36 -0.36,0.36 -3,0 C-0.36,-0.36 -0.36,-0.36 0,-3 Z" fill="#FFF6DE" filter="url(#glow)"/></g><g transform="translate(58,-16)" opacity="0.7"><circle r="4.55" fill="url(#goldhalo)"/><path d="M0,-3.5 C0.42,-0.42 0.42,-0.42 3.5,0 C0.42,0.42 0.42,0.42 0,3.5 C-0.42,0.42 -0.42,0.42 -3.5,0 C-0.42,-0.42 -0.42,-0.42 0,-3.5 Z" fill="#FFE6A8" filter="url(#glow)"/></g></svg></div><figcaption>sparkle on a right drop</figcaption></figure><figure style="margin:0"><div class="tile" style="width:220px;height:220px;background:#9c7c58"><svg style="mix-blend-mode:plus-lighter;position:absolute;inset:0" viewBox="-110 -90 220 180" width="220" height="220">
+<defs>
+  <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="lite" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="1.3" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="soft" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="7"/></filter>
+  <filter id="wide" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="16"/></filter>
+  <radialGradient id="dotcore"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFBF2"/><stop offset="1" stop-color="#FFE7B8"/></radialGradient>
+  <radialGradient id="dothalo"><stop offset="0" stop-color="#FFF1D2" stop-opacity=".9"/><stop offset=".35" stop-color="#FFE2A8" stop-opacity=".45"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="praisehalo"><stop offset="0" stop-color="#FFF0C8" stop-opacity="1"/><stop offset=".4" stop-color="#FFD27A" stop-opacity=".55"/><stop offset="1" stop-color="#FFB85C" stop-opacity="0"/></radialGradient>
+  <radialGradient id="goldhalo"><stop offset="0" stop-color="#FFD27A" stop-opacity=".75"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>
+</defs><g filter="url(#lite)"><text x="0" y="10" text-anchor="middle" font-family="Outfit, sans-serif" font-weight="500" font-size="32" letter-spacing="0.5" fill="#FFE4DC">jabolko</text></g></svg></div><figcaption>label in Slovene, on wood</figcaption></figure></div>
+<h2>Colour</h2><div class="row"><div class="sw"><span style="background:#FF8670"></span><b>apple</b><i>#FF8670</i></div><div class="sw"><span style="background:#86C8FF"></span><b>cup</b><i>#86C8FF</i></div><div class="sw"><span style="background:#E9F0FF"></span><b>spoon</b><i>#E9F0FF</i></div><div class="sw"><span style="background:#9EF0C8"></span><b>plate</b><i>#9EF0C8</i></div><div class="sw"><span style="background:#BFA2FF"></span><b>bowl</b><i>#BFA2FF</i></div><div class="sw"><span style="background:#FFF4E4"></span><b>ui</b><i>#FFF4E4</i></div><div class="sw"><span style="background:#FFFBF2"></span><b>dot</b><i>#FFFBF2</i></div><div class="sw"><span style="background:#FFD27A"></span><b>gold</b><i>#FFD27A</i></div></div>
+<h2>Type · Outfit (one family)</h2>
+<div class="spec">
+  <div><div style="font-size:64px;font-weight:300">Aa Šč ãç ß</div><figcaption>Outfit 300 · display, logo companion</figcaption></div>
+  <div><div style="font-size:40px;font-weight:500">apple · jabolko · maçã · Apfel</div><figcaption>Outfit 500 · object labels, 30–32 px in lens (~5 cm)</figcaption></div>
+  <div><div style="font-size:26px;font-weight:500">English · Slovenščina · Português · Deutsch</div><figcaption>Outfit 500 · language buttons, 24–26 px</figcaption></div>
+</div>
+<h2>Wordmark</h2><div class="logo"><img src="logo.svg" width="560" alt="Naredim"></div>
+</main></body></html>

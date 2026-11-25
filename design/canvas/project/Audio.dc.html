@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Naredim audio clips</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FFD23A}a:hover{color:#FFF4DC}
+</style>
+</helmet>
+<div style="width: 1200px; height: 825px; box-sizing: border-box; padding: 48px 56px; display: flex; flex-direction: column; gap: 22px; background: #231c17; color: #FFF4DC; font-family: Fredoka, system-ui, sans-serif;">
+<div style="display: flex; flex-direction: column; gap: 6px;">
+<h1 style="margin: 0; font-size: 44px; font-weight: 700;">Audio: 29 clips × 4 languages</h1>
+<p style="margin: 0; font-size: 20px; color: #E9DCC4;">Every voice line is a file, played from the bean (spatial). Placeholders now, Daniel's TTS later, same names: no code change.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px;">
+<div style="background: rgba(255,132,24,0.14); border: 3px solid #FF8418; border-radius: 22px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px;">
+<p style="margin: 0; font-size: 46px; font-weight: 700; color: #FFBE3A;">24</p>
+<p style="margin: 0; font-size: 19px; line-height: 1.35;">orders <code>o01</code>–<code>o12</code>, each also <code>_slow</code> (a separate take at 0.75×)</p>
+</div>
+<div style="background: rgba(255,132,24,0.14); border: 3px solid #FF8418; border-radius: 22px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px;">
+<p style="margin: 0; font-size: 46px; font-weight: 700; color: #FFBE3A;">3</p>
+<p style="margin: 0; font-size: 19px; line-height: 1.35;">praise <code>praise_1</code>–<code>_3</code>, rotated: "Well done!" "Nice!" "That's it!"</p>
+</div>
+<div style="background: rgba(255,132,24,0.14); border: 3px solid #FF8418; border-radius: 22px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px;">
+<p style="margin: 0; font-size: 46px; font-weight: 700; color: #FFBE3A;">2</p>
+<p style="margin: 0; font-size: 19px; line-height: 1.35;"><code>recap_intro</code> "Let's do the tricky ones again." and <code>closing</code> "Great, we're done."</p>
+</div>
+<div style="background: rgba(18,78,208,0.18); border: 3px solid #5f8ff0; border-radius: 22px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px;">
+<p style="margin: 0; font-size: 46px; font-weight: 700; color: #AECAFF;">3</p>
+<p style="margin: 0; font-size: 19px; line-height: 1.35;">sound effects, no language: <code>chime</code>, <code>step_chime</code>, <code>pop</code></p>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px;">
+<p style="margin: 0; font-size: 22px; font-weight: 600; color: #FFBE3A;">Where they live</p>
+<p style="margin: 0; font-size: 22px; font-family: ui-monospace, Menlo, monospace; color: #FFF4DC;">Assets/Audio/&lt;en|sl|pt|de&gt;/&lt;id&gt;.mp3 · Assets/Audio/sfx/&lt;id&gt;.mp3</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px;">
+<p style="margin: 0; font-size: 22px; font-weight: 600; color: #FFBE3A;">Word-tag nouns (from the same <code>orders.ts</code>, dictionary form)</p>
+<div style="display: grid; grid-template-columns: 1.1fr repeat(5, minmax(0, 1fr)); gap: 8px 12px; font-size: 21px;">
+<span style="color: #c9b89c;"></span><span style="color: #c9b89c;">apple</span><span style="color: #c9b89c;">cup</span><span style="color: #c9b89c;">spoon</span><span style="color: #c9b89c;">plate</span><span style="color: #c9b89c;">bowl</span>
+<span style="color: #FFBE3A; font-weight: 600;">Slovenščina</span><span>jabolko</span><span>skodelica</span><span>žlica</span><span>krožnik</span><span>skleda</span>
+<span style="color: #FFBE3A; font-weight: 600;">Português</span><span>maçã</span><span>chávena</span><span>colher</span><span>prato</span><span>taça</span>
+<span style="color: #FFBE3A; font-weight: 600;">Deutsch</span><span>Apfel</span><span>Tasse</span><span>Löffel</span><span>Teller</span><span>Schüssel</span>
+</div>
+</div>
+<p style="margin: auto 0 0; font-size: 19px; line-height: 1.4; color: #E9DCC4;">Placeholders: macOS <code>say</code> for English, Portuguese and German (slow at <code>-r 120</code>); Slovene uses the English text in another voice so it is clearly a stand-in. Native-speaker check needed for sl, pt, de before the video.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":825}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

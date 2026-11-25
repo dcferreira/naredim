@@ -1,0 +1,19 @@
+{"key":"pop","name":"Die-Cut Pop",
+ "pitch":"Breakfast things as bright vinyl stickers on your table: flat saturated colour, a white die-cut edge and a cheerful candy-coloured tutor button.",
+ "swatches":[
+  {"hex":"#FF2E93","use":"tutor dot, praise heart, Deutsch, current-language check"},
+  {"hex":"#FF2440","use":"apple, apple hint label"},
+  {"hex":"#19D3FF","use":"cup, Repeat button, Slovenščina"},
+  {"hex":"#FFD21F","use":"spoon, Slower button, hint glow, hand-aim halo"},
+  {"hex":"#6BFF3B","use":"bowl, Português, leaf"},
+  {"hex":"#A15CFF","use":"plate, gear, plate hint label"},
+  {"hex":"#FF8A1F","use":"small accents (spoon bowl, logo i)"},
+  {"hex":"#FFF4DC","use":"faint cream sticker margin around every object"},
+  {"hex":"#FFFFFF","use":"die-cut outline, icons, all text"}],
+ "fonts":"Fredoka 700 · Fredoka 600 / 500",
+ "build":"Objects are simple low-poly meshes with an unlit flat-colour material, one hard cel-shade band from a step on N·L, and a white inverted-hull outline (plus a wider, faint cream hull for the sticker margin). UI Kit buttons are themed as round pucks: flat colour face, white rim, white icon; aimed state scales up 8% and adds a yellow ring, pressed sinks the puck. Sparkle is a particle burst of 4-point star and confetti billboards in the palette, glow is a yellow additive ring sprite plus two pulsing ring meshes.",
+ "notes":{
+  "Shape":"Rounded, chunky, toy-like. Every object has a thick white cut line and a faint cream margin, like a die-cut sticker. Buttons are fat round pucks with a visible edge. Labels are pill stickers with a little tail.",
+  "Objects":"One flat saturated colour each (apple red, cup cyan, spoon yellow, plate violet, bowl lime) plus one pop detail: polka-dot rim, zigzag band, stripe, leaf. A single white shine stroke instead of real shading.",
+  "Motion":"Snappy and bouncy. The dot pulses three coloured rings flat on the table and flicks comic sound ticks while it talks. Praise: a yellow starburst pops behind the dot with a bobbing heart; the object gets a confetti and star burst. Hint glow pulses yellow rings and emphasis ticks.",
+  "On the glasses":"Only light and saturated colour is used, so everything reads on an additive display, and the white outline keeps each object's silhouette crisp even on a bright table. Honest catch: on a light wood table the saturated fills wash toward pastel (red reads salmon, violet reads lilac), so the white edge does most of the work. Text is white with a thin colour stroke on a nearly empty pill; filling pills more makes the white text lose contrast, so language buttons stay mostly outline. The panel overlaps the bowl at the shared layout position."}}

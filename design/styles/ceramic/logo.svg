@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 130" width="760" height="260">
+  <title>Naredim</title>
+  <!-- Nordic ceramic wordmark: monoline warm-white strokes, the i's dot is the glazed tutor bead. Light on transparent. -->
+  <defs>
+    <radialGradient id="bead" cx="0.42" cy="0.38" r="0.65">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset="0.3" stop-color="#FFF6E0"/>
+      <stop offset="0.7" stop-color="#FFD394"/><stop offset="1" stop-color="#C98A45"/>
+    </radialGradient>
+    <radialGradient id="halo">
+      <stop offset="0" stop-color="#FFD394" stop-opacity="0.7"/><stop offset="0.45" stop-color="#FFD394" stop-opacity="0.2"/>
+      <stop offset="1" stop-color="#FFD394" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="glow" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="3"/></filter>
+  </defs>
+  <g id="word" fill="none" stroke="#FFF3DF" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" transform="translate(5,4)">
+    <path d="M10,100 V56 M10,74 C10,61 19,55 28,55 C38,55 44,61 44,72 V100"/>
+    <circle cx="80" cy="79" r="21"/><path d="M101,57 V100"/>
+    <path d="M122,100 V56 M122,75 C122,62 131,55 144,56"/>
+    <path d="M158,79 H200 A21,21 0 1 0 194,94"/>
+    <circle cx="238" cy="79" r="21"/><path d="M259,22 V100"/>
+    <path d="M281,58 V100"/>
+    <path d="M302,100 V56 M302,72 C302,60 309,55 317,55 C326,55 331,61 331,72 V100 M331,72 C331,60 338,55 346,55 C355,55 360,61 360,72 V100"/>
+  </g>
+  <use href="#word" filter="url(#glow)" opacity="0.45"/>
+  <g transform="translate(286,40)">
+    <circle r="22" fill="url(#halo)"/>
+    <circle r="7.5" fill="url(#bead)"/>
+    <ellipse cx="-2.6" cy="-3" rx="2" ry="1.2" transform="rotate(-30 -2.6 -3)" fill="#FFFFFF"/>
+  </g>
+</svg>

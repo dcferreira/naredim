@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" preserveAspectRatio="xMidYMid slice">
+  <!-- Original stand-in: the real kitchen seen through Specs from a seat at the near long edge of a 120x80 cm table, morning light. Not lens content. -->
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#b9ad9b"/>
+      <stop offset="0.45" stop-color="#cfc4b1"/>
+      <stop offset="1" stop-color="#a89d8c"/>
+    </linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e9f1f6"/>
+      <stop offset="1" stop-color="#f7f3e6"/>
+    </linearGradient>
+    <linearGradient id="counter" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8f877b"/>
+      <stop offset="1" stop-color="#6e675d"/>
+    </linearGradient>
+    <linearGradient id="table" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a98a66"/>
+      <stop offset="0.5" stop-color="#9c7c58"/>
+      <stop offset="1" stop-color="#7f6345"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.18" cy="0.55" r="0.6">
+      <stop offset="0" stop-color="#fff6dc" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#fff6dc" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="vignette" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.18"/>
+    </linearGradient>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.9" numOctaves="2" seed="4"/>
+      <feColorMatrix values="0 0 0 0 0.35  0 0 0 0 0.25  0 0 0 0 0.15  0 0 0 0.22 0"/>
+      <feComposite in2="SourceGraphic" operator="in"/>
+    </filter>
+  </defs>
+
+  <!-- back wall -->
+  <rect width="1600" height="900" fill="url(#wall)"/>
+  <!-- window, left -->
+  <rect x="90" y="40" width="430" height="300" rx="4" fill="#efe9dd"/>
+  <rect x="108" y="58" width="394" height="264" fill="url(#sky)"/>
+  <path d="M108 250 Q200 200 300 232 T502 214 L502 322 L108 322 Z" fill="#c9d4c2" opacity="0.7"/>
+  <rect x="300" y="58" width="10" height="264" fill="#efe9dd"/>
+  <rect x="108" y="186" width="394" height="9" fill="#efe9dd"/>
+  <!-- shelf with jars, right -->
+  <rect x="1060" y="120" width="420" height="12" fill="#7d6a54"/>
+  <rect x="1090" y="70" width="44" height="50" rx="6" fill="#d9d2c3"/>
+  <rect x="1150" y="58" width="36" height="62" rx="5" fill="#9fae9a"/>
+  <rect x="1205" y="80" width="58" height="40" rx="8" fill="#c7b59a"/>
+  <rect x="1290" y="66" width="30" height="54" rx="4" fill="#b89b7a"/>
+  <rect x="1360" y="76" width="70" height="44" rx="10" fill="#e3ddd0"/>
+  <!-- kitchen counter behind the table -->
+  <rect x="0" y="268" width="1600" height="16" fill="#d6d0c5"/>
+  <rect x="0" y="284" width="1600" height="120" fill="url(#counter)"/>
+  <g stroke="#5d564c" stroke-width="2" opacity="0.6">
+    <line x1="400" y1="284" x2="400" y2="404"/><line x1="800" y1="284" x2="800" y2="404"/><line x1="1200" y1="284" x2="1200" y2="404"/>
+  </g>
+  <!-- a kettle and a fruit bowl on the counter (real objects, part of the room) -->
+  <path d="M1300 268 q0 -52 40 -56 q40 4 40 56 Z" fill="#c4c9cc"/>
+  <ellipse cx="610" cy="262" rx="46" ry="12" fill="#e7e1d6"/>
+  <circle cx="596" cy="252" r="12" fill="#c98b3d"/><circle cx="620" cy="250" r="11" fill="#b5a03a"/>
+
+  <!-- the table, in perspective: far edge 120 cm wide at y=360, near edge runs out of frame -->
+  <path d="M352 360 L1248 360 L2050 940 L-450 940 Z" fill="url(#table)"/>
+  <path d="M352 360 L1248 360 L2050 940 L-450 940 Z" fill="#fff" filter="url(#grain)" opacity="0.6"/>
+  <!-- table far edge thickness -->
+  <path d="M352 360 L1248 360 L1248 368 L352 368 Z" fill="#5f4834"/>
+  <!-- morning sun patch from the window -->
+  <path d="M352 360 L1248 360 L2050 940 L-450 940 Z" fill="url(#sun)"/>
+  <!-- a real napkin and a phone on the table, far half (part of the room, not lens content) -->
+  <path d="M1010 410 L1110 404 L1128 452 L1022 460 Z" fill="#e8e4da" opacity="0.9"/>
+  <rect x="470" y="420" width="70" height="38" rx="6" transform="rotate(-8 505 439)" fill="#2b2b2e"/>
+  <rect width="1600" height="900" fill="url(#vignette)"/>
+</svg>

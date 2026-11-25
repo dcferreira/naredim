@@ -1,0 +1,18 @@
+{"key":"ceramic","name":"Slow Glaze",
+ "pitch":"A quiet Nordic breakfast set in pale glazed stoneware and porcelain, with a honey-glazed bead that speaks and thin warm-white lines for everything you touch.",
+ "swatches":[
+  {"hex":"#FFF3DF","use":"Line white: all UI strokes, hint words, wordmark"},
+  {"hex":"#F3ECDD","use":"Porcelain: plate and cup glaze"},
+  {"hex":"#BFE6CE","use":"Celadon: spoon, apple leaf, current-language tile"},
+  {"hex":"#BCD7EA","use":"Ash blue: bowl glaze, plate band"},
+  {"hex":"#F7B9A3","use":"Blush: apple glaze, hint glow"},
+  {"hex":"#E8D2AE","use":"Oat: unglazed stoneware feet, bowl lip"},
+  {"hex":"#FFD394","use":"Honey: tutor bead glaze, sparkle ring"},
+  {"hex":"#FFF6E0","use":"Ember: bead inner light"}],
+ "fonts":"Albert Sans Light 300 (display, wordmark) · Albert Sans Regular 400 / Medium 500 (panel buttons, hint words)",
+ "build":"Objects are simple low-poly meshes with one PBR-style glaze material each: base colour authored at about half value with extra saturation, a tight bright specular for the wet-glaze highlight, and a fresnel rim; feet and rims get an unglazed oat colour via vertex colour or a second material. UI Kit buttons and the language panel are themed to near-transparent fills with a 2 to 3 px warm-white outline, Albert Sans imported as the one font, and a soft additive halo quad for the aimed state. The bead is an emissive sphere with an inner unlit core and an additive halo billboard; speaking ripples are expanding ring quads on the table plane; the sparkle is a short VFX Graph burst of four-point star sprites in honey, celadon, blush and white.",
+ "notes":{
+  "Shape":"Round, thrown forms: every button is a disc with a fine foot ring, the panel is a rounded outline, objects are soft-edged with glaze pooling and a bright lip. Nothing sharp, no plates behind text.",
+  "Objects":"A matched breakfast set: blush-glazed ceramic apple with a celadon leaf, porcelain cup with an oat foot, celadon spoon, porcelain plate with an ash-blue band, ash-blue bowl with an oat lip. Each sits on a faint light pool instead of a shadow.",
+  "Motion":"Slow and soft. Speaking: two or three thin rings ripple out across the table from the bead, like a drop in a glaze bath. Praise: the ring settles into eight little glaze beads in the set's colours. Hints fade in over half a second. Objects glide home with ease-out.",
+  "On the glasses":"Pale glazes cannot be emitted as pale: on a warm wooden table full porcelain white simply saturates to blank white and the colours disappear. So object bodies are emitted at about half value with boosted chroma and the room supplies the rest; only highlights, lines and the bead run near full value. Cool glazes (ash blue, celadon) lose the most on warm wood, so they carry the most chroma. Text is never placed on a filled tile brighter than about 15 percent, and is 24 px or more (Medium 500 for hint words) with a faint blur halo. Risk: aimed-state halos can wash out icons, so they stay at low opacity; the language panel overlaps the bowl in the shared layout and the bowl shows through it."}}

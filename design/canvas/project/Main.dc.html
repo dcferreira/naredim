@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Naredim design overview</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FFD23A}a:hover{color:#FFF4DC}
+</style>
+</helmet>
+<div style="width: 1200px; height: 900px; box-sizing: border-box; padding: 64px 72px; display: flex; flex-direction: column; gap: 28px; background: #231c17; color: #FFF4DC; font-family: Fredoka, system-ui, sans-serif;">
+<div style="display: flex; flex-direction: column; gap: 8px;">
+<p style="margin: 0; font-size: 18px; letter-spacing: 0.12em; text-transform: uppercase; color: #FFBE3A; font-weight: 600;">Naredim · design for the CLAD build</p>
+<h1 style="margin: 0; font-size: 64px; line-height: 1.05; font-weight: 700;">Act it out at breakfast</h1>
+<p style="margin: 0; font-size: 22px; line-height: 1.4; color: #E9DCC4; max-width: 900px;">A little bean speaks an order and you do it with your hands. This canvas shows every decision as a picture. Look: Bean Buddies, from the <a href="https://claude.ai/artifact/3t3Y8Mg6veSRBzi4FjWB6k">Naredim style guide</a>. Words: <code style="font-size: 19px;">devpost/design.md</code>.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 40px;">
+<div style="display: flex; flex-direction: column; gap: 10px;">
+<h2 style="margin: 0; font-size: 26px; color: #FFBE3A; font-weight: 600;">Changes to the brief</h2>
+<ul style="margin: 0; padding-left: 22px; font-size: 20px; line-height: 1.45; display: flex; flex-direction: column; gap: 6px;">
+<li>The tutor dot is now a tutor bean (same size, same spot).</li>
+<li>Objects pulled in to a 57 cm band, tutor and buttons to ±32 cm, so all fits the 63.5° view.</li>
+<li>The table is placed once at start, 40 cm ahead and 45 cm below your eyes. No setup step.</li>
+<li>One automatic repeat after 15 s of nothing happening.</li>
+<li>No restart button in v1: restart the lens.</li>
+</ul>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px;">
+<h2 style="margin: 0; font-size: 26px; color: #FFBE3A; font-weight: 600;">Rules that stay</h2>
+<ul style="margin: 0; padding-left: 22px; font-size: 20px; line-height: 1.45; display: flex; flex-direction: column; gap: 6px;">
+<li>Orders are heard, never shown.</li>
+<li>Wrong drop: nothing happens. Hints at 2, 3 and 4 wrong drops.</li>
+<li>Right: chime, praise, sparkle, objects glide home.</li>
+<li>12 orders, then a recap of the hinted ones.</li>
+<li>4 languages; English at every start.</li>
+</ul>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; margin-top: auto;">
+<h2 style="margin: 0; font-size: 26px; color: #FFBE3A; font-weight: 600;">Read the canvas in rows</h2>
+<p style="margin: 0; font-size: 20px; line-height: 1.45; color: #E9DCC4;">Where everything sits → how a session runs → screens → video and build plan. Comment on any board to change a decision.</p>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":900}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Naredim</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<style>
+  html, body { margin:0; height:100%; }
+  body { background:var(--doc-ground,#1a1510); color:var(--doc-ink,#f2e9d8); font-family:var(--font-display,Fredoka,system-ui,sans-serif); overflow:hidden; }
+  .cover { position:relative; width:960px; height:288px; overflow:hidden; }
+  .art { position:absolute; top:0; left:480px; width:480px; height:288px; overflow:hidden; }
+  .art svg { display:block; width:480px; height:288px; }
+  .bean { fill:var(--bean-mid,#ff8418); }
+  .cup { fill:var(--cup-mid,#124ed0); }
+  .apple { fill:var(--apple-mid,#b8180e); }
+  .bowl { fill:var(--bowl-mid,#028e68); }
+  .cream { fill:var(--cream,#fff4dc); }
+  .hole { fill:var(--doc-ground,#1a1510); }
+  .panel { rx:var(--radius-panel,30px); }
+  .tag { rx:var(--radius-tag,24px); }
+  .words { position:absolute; left:24px; bottom:24px; max-width:440px; }
+  .name { margin:0; font-size:104px; line-height:.92; font-weight:700; letter-spacing:-.01em; color:var(--doc-ink,#f2e9d8); }
+  .tagline { margin:12px 0 0 4px; font-size:14px; line-height:20px; color:var(--doc-muted,#bfae92); }
+</style>
+</head>
+<body>
+<div class="cover">
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 480 288" width="480" height="288">
+<!--
+  blocks      bean-mid 152x294 slab bled off the top (the tutor's orange, the identity colour, largest) · cup-mid 136x152 · bowl-mid 160x48 pill bleeding off the right edge · apple-mid disc r48 (a puck) · cream 72x48 tag pill (the light text frame), about 40% of 960x288
+  arrangement chunky toys standing on one table line: every bottom sits space-m (24) above the edge, space-s (12) to space-m gutters, one slab with satellites
+  pattern     round holes cut from the blocks in the ground colour, from the README's "holes instead of dark ink": 12 discs of r9 at a space-l (48) pitch
+  scales      sides in space-s/space-m multiples; corners radius-panel (slab, cup block), radius-tag (cream pill), pills and the disc at half their short side (radius-puck)
+-->
+<rect class="bean panel" x="16" y="-30" width="152" height="294" rx="30"/>
+<rect class="cup panel" x="184" y="112" width="136" height="152" rx="30"/>
+<rect class="cream tag" x="196" y="52" width="72" height="48" rx="24"/>
+<circle class="apple" cx="392" cy="128" r="48"/>
+<rect class="bowl" x="336" y="216" width="160" height="48" rx="24"/>
+<circle class="hole" cx="92" cy="48" r="9"/>
+<circle class="hole" cx="92" cy="96" r="9"/>
+<circle class="hole" cx="92" cy="144" r="9"/>
+<circle class="hole" cx="92" cy="192" r="9"/>
+<circle class="hole" cx="92" cy="240" r="9"/>
+<circle class="hole" cx="228" cy="160" r="9"/>
+<circle class="hole" cx="276" cy="160" r="9"/>
+<circle class="hole" cx="228" cy="208" r="9"/>
+<circle class="hole" cx="276" cy="208" r="9"/>
+<circle class="hole" cx="392" cy="128" r="9"/>
+<circle class="hole" cx="384" cy="240" r="9"/>
+<circle class="hole" cx="432" cy="240" r="9"/>
+</svg>
+</div>
+<div class="words">
+<h1 class="name">Naredim</h1>
+<p class="tagline">Act it out at breakfast: chunky toys, one little bean, nothing but light.</p>
+</div>
+</div>
+</body>
+</html>

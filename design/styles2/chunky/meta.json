@@ -1,0 +1,29 @@
+{
+  "key": "chunky",
+  "name": "Bean Buddies",
+  "pitch": "Your breakfast table fills with chunky, goofy toon props, and a little orange bean with dot eyes bounces as it talks you through each order.",
+  "swatches": [
+    {"hex": "#FF8418", "use": "tutor bean, current language"},
+    {"hex": "#FFBE3A", "use": "bean light band, glow"},
+    {"hex": "#B8180E", "use": "apple mid (light band #E8461A, shadow band #8A0636)"},
+    {"hex": "#124ED0", "use": "cup"},
+    {"hex": "#7026CE", "use": "spoon"},
+    {"hex": "#C87406", "use": "plate"},
+    {"hex": "#028E68", "use": "bowl"},
+    {"hex": "#1662D8", "use": "Repeat, aimed language button"},
+    {"hex": "#18962E", "use": "Slower"},
+    {"hex": "#7A3CDC", "use": "gear, language panel tint"},
+    {"hex": "#FFD23A", "use": "puffy stars, sparkle, voice blips"},
+    {"hex": "#FF4E98", "use": "bean cheeks, confetti"},
+    {"hex": "#FFF4DC", "use": "cream: all text, rims, rings, word-tag frames"},
+    {"hex": "#000000", "use": "holes: eyes, mouth, icons, cup and bowl openings"}
+  ],
+  "fonts": "Fredoka 700 (wordmark, display) · Fredoka 600 (labels, language names) · no mono",
+  "build": "Each prop is a chunky, low-poly-ish mesh (generated or simply modelled, soft bevels) with an unlit toon material: a 3-step ramp on N·L picks light band, mid colour or a saturated 'shadow' colour, plus a fresnel rim in a light tint; painted marks are a small texture decal. UI Kit buttons are themed as chunky pucks (same toon material, icons as alpha holes), and the language panel is an outline frame with Fredoka labels on translucent tinted fills. Glow is an additive halo billboard plus chunky ray sprites; the sparkle is a VFX burst of puffy star and round confetti sprites; the bean talks with a blend shape (mouth open) and a squash-and-bounce tween.",
+  "notes": {
+    "Shape": "Fat, rounded, slightly oversized forms with soft facets, like toys. Three flat bands of colour per surface, no outlines, a bright rim on the far edge and one or two white painted swipes.",
+    "Objects": "Apple: red with a chunky leaf and stem. Cup: deep blue mug with a fat handle. Spoon: purple, thick handle, deep bowl. Plate: thick amber disc with a dotted rim. Bowl: green with painted dots. Tutor: a small orange bean with dot eyes and pink cheeks: idle, talking (mouth opens, bounces a few mm, voice blips fan out), praise (hops, happy eyes, a star pops).",
+    "Motion": "Goofy but gentle: the bean squashes and bounces while it talks, buttons lift when aimed and squash when pressed, the reward sparkle pops outward and fades, objects glide home with a small overshoot. Nothing flashes hard.",
+    "On the glasses": "Colours are authored deep and saturated so they keep some hue when added onto wood; even so, on a light table they wash toward pastel (the apple reads peach, the cup pale blue), so each prop also relies on its silhouette, its light/shadow split and the bright rim. Faces, icons and openings are holes, the darkest thing available. Text is cream on empty or translucent frames, never on a bright solid fill; thin dotted rings and faint ground rings are the first to vanish in bright light."
+  }
+}

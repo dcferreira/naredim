@@ -1,0 +1,63 @@
+{
+  "key": "paper",
+  "name": "Pop-up Storybook",
+  "pitch": "Your breakfast table becomes a gentle pop-up picture book: cut-paper objects stand up on the wood, a little paper sun reads you the orders, and hints arrive as word cards.",
+  "swatches": [
+    {
+      "hex": "#FFF4DE",
+      "use": "paper white: plate, card edges, text frames"
+    },
+    {
+      "hex": "#FFFAF0",
+      "use": "ink: all text and outlines (light, never dark)"
+    },
+    {
+      "hex": "#FFB000",
+      "use": "tutor sun, current language, hint glow"
+    },
+    {
+      "hex": "#FFC83A",
+      "use": "sun rays, glow rays, sparkle"
+    },
+    {
+      "hex": "#E8321E",
+      "use": "apple, bookmark ribbon"
+    },
+    {
+      "hex": "#2E7CF0",
+      "use": "cup, Repeat, hovered button"
+    },
+    {
+      "hex": "#2FB86A",
+      "use": "Slower"
+    },
+    {
+      "hex": "#0FAF8A",
+      "use": "bowl"
+    },
+    {
+      "hex": "#8A5CF0",
+      "use": "spoon, gear ring"
+    },
+    {
+      "hex": "#FF5C9A",
+      "use": "sparkle, praise star"
+    },
+    {
+      "hex": "#F2DFBA",
+      "use": "card core: the paper thickness at every cut edge"
+    },
+    {
+      "hex": "#000000",
+      "use": "cut-outs: holes that add no light (eyes, icons, openings)"
+    }
+  ],
+  "fonts": "Fraunces (Soft 100, Wonk on, 650-800) · Nunito 600 (docs only) · no mono",
+  "build": "Each object is a low-poly extruded card (2-3 mm thick) or a few stacked cards, with an unlit material: a flat paper colour times a tiling fibre texture, and a cream rim colour on the side faces so the cut edge shows. UI Kit buttons are themed as round paper tokens (unlit, cream rim, icon cut as alpha holes) and the language panel is an outline-only frame with Fraunces labels. Glow is an additive billboard of paper sunburst rays plus a soft halo quad; the sparkle is a VFX burst of star, dot and strip sprites in the palette.",
+  "notes": {
+    "Shape": "Flat cut-paper silhouettes standing up like pop-up pieces, with a small folded tab at the foot. Soft, slightly wobbly cut edges. A visible card core (cream) at one edge gives every piece thickness.",
+    "Objects": "Apple: coral paper with a leaf and cream stem. Cup: sky paper with a cream band and a cut opening. Spoon: lilac card lying flat. Plate: a scalloped paper doily with a dotted sky rim. Bowl: mint with cream dots. Tutor: a small paper sun with a cut-out face; idle, speaking (curved paper sound strips) and praise (spins, smiles, a star pops up).",
+    "Motion": "Paper moves like paper: things fold up and unfold (rays open when the sun speaks), lift a few mm when aimed, flatten when pressed, and the glow rays turn slowly. Objects glide home with a slight flutter. Nothing bounces hard or flashes.",
+    "On the glasses": "Colours are bright paper tones so they survive being added onto wood, and all text and outlines are light ink on an empty frame (never dark text on a filled card). Detail is cut, not inked: eyes, icons and the cup opening are holes, which read as the darkest thing available. On a pale or sunny table the paper hues wash toward cream, so shapes rely on silhouette and the cream edge; thin dotted lines and the faint ground rings are the first to disappear."
+  }
+}

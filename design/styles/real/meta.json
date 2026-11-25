@@ -1,0 +1,19 @@
+{"key":"real","name":"Just Breakfast",
+ "pitch":"Your own breakfast things, rendered as real as the glasses allow, with an interface so quiet you forget it is there.",
+ "swatches":[
+  {"hex":"#D8301F","use":"Apple red, kept saturated with low green and blue"},
+  {"hex":"#FFD9BF","use":"Apple rim light"},
+  {"hex":"#B8B2A6","use":"White glaze authored as mid-grey (cup, plate)"},
+  {"hex":"#86B8C2","use":"Celadon bowl glaze"},
+  {"hex":"#8D949C","use":"Steel mid-tone; speculars stay #FFFFFF"},
+  {"hex":"#FFB35C","use":"Tutor lamp ember, halo, current-language check"},
+  {"hex":"#FFFAF0","use":"Glints and lamp core"},
+  {"hex":"#3A3D44","use":"UI Kit button fill (all but invisible on the glasses)"},
+  {"hex":"#FFFFFF","use":"Label text, button edge, icons"}],
+ "fonts":"Inter Light (wordmark) · Inter Medium (labels, panel) · no mono",
+ "build":"Objects are PBR meshes on the standard PBR material, with albedo rebalanced for the additive display (whites authored mid-grey, no near-black), full-strength specular and a small fresnel rim term added in a Shader Graph tweak; a faint additive bounce quad under each object replaces the shadow. Controls and the language panel are stock UI Kit round buttons and a frame in the default theme, only the icon tint warmed. The tutor lamp is a small emissive sphere with an additive halo billboard and flat ring quads; the sparkle is a short burst of 4-point glint particles and the hint glow is a warm additive halo plus a brighter rim on the apple.",
+ "notes":{
+  "Shape":"No style of its own: the real silhouettes of a mug, a plate, a celadon bowl, a teaspoon and an apple. UI is UI Kit's round buttons and rounded panel, nothing custom.",
+  "Objects":"Photoreal PBR as the source, then tuned for light-only display. A true deep red apple turns pale pink on the glasses and a true white plate clips into a flat blob, so the shipped albedo keeps whites at mid-grey (the room's light fills the rest) and keeps the apple's red channel strong with low green and blue. Steel loses its dark reflections; it reads through its bright highlight streaks, which is honestly how steel looks in sunlight anyway.",
+  "Motion":"Lamp breathes and sends soft flat rings across the table while speaking (about 1 s cycle); praise is one brighter breath with three glints rising. Right drop: a few specular glints on the apple, as if the sun caught it, then objects glide back. Hint glow is warm light falling on the object, not a colour change.",
+  "On the glasses":"Additive light cannot draw dark, so every dark detail of a realistic material (apple shadow side, steel reflections, the inside of the cup and bowl, the UI Kit dark fills) simply goes see-through. The fixes: author albedo one to two stops lighter in the darks but not near white (white plus a bright table clips and loses form), add a warm rim/fresnel term so edges survive, keep speculars at full white, and use a light bounce ellipse instead of a contact shadow. Buttons and panel read only through their white edge and icon, so selected states use a solid white edge and an amber check rather than a brighter fill, which washed out the white text in testing. Risk: on a very bright, sunlit table the mid-grey ceramics may still look pale and slightly ghostly; the mockup backdrop is brighter than the real see-through view, so on device they should hold up better, but this needs a check on hardware."}}

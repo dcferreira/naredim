@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Layout from above</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FFD23A}a:hover{color:#FFF4DC}
+</style>
+</helmet>
+<div style="width: 1200px; height: 900px; box-sizing: border-box; display: flex; flex-direction: column; background: #231c17; color: #FFF4DC; font-family: Fredoka, system-ui, sans-serif;">
+<div style="height: 150px; box-sizing: border-box; padding: 26px 40px; display: flex; flex-direction: column; gap: 8px; justify-content: center;">
+<h1 style="margin: 0; font-size: 38px; line-height: 1.1; font-weight: 700;">Layout from above</h1>
+<p style="margin: 0; font-size: 21px; line-height: 1.35; color: #E9DCC4;">Objects pulled into a 57 cm band; tutor and buttons within ±32 cm, so everything sits inside the 63.5° preview view.</p>
+</div>
+<img src="/_blob/68b4e1e824b057adfb705646e0f287c5" alt="Layout from above" style="width: 1200px; height: 750px; display: block;">
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":900}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

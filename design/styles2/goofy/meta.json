@@ -1,0 +1,32 @@
+{
+  "key": "goofy",
+  "name": "Breakfast Buddies",
+  "pitch": "Chubby toon breakfast things with tiny dot-eye faces sit on your table: they perk up when the little round tutor names them, and beam when you put them in the right place.",
+  "swatches": [
+    {"hex": "#F0321E", "use": "apple (shade band #C8123A)"},
+    {"hex": "#2E7CF0", "use": "cup, hovered language button"},
+    {"hex": "#8A5CF0", "use": "spoon"},
+    {"hex": "#16B4C8", "use": "plate rim"},
+    {"hex": "#F2E4C4", "use": "plate well (reads as white on the table)"},
+    {"hex": "#FF4F9A", "use": "bowl"},
+    {"hex": "#FFB000", "use": "tutor body, current language"},
+    {"hex": "#FFC21A", "use": "glow halo, word card rim, sound arcs"},
+    {"hex": "#10B4AA", "use": "Repeat"},
+    {"hex": "#3CC84A", "use": "Slower, leaves and sprout"},
+    {"hex": "#9A6AF0", "use": "gear"},
+    {"hex": "#FFE24A", "use": "sparkle stars, perk marks"},
+    {"hex": "#FF9EC0", "use": "cheeks"},
+    {"hex": "#FFF6DC", "use": "cream: outlines, rims, card frames"},
+    {"hex": "#FFFBF0", "use": "all text"},
+    {"hex": "#000000", "use": "cut-outs: eyes, mouths, button icons (add no light)"}
+  ],
+  "fonts": "Fredoka 700 (word cards) · Fredoka 600 (language buttons) · Fredoka 500 (docs only) · no mono",
+  "build": "Each object is a chunky, rounded low-poly mesh (generated or simple modelled, slightly exaggerated: fat apple, barrel cup, big-bowled spoon) with an unlit toon shader: a 3-step ramp on N·L (shade band, mid, light) plus a hard specular blob and a fresnel rim. The face is a small decal quad on the front (an atlas of 3 expressions: neutral, perk, happy) swapped by script; eyes and mouth are black texels, so they show the table. UI Kit buttons are themed as round toon tokens with the icon cut as an alpha hole, and the language panel is an outline-only frame with Fredoka labels; glow is an additive halo billboard plus a dotted ring, and the sparkle is a VFX burst of 4-point star, dot and heart sprites.",
+  "notes": {
+    "Shape": "Everything is round, fat and a bit squashed, like toys. No sharp corners anywhere, including the cards and language buttons (pill shapes). Toon bands are hard-edged, not gradients.",
+    "Objects": "Apple: fat red apple with a big leaf. Cup: chubby blue barrel mug with a thick handle. Spoon: purple, short stubby handle with a ball end and an oversized bowl. Plate: turquoise rim with cream dots and a cream well. Bowl: pink with cream dots and a little foot. Each has a tiny face: neutral (dot eyes, small smile), perk when named (bigger eyes, raised brows, small 'oh', three little lines above), happy when placed right (^ ^ eyes, open grin, pink cheeks). There is no sad or confused face: a wrong move just leaves the face neutral. Tutor: a round orange-yellow bun with a sprout, stubby arms and feet, about 4 cm; idle (breathes, blinks), talking (squash, open mouth, bouncy sound arcs), praise (hops, arms up, stars).",
+    "Motion": "Squash and stretch, but small and slow. A named object does one little hop (about 5 mm) and holds its perked face while the order plays. A right drop: the apple settles with one squash, both faces go happy, the sparkle pops once and fades within a second, then everything glides home and faces go neutral. Nothing loops fast, nothing shakes, no sounds from the objects themselves (only the tutor talks).",
+    "On the glasses": "The colours are authored at mid value and saturated, but on a wooden table the additive look still shifts them lighter (the red apple reads coral, the cup pale blue, the plate well near white): see the grey strip on objects.html. Faces and icons are cut-outs, so they read as table-coloured dots, which is the darkest mark available; at the real 6 px per cm size the eyes are only 3 to 4 px, so on a bright or sunny table the faces may fade to near nothing, which is acceptable because they are a bonus, not information. All text is light on an empty or very faint frame; I first tried filled language buttons with white text and they were unreadable, so the current and hovered languages are shown by a coloured thick outline instead.",
+    "Faces and learning (honest take)": "Faces could distract. The goal is to link the sound of the word to the thing, and a face that reacts when the word is spoken can also give the answer away: if the apple perks up the moment the tutor says 'jabolko', the learner can follow the face and never listen. That is the main risk, more than visual noise. How I'd tone it down: (1) Do not perk on naming by default; perk only as a hint step (after 2 wrong drops, alongside the slower replay), so faces become part of the hint ladder. (2) Keep the happy face for the right drop only, as a reward. (3) Make the faces smaller and lower-contrast (eyes only, no mouth) in idle, or hide idle faces entirely and let them appear only on perk and happy. (4) A settings toggle 'faces: on / reward only / off'. With (1) and (2) the faces support learning instead of short-cutting it."
+  }
+}

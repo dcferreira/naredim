@@ -1,0 +1,43 @@
+{
+  "v": 3,
+  "createdOnFiles": {"v": 1, "at": "2026-11-25T00:50:00Z"},
+  "title": "Naredim",
+  "launch": {"view": "canvas"},
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {"x": 0, "y": 0, "w": 1200, "h": 900, "title": "Overview: what changed and why"},
+    "Layout-top.dc.html": {"x": 1280, "y": 0, "w": 1200, "h": 900, "title": "Layout from above"},
+    "Layout-seat.dc.html": {"x": 2560, "y": 0, "w": 1200, "h": 825, "title": "Layout from your seat"},
+    "Drop-zones.dc.html": {"x": 3840, "y": 0, "w": 1200, "h": 900, "title": "What counts as on / in"},
+    "Flow.dc.html": {"x": 0, "y": 1300, "w": 1800, "h": 675, "title": "A session, start to end"},
+    "Audio.dc.html": {"x": 1880, "y": 1300, "w": 1200, "h": 825, "title": "Audio clips"},
+    "S10-start.dc.html": {"x": 0, "y": 2500, "w": 1200, "h": 825, "title": "1 Start"},
+    "S11-order.dc.html": {"x": 1280, "y": 2500, "w": 1200, "h": 825, "title": "2 Order playing"},
+    "S12-waiting.dc.html": {"x": 2560, "y": 2500, "w": 1200, "h": 825, "title": "3 Waiting"},
+    "S13-take-right.dc.html": {"x": 3840, "y": 2500, "w": 1200, "h": 825, "title": "4a Right: take"},
+    "S14-put-right.dc.html": {"x": 5120, "y": 2500, "w": 1200, "h": 825, "title": "4b Right: put"},
+    "S15-wrong.dc.html": {"x": 0, "y": 3700, "w": 1200, "h": 825, "title": "5 Wrong drop"},
+    "S16-hint1.dc.html": {"x": 1280, "y": 3700, "w": 1200, "h": 825, "title": "6a Hint 1: slower"},
+    "S17-hint2.dc.html": {"x": 2560, "y": 3700, "w": 1200, "h": 825, "title": "6b Hint 2: word tags"},
+    "S18-hint3.dc.html": {"x": 3840, "y": 3700, "w": 1200, "h": 825, "title": "6c Hint 3: glow"},
+    "S19-two-step.dc.html": {"x": 0, "y": 4900, "w": 1200, "h": 825, "title": "7 Two-step"},
+    "S20-language.dc.html": {"x": 1280, "y": 4900, "w": 1200, "h": 825, "title": "8a Language panel"},
+    "S21-language-sl.dc.html": {"x": 2560, "y": 4900, "w": 1200, "h": 825, "title": "8b In Slovene"},
+    "S22-recap.dc.html": {"x": 3840, "y": 4900, "w": 1200, "h": 825, "title": "9 Recap"},
+    "S23-end.dc.html": {"x": 5120, "y": 4900, "w": 1200, "h": 825, "title": "10 End"},
+    "Video.dc.html": {"x": 0, "y": 6100, "w": 1800, "h": 825, "title": "Demo video storyboard"},
+    "Plan.dc.html": {"x": 1880, "y": 6100, "w": 1800, "h": 825, "title": "Build plan"}
+  },
+  "order": ["Main.dc.html", "Layout-top.dc.html", "Layout-seat.dc.html", "Drop-zones.dc.html", "Flow.dc.html", "Audio.dc.html", "S10-start.dc.html", "S11-order.dc.html", "S12-waiting.dc.html", "S13-take-right.dc.html", "S14-put-right.dc.html", "S15-wrong.dc.html", "S16-hint1.dc.html", "S17-hint2.dc.html", "S18-hint3.dc.html", "S19-two-step.dc.html", "S20-language.dc.html", "S21-language-sl.dc.html", "S22-recap.dc.html", "S23-end.dc.html", "Video.dc.html", "Plan.dc.html"],
+  "notes": {
+    "rowLayout": {"x": 0, "y": -280, "text": "Where everything sits", "kind": "title1", "maxW": 5040},
+    "rowFlow": {"x": 0, "y": 1020, "text": "How a session runs", "kind": "title1", "maxW": 3080},
+    "rowScreens1": {"x": 0, "y": 2220, "text": "Screens: order and reward", "kind": "title1", "maxW": 6320},
+    "rowScreens2": {"x": 0, "y": 3420, "text": "Screens: wrong drops and hints", "kind": "title1", "maxW": 5040},
+    "rowScreens3": {"x": 0, "y": 4620, "text": "Screens: two-step, language, recap, end", "kind": "title1", "maxW": 6320},
+    "rowShip": {"x": 0, "y": 5820, "text": "Video and build plan", "kind": "title1", "maxW": 3680}
+  },
+  "designSystems": [
+    {"title": "Naredim", "namespace": "naredim", "artifact": "https://claude.ai/artifact/3t3Y8Mg6veSRBzi4FjWB6k", "version": "1795566210-e0f9", "copiedAt": "2026-11-25T00:50:00Z"}
+  ]
+}

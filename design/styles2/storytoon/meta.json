@@ -1,0 +1,26 @@
+{"key":"storytoon","name":"Storybook Toon",
+ "pitch":"Round-1's pop-up picture book come to life: the same paper sun, word cards and palette, now puffed up into chunky, cel-shaded toon objects that keep a cream paper edge as their signature.",
+ "swatches":[
+  {"hex":"#FFE9C2","use":"paper rim: the cream cut edge on every object, card and button"},
+  {"hex":"#FFFAF0","use":"ink: all text (light, never dark)"},
+  {"hex":"#FFB000","use":"tutor sun, current language, hint glow"},
+  {"hex":"#FFD85E","use":"sun light band, glow halo, sparkle"},
+  {"hex":"#E8321E","use":"apple (mid band; shadow band #C2120A, light band #FF6E48)"},
+  {"hex":"#2E7CF0","use":"cup, Repeat, plate ring, hand-aimed language button"},
+  {"hex":"#2FB86A","use":"Slower"},
+  {"hex":"#0FAF8A","use":"bowl"},
+  {"hex":"#8A5CF0","use":"spoon, gear, language panel frame and bead thread"},
+  {"hex":"#FF5C9A","use":"sun cheeks, sparkle stars"},
+  {"hex":"#D9892E","use":"word-card stalk and frame, apple stem, text extrusion"},
+  {"hex":"#E2B060","use":"plate top (honey cream, so it does not wash to pure white)"},
+  {"hex":"#F0CF98","use":"side band: the thickness of pucks, gear, cards"},
+  {"hex":"#000000","use":"cut-outs: eyes, mouths, icons, cup opening (add no light)"}
+ ],
+ "fonts":"Fraunces (Soft 100, Wonk on, 750-850) · Nunito 600 (docs only) · no mono",
+ "build":"Objects are simple rounded meshes (generated or modelled, low detail, slightly oversized) with one unlit toon Shader Graph material: N·L stepped into three bands (light, mid, saturated shadow), a fresnel rim term in warm white on the lit side, a cream outer rim from an inverted-hull shell, and a faint tiling paper-grain texture multiplied in. UI Kit buttons are themed as round toon pucks (same toon material, cream side band, icon as an alpha hole) and the language panel and word cards are frames only, with Fraunces labels in cream over a 2 px amber offset copy. Glow is an additive billboard of rounded sun-ray sprites plus a soft halo quad; the sparkle is a VFX burst of puffy-star, dot, cross and curl sprites in the palette.",
+ "notes":{
+  "Shape":"Chunky, rounded, low-detail solids with friendly, slightly goofy proportions: a fat apple, a mug with a big handle, a spoon with an oversized bowl, a thick plate, a deep bowl. Every silhouette carries a cream rim, the round-1 paper edge, so the pieces still feel like a picture book.",
+  "Objects":"Apple: red with a leaf and amber stem. Cup: blue with a cream band and a cut opening. Spoon: lilac, lies flat. Plate: honey-cream with a painted sky-blue ring of dots. Bowl: teal with a cream polka band. Tutor: a small toon sun with rounded rays, rosy cheeks and a cut-out face; idle (rays tucked), speaking (mouth moves, chunky sound arcs pulse), praise (happy eyes, a hop, a puffy star pops up).",
+  "Motion":"Toon squash and stretch, kept small: the sun breathes while it talks and hops on praise; buttons lift and brighten when aimed and squash flat when pressed; the glow rays turn slowly; objects glide home with a little settle. Nothing flashes or shakes, and wrong drops get no motion at all.",
+  "On the glasses":"Colours are authored at mid value and kept saturated, so they still read as red, blue, teal and lilac after being added onto wood; the cream rim and the bright rim light keep every silhouette crisp even where the fill washes out. Text is always cream on an empty frame with a light amber extrusion, never dark on a filled card. Detail is cut, not inked: eyes, icons and the cup opening are holes. Concerns: on a pale or sunny table the plate and the light bands go nearly white, the paper grain is too fine to survive and is only a nice-to-have, and the thin bead thread and ground rings are the first things to disappear."}
+}

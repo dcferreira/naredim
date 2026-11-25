@@ -1,0 +1,88 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Lit Clay: Objects</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap">
+<style>
+html,body{margin:0;background:#17151d;color:#efe8f6;font-family:Nunito,sans-serif}
+.page{width:1600px;margin:0 auto;padding:36px 48px 60px;box-sizing:border-box}
+h1{font-weight:900;font-size:44px;margin:0 0 4px;letter-spacing:.3px}
+.sub{font-weight:600;font-size:17px;color:#b9b0c8;margin:0 0 28px}
+h2{font-weight:800;font-size:20px;margin:30px 0 10px;color:#d9ccff}
+.row{display:flex;gap:16px;flex-wrap:wrap}
+.cell{position:relative;border-radius:22px;overflow:hidden}
+.cell .bg{position:absolute;inset:0}
+.cell .lens{position:relative;mix-blend-mode:plus-lighter;isolation:isolate}
+.cell .lens svg{display:block}
+.wood .bg{background:linear-gradient(180deg,#a3825e,#8c6c4c)}
+.grey .bg{background:#808080}
+.tag{position:absolute;left:14px;top:10px;font-size:13px;font-weight:700;color:#fff;opacity:.85;mix-blend-mode:normal}
+.cap{display:flex;justify-content:space-around;font-size:14px;font-weight:700;color:#b9b0c8;margin-top:6px}
+.sw{display:flex;gap:12px;flex-wrap:wrap}
+.sw div{width:170px;border-radius:16px;overflow:hidden;background:#221f2a;font-size:13px;font-weight:700}
+.sw i{display:block;height:54px}
+.sw span{display:block;padding:8px 10px;color:#d6cee4}
+.type{display:flex;gap:40px;align-items:flex-end;flex-wrap:wrap}
+.type .a{font-weight:900;font-size:64px}
+.type .b{font-weight:800;font-size:30px}
+.type .c{font-weight:600;font-size:18px;color:#c9c0d6;max-width:520px}
+</style></head><body><div class="page">
+<h1>Lit Clay</h1>
+<p class="sub">Matte plasticine objects, read through light. Every lens swatch below is drawn as added light (plus-lighter) over wood or mid-grey, as on the glasses.</p>
+
+<h2>Objects · over table wood</h2><div id="objWood"></div>
+<h2>Objects · over mid-grey</h2><div id="objGrey"></div>
+<div class="cap"><span>apple</span><span>cup</span><span>spoon</span><span>plate</span><span>bowl</span></div>
+
+<h2>Tutor pebble · idle / speaking / praise</h2><div class="row" id="dots"></div>
+<h2>Clay disc buttons · idle / aimed / pressed</h2><div class="row" id="btns"></div>
+<h2>Hint label · glow · sparkle</h2><div class="row" id="fx"></div>
+<h2>Language panel</h2><div class="row" id="lang"></div>
+
+<h2>Swatches (added light)</h2>
+<div class="sw" id="sw"></div>
+
+<h2>Type · Nunito</h2>
+<div class="type"><div class="a">Naredim</div><div class="b">apple · jabolko · maçã · Apfel</div><div class="c">Nunito 800 for in-lens words (hint labels, language names), 900 for the wordmark and titles, 600 for any small print. Rounded terminals match the clay forms. In the lens, text is always cream-white, 24 px or larger.</div></div>
+
+<h2>Wordmark</h2>
+<div class="row"><div class="cell wood" style="width:560px;height:200px"><div class="bg"></div><div class="lens"><img src="logo.svg" width="560" height="190" style="display:block"></div></div>
+<div class="cell grey" style="width:560px;height:200px"><div class="bg"></div><div class="lens"><img src="logo.svg" width="560" height="190" style="display:block"></div></div>
+<div class="cell" style="width:360px;height:200px;background:#000"><img src="logo.svg" width="360" height="122" style="display:block;margin-top:40px"></div></div>
+</div>
+<script src="clay.js"></script>
+<script>
+const D = defs();
+function cell(cls, w, h, vb, body, tag){
+  return `<div class="cell ${cls}" style="width:${w}px;height:${h}px"><div class="bg"></div><div class="lens"><svg width="${w}" height="${h}" viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${D}${body}</svg></div>${tag?`<div class="tag">${tag}</div>`:''}</div>`;
+}
+const objs = apple(100,110,{s:2}) + cup(380,100,{s:2}) + spoon(640,110,{s:1.6}) + plate(960,105,{s:1.4}) + bowl(1310,95,{s:1.6});
+document.getElementById('objWood').innerHTML = cell('wood',1504,210,'0 0 1504 210',objs);
+document.getElementById('objGrey').innerHTML = cell('grey',1504,210,'0 0 1504 210',objs);
+
+let d='';
+['idle','speaking','praise'].forEach(st=>{ d+=cell('wood',232,170,'-120 -100 240 180',`<g transform="scale(1.6)">${pebble(0,0,st)}</g>`,st); });
+['idle','speaking','praise'].forEach(st=>{ d+=cell('grey',232,170,'-120 -100 240 180',`<g transform="scale(1.6)">${pebble(0,0,st)}</g>`,st); });
+document.getElementById('dots').innerHTML=d;
+
+let b='';
+['idle','aimed','pressed'].forEach(st=>{
+  b+=cell('wood',480,170,'0 0 480 170',`<g transform="scale(1.5)">${disc(70,55,70,'repeat',st)}${disc(170,55,70,'slower',st)}${disc(255,58,45,'gear',st)}</g>`,st);
+});
+document.getElementById('btns').innerHTML=b;
+
+let fx='';
+fx+=cell('wood',300,220,'-82 -74 164 120',label(0,-40,'apple')+apple(0,8),'hint label (step 2)');
+fx+=cell('wood',300,220,'-82 -74 164 120',apple(0,8,{glow:true}),'glow (step 3)');
+fx+=cell('wood',300,220,'-82 -74 164 120',apple(0,8)+sparkle(0,8),'sparkle');
+fx+=cell('grey',300,220,'-82 -74 164 120',label(0,-40,'jabolko')+apple(0,8,{glow:true}),'label + glow, grey');
+document.getElementById('fx').innerHTML=fx;
+
+document.getElementById('lang').innerHTML=
+  cell('wood',560,320,'1100 470 400 300',langPanel()+disc(1385,840,45,'gear','pressed'),'English current, Slovenščina aimed')+
+  cell('grey',560,320,'1100 470 400 300',langPanel()+disc(1385,840,45,'gear','pressed'),'over grey');
+
+const sw=[['#5c1c10','apple clay (mid)'],['#16348e','cup clay'],['#4e400a','spoon clay'],['#0e5432','plate clay'],['#3e1e80','bowl clay'],
+['#ff9c5a','tutor pebble'],['#2e2466','button disc'],['#4a3caa','aimed / hover'],['#4e200c','pressed'],['#ffd890','hint glow (honey)'],['#fff4e4','cream type & icons']];
+document.getElementById('sw').innerHTML=sw.map(([h,u])=>`<div><i style="background:linear-gradient(90deg,${h} 50%,transparent 50%),linear-gradient(90deg,transparent 50%,#9c7c58 50%);position:relative"></i><span>${h} · ${u}</span></div>`).join('');
+// right half of each swatch: the colour as it lands on wood (computed additive)
+document.querySelectorAll('.sw div').forEach((el,i)=>{const h=sw[i][0];const c=[1,3,5].map(k=>parseInt(h.substr(k,2),16));const w=[0x9c,0x7c,0x58];
+ const r=c.map((v,j)=>Math.min(255,v+w[j]));el.querySelector('i').style.background=`linear-gradient(90deg,${h} 50%,rgb(${r}) 50%)`;});
+</script></body></html>

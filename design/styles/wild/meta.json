@@ -1,0 +1,18 @@
+{"key":"wild","name":"Idrija Lace Light",
+ "pitch":"Every object is Slovene Idrija bobbin lace spun from light: the lace's holes are the real table showing through, so on additive glasses the scene stays airy, calm and local to the language you are learning.",
+ "swatches":[
+  {"hex":"#FFF6E6","use":"thread ivory: cross-stitches, text, UI outlines"},
+  {"hex":"#FFCB6B","use":"honey: hint glow, praise, current language, aimed button"},
+  {"hex":"#7CCBFF","use":"sky: tutor dot speaking rings, hovered language"},
+  {"hex":"#FF6F5E","use":"apple coral"},
+  {"hex":"#5CBFFF","use":"cup blue"},
+  {"hex":"#B4BEFF","use":"spoon silver-lilac"},
+  {"hex":"#FFD27F","use":"plate linen"},
+  {"hex":"#5FE3A1","use":"bowl mint"}],
+ "fonts":"Fraunces 600 soft (wordmark only) · Atkinson Hyperlegible Bold/Regular (all lens text)",
+ "build":"Objects are simple low-poly meshes with one unlit additive shader: a tiling diamond-net texture masked by a fresnel term (bright rims, faint centres), tinted per object, plus a thin emissive tape mesh or line-strip along the silhouette with a stitch texture scrolling on it. UI Kit buttons and the language panel are themed with transparent backgrounds, ivory/honey emissive borders and a picot-dot ring texture; text is Atkinson Hyperlegible in ivory. Sparkle is a small particle burst of six-armed star sprites plus a ring of picot sprites; hint glow is an additive honey billboard behind the object and a brighter tint on its shader.",
+ "notes":{
+  "Shape":"Idrija tape lace: a woven ribbon (the 'ris') draws each silhouette, a knotted net fills the body, tiny loops (picots) edge every rim. Round, soft corners everywhere; the tutor dot is a lace rosette.",
+  "Objects":"Each object has its own thread colour (coral apple, blue cup, lilac spoon, linen plate, mint bowl) so they are easy to tell apart by colour as well as shape. No shadows: each object sits on a faint ring of stitches on the table instead.",
+  "Motion":"Speaking: three dotted rings lie flat on the table around the rosette and breathe while the rosette pulses gently. Praise: the rosette turns honey and opens into a star of stitches; stars and a ring of picots bloom on the plate, then fade. Buttons scale up slightly when aimed and press down to 93%.",
+  "On the glasses":"Everything is pale, saturated light on nothing, so it never needs a dark plate. Net centres are deliberately faint so hands and the real table show through. Risks: the fine net (about 1 cm cells) may shimmer or vanish on the real display, so the net texture must stay coarse and the tape rims must carry the shape; pastel tints wash toward white on a bright, sunlit table, so tints are kept fairly saturated; the language panel partly overlaps the bowl at the shared layout position."}}
