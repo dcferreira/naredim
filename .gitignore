@@ -12,3 +12,6 @@ ls-live-instance.json.tmp
 Cache/
 *.esproj.*.lock
 .DS_Store
+
+# Design render screenshots (regenerable previews)
+design/**/shots/
