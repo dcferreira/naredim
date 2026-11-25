@@ -26,6 +26,7 @@ export class GrabbableObject extends BaseScriptComponent {
   private homeX = 0;
   private homeD = 0;
   private homeRot: quat;
+  private authoredRot: quat; // the mesh's own authored rotation, kept under the home yaw
   private interactable: Interactable;
   private manipulation: InteractableManipulation;
   private highlight: Highlight;
@@ -43,6 +44,7 @@ export class GrabbableObject extends BaseScriptComponent {
     this.homeX = home.x;
     this.homeD = home.d;
     this.homeRot = t.getLocalRotation();
+    this.authoredRot = this.homeRot;
 
     fitBoxCollider(so, this.colliderPad);
     this.interactable =
@@ -72,10 +74,12 @@ export class GrabbableObject extends BaseScriptComponent {
     this.createEvent("UpdateEvent").bind(() => this.update());
   }
 
-  // Home position in the table frame. The director sets it from core's layout.
-  setHome(x: number, d: number): void {
+  // Home pose in the table frame. The director sets it from core's layout
+  // (HOME and HOME_ROTATION_DEG: yaw about the table's up axis, degrees).
+  setHome(x: number, d: number, yawDeg: number = 0): void {
     this.homeX = x;
     this.homeD = d;
+    this.homeRot = quat.angleAxis((yawDeg * Math.PI) / 180, vec3.up()).multiply(this.authoredRot);
     this.placeAt(x, d);
   }
 

@@ -1,0 +1,59 @@
+- !<AssetImportMetadata/45c0d85c-8bd3-4ac6-b59e-6afccd7b3b9a>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> ea44f58d-563a-467c-b224-89b1f8621a65
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> ea44f58d-563a-467c-b224-89b1f8621a65
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> 6d108663-0038-402c-bec0-9c06ccac8178
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/6d108663-0038-402c-bec0-9c06ccac8178>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: 0715229d-968d-4c73-ad4c-666d12723fd6
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    backing: false
+    gear: false
+    grid: false
+    surface: false
+    thread: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - surface: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      backing: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      grid: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      thread: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      gear: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - '// @input SceneObject surface {"hint":"Shown iff the panel is open; carries the backing, grid and thread"}'
+    - // @input SceneObject backing
+    - // @input SceneObject grid
+    - // @input SceneObject thread
+    - '// @input SceneObject gear {"hint":"The gear puck the thread runs down to"}'

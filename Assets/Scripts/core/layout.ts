@@ -22,6 +22,7 @@ export const HOME: Record<ObjectId, Pos> = {
 };
 
 // Home rotation about the vertical axis, degrees (objects not listed: 0).
+// A yaw about the table's up axis, same convention as Lens Studio's rotation y.
 export const HOME_ROTATION_DEG: Partial<Record<ObjectId, number>> = { spoon: 30 };
 
 // Fixed things on the table that are not grabbable objects.

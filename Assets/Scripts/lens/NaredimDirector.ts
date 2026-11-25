@@ -2,14 +2,17 @@
 // Lens events → session inputs; session commands → scene effects.
 // Rules live in core/; this file only translates and animates.
 import type { ClipRef, Command } from "../core/commands";
-import { FIXTURES, HOME } from "../core/layout";
-import { OBJECT_IDS } from "../core/orders";
-import type { ObjectId } from "../core/orders";
+import { FIXTURES, HOME, HOME_ROTATION_DEG } from "../core/layout";
+import { NOUNS, OBJECT_IDS } from "../core/orders";
+import type { Lang, ObjectId } from "../core/orders";
 import { createSession } from "../core/session";
-import type { Input, Session } from "../core/session";
+import type { Input, Session, SessionState } from "../core/session";
 import { tableToLocal } from "../core/tableFrame";
 import { AUDIO_CLIPS } from "./audioClips";
 import { GrabbableObject } from "./GrabbableObject";
+import { Hints } from "./Hints";
+import type { HintTarget } from "./Hints";
+import { LanguagePanel } from "./LanguagePanel";
 import { PuckButton } from "./PuckButton";
 import { Tweens, easeOutBack, hopOffset } from "./Tween";
 
@@ -21,7 +24,9 @@ const IN_BOWL_LIFT = 3;
 const IN_CUP_LIFT = 9;
 const CONTAINER_REACH: Partial<Record<ObjectId, number>> = { plate: 13, bowl: 7.5, cup: 3.5 };
 
-const POP_STAGGER = 0.08;
+// Pop-in: 9 items, 0.6 s in total (design §3): 8 staggers of 0.03 s + 0.36 s each.
+const POP_STAGGER = 0.03;
+const POP_EACH = 0.36;
 const BEAN_HOP_CM = 3;
 const OBJECT_HOP_CM = 2;
 
@@ -46,10 +51,23 @@ export class NaredimDirector extends BaseScriptComponent {
   @hint("Chime / step chime / pop, on the bean")
   sfx: AudioComponent;
 
+  @input
+  @hint("The language panel (Naredim/LanguagePanel)")
+  panel: LanguagePanel;
+
+  @input
+  @hint("Parent for word tags, glow and ring (Naredim/Hints)")
+  hintsRoot: SceneObject;
+
+  @input
+  camera: Camera;
+
   private session: Session;
   private objects: Partial<Record<ObjectId, GrabbableObject>> = {};
   private pucks: PuckButton[] = [];
   private tweens = new Tweens();
+  private hints: Hints;
+  private commandLog: Command[] = []; // every command run, in order (LEAF probe)
   private beanRestY = 0;
   private beanBaseScale: vec3;
   // Speech bookkeeping, so only a natural finish of the current clip reaches core
@@ -61,6 +79,15 @@ export class NaredimDirector extends BaseScriptComponent {
   private fakeFinishAt = -1; // for clips not yet in AUDIO_CLIPS
   private clock = 0;
   private started = false;
+
+  // Read-only view for LEAF scenarios (tech lead ruling 6): the core state and
+  // a copy of every command run so far. No input pass-through.
+  getProbe(): { state(): SessionState; log(): readonly Command[] } {
+    return {
+      state: () => this.session.state(),
+      log: () => this.commandLog.slice(),
+    };
+  }
 
   onAwake(): void {
     this.session = createSession();
@@ -80,7 +107,7 @@ export class NaredimDirector extends BaseScriptComponent {
         continue;
       }
       this.objects[id] = g;
-      g.setHome(HOME[id].x, HOME[id].d);
+      g.setHome(HOME[id].x, HOME[id].d, HOME_ROTATION_DEG[id] ?? 0);
       g.onGrab = (o) => this.send({ type: "grab", object: o as ObjectId });
       g.onRelease = (o, x, d) => this.send({ type: "release", object: o as ObjectId, x, d });
     }
@@ -100,6 +127,10 @@ export class NaredimDirector extends BaseScriptComponent {
       p.onPress = (a) => this.onPuck(a);
     }
 
+    if (this.hintsRoot && this.camera) this.hints = new Hints(this.hintsRoot, this.camera);
+    else print("[naredim] WARNING hintsRoot or camera not wired; hints disabled");
+    if (this.panel) this.panel.onPick = (lang) => this.onPick(lang);
+    else print("[naredim] WARNING no language panel wired");
     this.started = true;
     this.send({ type: "start" });
   }
@@ -109,6 +140,7 @@ export class NaredimDirector extends BaseScriptComponent {
     const dt = getDeltaTime();
     this.clock += dt;
     this.tweens.step(dt);
+    this.hints?.update(dt);
     this.animateBeanTalk();
     this.pollSpeech();
     this.run(this.session.tick(dt));
@@ -121,13 +153,40 @@ export class NaredimDirector extends BaseScriptComponent {
   private onPuck(action: string): void {
     if (action === "repeat") this.send({ type: "pressRepeat" });
     else if (action === "slower") this.send({ type: "pressSlower" });
-    else if (action === "gear") print("[naredim] gear: language panel arrives at M2"); // no panel yet: openPanel would lock grabs
+    else if (action === "gear") this.onGear();
+  }
+
+  // Gear toggles the panel. Core decides whether it may open (not in intro/idle).
+  private onGear(): void {
+    if (!this.panel) return;
+    if (this.panel.isOpen()) {
+      this.send({ type: "closePanel" });
+      this.closePanel();
+      return;
+    }
+    this.send({ type: "openPanel" });
+    if (!this.session.state().panelOpen) return;
+    // IK would still move objects that core ignores: lock them while open. A held
+    // object's manipulation ends here and core queues its release.
+    for (const id of OBJECT_IDS) this.objects[id]?.setGrabbable(false);
+    this.panel.show(this.session.state().lang);
+  }
+
+  private onPick(lang: Lang): void {
+    this.send({ type: "setLanguage", lang }); // core answers with a closePanel command
+    if (this.panel.isOpen()) this.closePanel(); // e.g. ignored outside an open panel
+  }
+
+  private closePanel(): void {
+    this.panel.hide();
+    for (const id of OBJECT_IDS) this.objects[id]?.setGrabbable(true);
   }
 
   // ---- commands ----------------------------------------------------------
 
   private run(cmds: Command[]): void {
     for (const c of cmds) {
+      this.commandLog.push(c);
       print(`[naredim] cmd ${this.describe(c)}`);
       switch (c.type) {
         case "popIn":
@@ -149,6 +208,7 @@ export class NaredimDirector extends BaseScriptComponent {
           this.pulse(c.object);
           break;
         case "beanHop":
+          this.beanHopUntil = this.clock + 1.2;
           this.hop(this.bean, this.beanRestY, BEAN_HOP_CM, 1.2);
           break;
         case "hopAll":
@@ -171,11 +231,25 @@ export class NaredimDirector extends BaseScriptComponent {
           this.place(c.object, c.x, c.d, c.tiltDeg);
           break;
         case "showTags":
+          this.hints?.showTags(
+            c.objects.map((id) => this.hintTarget(id)).filter((t): t is HintTarget => t !== null),
+            c.objects.filter((id) => this.objects[id]).map((id) => NOUNS[c.lang][id]),
+          );
+          break;
         case "hideTags":
-        case "glow":
+          this.hints?.hideTags();
+          break;
+        case "glow": {
+          const t = this.hintTarget(c.object);
+          if (t) this.hints?.glowOn(t, c.ring ? this.hintTarget(c.ring) : null);
+          break;
+        }
         case "clearHints":
+          this.hints?.clear();
+          break;
         case "closePanel":
-          break; // hint visuals and the panel arrive at M2
+          if (this.panel && this.panel.isOpen()) this.closePanel();
+          break;
         case "end":
           break;
       }
@@ -194,6 +268,10 @@ export class NaredimDirector extends BaseScriptComponent {
         return `glideHome ${c.objects.join(",")}`;
       case "sparkle":
         return `sparkle ${c.object}`;
+      case "showTags":
+        return `showTags ${c.objects.join(",")} ${c.lang}`;
+      case "glow":
+        return `glow ${c.object}${c.ring ? ` ring ${c.ring}` : ""}`;
       default:
         return c.type;
     }
@@ -292,7 +370,7 @@ export class NaredimDirector extends BaseScriptComponent {
       const t = so.getTransform();
       const s = t.getLocalScale();
       t.setLocalScale(vec3.zero());
-      this.tweens.run(0.6 - POP_STAGGER * 2, (k) => t.setLocalScale(s.uniformScale(Math.max(0, easeOutBack(k)))), i * POP_STAGGER);
+      this.tweens.run(POP_EACH, (k) => t.setLocalScale(s.uniformScale(Math.max(0, easeOutBack(k)))), i * POP_STAGGER);
     });
   }
 
@@ -317,15 +395,33 @@ export class NaredimDirector extends BaseScriptComponent {
     this.tweens.run(0.5, (k) => t.setLocalScale(s.uniformScale(1 + 0.15 * Math.sin(k * Math.PI))));
   }
 
-  // Bean bounces gently while speech is playing (design §1).
+  // The bean pulses exactly while the speech audio plays (done criterion 1):
+  // a 4% squash and a 1 cm bounce, stopping the moment the audio ends.
   private animateBeanTalk(): void {
     if (!this.beanBaseScale) return;
-    const talking = this.speechClip !== null;
-    if (!talking && !this.wasTalking) return; // leave the scale to pop-in and hops
+    const talking = this.speech.isPlaying();
+    if (!talking && !this.wasTalking) return; // leave scale and height to pop-in and hops
     this.wasTalking = talking;
     const t = this.bean.getTransform();
-    const k = talking ? 1 + 0.06 * Math.sin(this.clock * 14) : 1;
+    const w = talking ? Math.abs(Math.sin(this.clock * 9)) : 0;
+    const k = 1 + 0.04 * (1 - 2 * w); // squashed at the ground, stretched in the air
     t.setLocalScale(new vec3(this.beanBaseScale.x / Math.sqrt(k), this.beanBaseScale.y * k, this.beanBaseScale.z / Math.sqrt(k)));
+    if (this.clock < this.beanHopUntil) return; // the hop owns the height
+    const p = t.getLocalPosition();
+    t.setLocalPosition(new vec3(p.x, this.beanRestY + w * 1, p.z));
+  }
+
+  private beanHopUntil = -1;
+
+  // Footprint radius and top height of an object, from its mesh bounds and scale.
+  private hintTarget(id: ObjectId): HintTarget | null {
+    const g = this.objects[id];
+    if (!g) return null;
+    const so = g.getSceneObject();
+    const rmv = so.getComponent("Component.RenderMeshVisual") as RenderMeshVisual;
+    const sc = so.getTransform().getLocalScale();
+    const half = rmv ? rmv.mesh.aabbMax.sub(rmv.mesh.aabbMin).mult(sc).uniformScale(0.5) : new vec3(3, 3, 3);
+    return { id, so, radius: Math.max(half.x, half.z), top: half.y };
   }
 
   private wasTalking = false;

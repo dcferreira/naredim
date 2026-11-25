@@ -6,6 +6,8 @@
     - !<own> 0005641c-028d-459a-0000-000000014b4d
     - !<own> f5d74682-203a-4970-81ea-9fa7b88c96bb
     - !<own> 62d6b336-d754-4f11-9537-d733c353dd20
+    - !<own> ec179eb4-1ad0-474f-ae7d-3ac98c1f4bd7
+    - !<own> 844d6754-e125-467a-a2c3-68a4351a87b0
   layers: !<Layers/267ee9a7-aff2-4f9d-9a49-f71214747d03>
     userLayers:
       - id: 1
@@ -604,6 +606,21 @@
     []
   Components:
     []
+- !<SceneObject/2449c981-5554-4283-a501-4e8d9ecb625d>
+  PrefabRemaps:
+    []
+  Name: Backing
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    []
 - !<SceneObject/264571d0-f879-411b-8deb-ff6d9921317f>
   PrefabRemaps:
     []
@@ -1147,6 +1164,8 @@
     - !<own> 0198031c-351c-49d8-a720-52c1045fdab5
     - !<own> d35d73dd-ec0c-49cf-8914-cd3c326a1558
     - !<own> 8d9c44a9-b6cf-41a6-8817-74455857bd27
+    - !<own> af83ca70-28e5-4066-9dba-4249f009186a
+    - !<own> a9a773ac-81ae-4826-a796-eea924f97680
   Components:
     - !<own> 180eb906-86bd-40dd-9110-642cdc25b81c
     - !<own> 3dc3a7e0-2b77-418a-858d-8f19ecaa422a
@@ -1248,6 +1267,23 @@
     - !<own> 0e778a10-bd57-4a2a-b20a-b6f4326e8058
   Components:
     []
+- !<SceneObject/6c449595-5cdf-4289-ab22-17953e99fbd1>
+  PrefabRemaps:
+    []
+  Name: PanelSurface
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 2449c981-5554-4283-a501-4e8d9ecb625d
+    - !<own> c40353dc-3906-4b0a-8f8f-f305a279f789
+    - !<own> e5dfe20f-8794-4578-b28d-37a813c4091b
+  Components:
+    []
 - !<RenderMeshVisual/6cd31f67-4909-472f-80f2-9c256107dfb4>
   PrefabRemaps:
     []
@@ -1283,6 +1319,22 @@
     - !<own> 4c195c04-c397-454e-bd08-3485f37d84fe
   Components:
     []
+- !<ScriptComponent/6e4f15f5-f5c3-432b-a18c-7ac0dbd4aa8f>
+  PrefabRemaps:
+    []
+  Name: LeafIndex
+  Enabled: true
+  ScriptAsset: !<reference> 58aeeae4-e69e-492f-ac16-e759cd455d4e
+  ScriptInputsDefault:
+    {}
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      {}
+  ScriptTypes:
+    "":
+      {}
 - !<ScriptComponent/6f8df21a-2531-4c1f-a865-f591aaae3dd2>
   PrefabRemaps:
     []
@@ -1448,7 +1500,7 @@
   Layers: 1
   LocalTransform: !<TransformEntity>
     Position: {x: 0.000000, y: 0.500000, z: -19.000000}
-    Rotation: {x: 0.000000, y: 30.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
     Scale: {x: 18.000000, y: 1.000000, z: 3.500000}
     HasSegmentScaleCompensation: false
   Children:
@@ -1471,6 +1523,26 @@
     - !<own> 58ef319f-850e-40dd-8295-e6dc36ab4854
   Components:
     []
+- !<ScriptComponent/7eba39e0-ac51-4e1d-be0a-e03f61f9a646>
+  PrefabRemaps:
+    []
+  Name: LanguagePanel
+  Enabled: true
+  ScriptAsset: !<reference> ea44f58d-563a-467c-b224-89b1f8621a65
+  ScriptInputsDefault:
+    {}
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      surface: !<reference.SceneObject> 6c449595-5cdf-4289-ab22-17953e99fbd1
+      backing: !<reference.SceneObject> 2449c981-5554-4283-a501-4e8d9ecb625d
+      grid: !<reference.SceneObject> c40353dc-3906-4b0a-8f8f-f305a279f789
+      thread: !<reference.SceneObject> e5dfe20f-8794-4578-b28d-37a813c4091b
+      gear: !<reference.SceneObject> 3e830045-7565-4ef5-a852-6d0fcb047c95
+  ScriptTypes:
+    "":
+      {}
 - !<SceneObject/7fb3591f-54a2-4aee-b07d-fd10d56538c8>
   PrefabRemaps:
     []
@@ -1561,6 +1633,21 @@
     - !<own> 08e3cc22-f2e1-49fb-9ddc-145fe6547ce3
   Components:
     []
+- !<SceneObject/844d6754-e125-467a-a2c3-68a4351a87b0>
+  PrefabRemaps:
+    []
+  Name: LEAF Plugin Bridge
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> e6e57757-e00b-4df9-b4ee-e66811481181
 - !<SceneObject/859e1ef3-3021-4825-8626-f1dc323b9252>
   PrefabRemaps:
     []
@@ -1980,6 +2067,21 @@
     []
   Components:
     - !<own> 11c4bb09-7c38-4023-9802-74f9f28709a9
+- !<SceneObject/a9a773ac-81ae-4826-a796-eea924f97680>
+  PrefabRemaps:
+    []
+  Name: Hints
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    []
 - !<ScriptComponent/aac0b99c-6fd2-46b5-92d9-fd3e9df04d25>
   PrefabRemaps:
     []
@@ -1997,6 +2099,9 @@
       bean: !<reference.SceneObject> 8d9c44a9-b6cf-41a6-8817-74455857bd27
       speech: !<reference.AudioComponent> 58b998fc-a325-419c-a7fb-fc260240b835
       sfx: !<reference.AudioComponent> bd2f0dc0-9dd5-4fa9-b154-69270a8f285a
+      panel: !<MappingBased.AssignableType_1> 7eba39e0-ac51-4e1d-be0a-e03f61f9a646
+      hintsRoot: !<reference.SceneObject> a9a773ac-81ae-4826-a796-eea924f97680
+      camera: !<reference.Camera> 00000000-0000-0065-0000-000000000065
   ScriptTypes:
     "":
       {}
@@ -2055,6 +2160,21 @@
   BlendNormals: false
   BlendShapes:
     {}
+- !<SceneObject/af83ca70-28e5-4066-9dba-4249f009186a>
+  PrefabRemaps:
+    []
+  Name: LanguagePanel
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 6.000000, y: 14.000000, z: -16.000000}
+    Rotation: {x: -30.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 6c449595-5cdf-4289-ab22-17953e99fbd1
+  Components:
+    - !<own> 7eba39e0-ac51-4e1d-be0a-e03f61f9a646
 - !<SceneObject/b22d97e6-4c06-4135-af29-d26adb2b9d86>
   PrefabRemaps:
     []
@@ -2250,6 +2370,24 @@
     HasSegmentScaleCompensation: false
   Children:
     []
+  Components:
+    []
+- !<SceneObject/c40353dc-3906-4b0a-8f8f-f305a279f789>
+  PrefabRemaps:
+    []
+  Name: Grid
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> db992d77-1d4f-4b64-b9cd-594278b7295c
+    - !<own> e25c468b-0efe-4574-b4ff-594a60ac00ac
+    - !<own> dd9821cd-2c32-4d2f-b9ee-270a566bd072
+    - !<own> da8b32df-ac2e-4623-bd3c-1e7d10e84522
   Components:
     []
 - !<RenderMeshVisual/c7e93ffe-a5a0-4b91-af97-6be3a1d66ae3>
@@ -2611,6 +2749,36 @@
     - !<own> f74a6bbb-4fba-4d8b-9b4e-64dd1c3e9ac3
   Components:
     []
+- !<SceneObject/da8b32df-ac2e-4623-bd3c-1e7d10e84522>
+  PrefabRemaps:
+    []
+  Name: Lang_de
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    []
+- !<SceneObject/db992d77-1d4f-4b64-b9cd-594278b7295c>
+  PrefabRemaps:
+    []
+  Name: Lang_en
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    []
 - !<ScriptComponent/dc1615ca-cb14-4de4-8133-3037ce964b04>
   PrefabRemaps:
     []
@@ -2658,6 +2826,21 @@
     - !<own> d4a9c5e3-fe96-4824-9b20-59f5ad39eabd
   Components:
     []
+- !<SceneObject/dd9821cd-2c32-4d2f-b9ee-270a566bd072>
+  PrefabRemaps:
+    []
+  Name: Lang_pt
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    []
 - !<RenderMeshVisual/df902b9e-a023-42d7-8337-b4d6a3183ee1>
   PrefabRemaps:
     []
@@ -2698,6 +2881,21 @@
   BlendNormals: false
   BlendShapes:
     {}
+- !<SceneObject/e25c468b-0efe-4574-b4ff-594a60ac00ac>
+  PrefabRemaps:
+    []
+  Name: Lang_sl
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    []
 - !<SceneObject/e2ba526d-75d1-466b-86a5-9cd7c42dca84>
   PrefabRemaps:
     []
@@ -2753,6 +2951,21 @@
     InvertRotation: false
   SurfaceOptions: !<SurfaceOptions>
     EnhanceWithNativeAR: false
+- !<SceneObject/e5dfe20f-8794-4578-b28d-37a813c4091b>
+  PrefabRemaps:
+    []
+  Name: Thread
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    []
 - !<SceneObject/e6ba1660-6c61-4ec3-8ecb-574eb380709f>
   PrefabRemaps:
     []
@@ -2769,6 +2982,22 @@
   Components:
     - !<own> 6cd31f67-4909-472f-80f2-9c256107dfb4
     - !<own> dc1615ca-cb14-4de4-8133-3037ce964b04
+- !<ScriptComponent/e6e57757-e00b-4df9-b4ee-e66811481181>
+  PrefabRemaps:
+    []
+  Name: MessagingBridge
+  Enabled: true
+  ScriptAsset: !<reference> 9aa407db-2872-4afc-a162-cf7faf2a0f29
+  ScriptInputsDefault:
+    {}
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      {}
+  ScriptTypes:
+    "":
+      {}
 - !<SceneObject/e76a5053-8f30-4cda-9cd1-def2036e3255>
   PrefabRemaps:
     []
@@ -2859,6 +3088,21 @@
   ScriptTypes:
     "":
       {}
+- !<SceneObject/ec179eb4-1ad0-474f-ae7d-3ac98c1f4bd7>
+  PrefabRemaps:
+    []
+  Name: LeafIndex
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 6e4f15f5-f5c3-432b-a18c-7ac0dbd4aa8f
 - !<SceneObject/ece865fb-0875-4615-9cc6-faf57b7811ff>
   PrefabRemaps:
     []

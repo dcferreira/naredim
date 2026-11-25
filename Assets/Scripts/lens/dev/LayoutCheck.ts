@@ -27,7 +27,7 @@ export class LayoutCheck extends BaseScriptComponent {
     const lines: string[] = [];
     this.walk(this.getSceneObject(), (so) => {
       const rmv = so.getComponent("Component.RenderMeshVisual") as RenderMeshVisual;
-      if (!rmv || so.name === "Table") return;
+      if (!rmv || so.name === "Table" || !so.isEnabledInHierarchy) return; // hidden pieces (closed panel) are not in view
       const mn = rmv.worldAabbMin();
       const mx = rmv.worldAabbMax();
       let worst = 1;

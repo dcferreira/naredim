@@ -31,7 +31,10 @@
   ScriptInputsHidden:
     bean: false
     buttonsRoot: false
+    camera: false
+    hintsRoot: false
     objectsRoot: false
+    panel: false
     sfx: false
     speech: false
   ScriptTypesHidden:
@@ -48,6 +51,9 @@
       bean: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
       speech: !<reference.AudioComponent> 00000000-0000-0000-0000-000000000000
       sfx: !<reference.AudioComponent> 00000000-0000-0000-0000-000000000000
+      panel: !<MappingBased.AssignableType_1> 00000000-0000-0000-0000-000000000000
+      hintsRoot: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      camera: !<reference.Camera> 00000000-0000-0000-0000-000000000000
   ScriptTypes:
     -
       {}
@@ -57,3 +63,6 @@
     - // @input SceneObject bean
     - '// @input Component.AudioComponent speech {"hint":"Speech, spatial, on the bean"}'
     - '// @input Component.AudioComponent sfx {"hint":"Chime / step chime / pop, on the bean"}'
+    - '// @input AssignableType_1 panel {"hint":"The language panel (Naredim/LanguagePanel)"}'
+    - '// @input SceneObject hintsRoot {"hint":"Parent for word tags, glow and ring (Naredim/Hints)"}'
+    - // @input Component.Camera camera

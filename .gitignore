@@ -38,3 +38,6 @@ Packages/Bitmoji 3D.lsc.meta
 # VirtualScene tool cache (regenerated on every read/apply)
 .virtual-scene.json
 .virtual-scene.runtime.json
+
+# Added by Lens Studio (LEAF plugin)
+leaf_plugin_settings.json
