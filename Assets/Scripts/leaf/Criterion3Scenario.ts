@@ -4,7 +4,7 @@
 import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import {expect} from "Leaf.lspkg/Utils/common/Expect"
 import {sleep} from "Leaf.lspkg/Utils/common/Utils"
-import {CM, NaredimLeafInteractor, cmdTypes, probe, requireFreshLens, STEP_MS, sceneHeight, startAt, startSampler, tagWord, until, untilGone, untilSceneAt, untilShown, untilSpeech} from "./NaredimLeafSupport"
+import {CM, NaredimLeafInteractor, cmdTypes, probe, requireFreshLens, STEP_MS, sceneHeight, startAt, startSampler, tagTextOnTop, tagWord, until, untilGone, untilSceneAt, untilShown, untilSpeech} from "./NaredimLeafSupport"
 import {NOUNS} from "../core/orders"
 
 @component
@@ -45,6 +45,9 @@ export class Criterion3Scenario extends Scenario {
     await untilShown("Tag_bowl")
     expect(tagWord("apple")).toBe(NOUNS.en.apple)
     expect(tagWord("bowl")).toBe(NOUNS.en.bowl)
+    // The word is drawn over its pill, at full strength, not dimmed by the pill's fill.
+    expect(tagTextOnTop("apple")).toBe(true)
+    expect(tagTextOnTop("bowl")).toBe(true)
 
     const fourth = await wrongDrop()
     expect(cmdTypes(fourth).join(",")).toBe("place,glow")

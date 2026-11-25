@@ -215,6 +215,21 @@ export async function untilHidden(name: string, timeoutMs: number = STEP_MS): Pr
   )
 }
 
+/** Whether a tag's word is drawn after its pill (a translucent fill drawn over the word would dim
+ *  it). False when there is no tag, no word or no pill. */
+export function tagTextOnTop(objectId: string): boolean {
+  const tag = optionalObject(`Tag_${objectId}`)
+  if (!tag || isNull(tag)) return false
+  let text: Text | null = null
+  let pill: RenderMeshVisual | null = null
+  for (let i = 0; i < tag.getChildrenCount(); i++) {
+    const child = tag.getChild(i)
+    if (child.name === "TagText") text = child.getComponent("Component.Text") as Text
+    if (child.name === "Pill") pill = child.getComponent("Component.RenderMeshVisual") as RenderMeshVisual
+  }
+  return !!text && !!pill && text.renderOrder > pill.renderOrder
+}
+
 /** The word on an object's tag ("Tag_<id>/TagText"), or null when there is no tag. */
 export function tagWord(objectId: string): string | null {
   const tag = optionalObject(`Tag_${objectId}`)

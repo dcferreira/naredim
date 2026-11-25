@@ -118,6 +118,8 @@ export class Hints {
       pill.border = true;
       pill.borderSize = 0.25;
       pill.borderColor = CREAM;
+      // Draw the word after its pill: the pill's translucent fill must not dim the word.
+      text.renderOrder = pill.renderMeshVisual.renderOrder + 1;
 
       for (let b = 0; b < TAIL_BEADS; b++) {
         const bead = createChildSceneObjectWithParentLayer(`Tail${b}`, this.root);
