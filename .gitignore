@@ -18,3 +18,8 @@ design/**/shots/
 
 # Node tooling
 node_modules/
+
+# Audio tooling: local venv and downloaded TTS models (re-fetched by the generator)
+tools/audio/.venv/
+tools/audio/models/
+__pycache__/
