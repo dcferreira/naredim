@@ -7,9 +7,7 @@
 import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import {expect} from "Leaf.lspkg/Utils/common/Expect"
 import {sleep} from "Leaf.lspkg/Utils/common/Utils"
-import {NaredimLeafInteractor, cmdTypes, probe, requireFreshLens, startAt} from "./NaredimLeafSupport"
-
-const CM = 1.5 // how close, in cm, an object must land to where it was let go
+import {CM, NaredimLeafInteractor, cmdTypes, expectSceneAt, probe, requireFreshLens, startAt, untilSceneAt} from "./NaredimLeafSupport"
 
 @component
 export class Criterion2Scenario extends Scenario {
@@ -27,10 +25,14 @@ export class Criterion2Scenario extends Scenario {
     expect(probe().state().orderId).toBe("o06")
     expect(Math.abs(probe().state().positions.apple.x - 50) < CM).toBe(true)
     expect(Math.abs(probe().state().positions.apple.d - 70) < CM).toBe(true)
+    // ...and the apple really is there in the scene, not just in core's books.
+    await untilSceneAt("apple", 50, 70, 3000)
 
-    // Time passing changes nothing either.
+    // Time passing changes nothing either, and the apple is still where it was dropped:
+    // a wrong drop must not send it home, whatever core's record says.
     const quiet = probe().log().length
-    await sleep(1000)
+    await sleep(2000)
     expect(probe().log().length).toBe(quiet)
+    expectSceneAt("apple", 50, 70)
   }
 }

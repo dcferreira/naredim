@@ -2,7 +2,8 @@
 // Mirrors tools/logic/done-criteria.test.ts, "done criterion 1".
 import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import {expect} from "Leaf.lspkg/Utils/common/Expect"
-import {NaredimLeafInteractor, clipIds, probe, requireFreshLens, until} from "./NaredimLeafSupport"
+import {HOME} from "../core/layout"
+import {NaredimLeafInteractor, clipIds, probe, requireFreshLens, until, untilBeanPulses, untilSceneAt} from "./NaredimLeafSupport"
 
 @component
 export class Criterion1Scenario extends Scenario {
@@ -23,7 +24,12 @@ export class Criterion1Scenario extends Scenario {
       const fresh = probe().log().slice(before)
       return fresh.some((c) => c.type === "playSfx" && c.sfx === "chime") && clipIds(fresh).indexOf("praise_1") >= 0
     })
+    // The bean pulses while it speaks: the next spoken line (the praise is over by now), and
+    // only while the speech audio plays.
+    await untilBeanPulses()
     await until("order 2 spoken", () => clipIds(probe().log().slice(before)).indexOf("o02") >= 0)
     expect(probe().state().orderId).toBe("o02")
+    // The reward glides every object home: the apple is really back where it started.
+    await untilSceneAt("apple", HOME.apple.x, HOME.apple.d)
   }
 }

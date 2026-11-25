@@ -6,8 +6,21 @@
 import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import {expect} from "Leaf.lspkg/Utils/common/Expect"
 import {findSceneObjectByName, sleep} from "Leaf.lspkg/Utils/common/Utils"
-import {CLIP_IDS, CLIP_TEXT, ORDERS} from "../core/orders"
-import {NaredimLeafInteractor, clipIds, cmdTypes, probe, requireFreshLens, solveOrder, until, untilOrder} from "./NaredimLeafSupport"
+import {CLIP_IDS, CLIP_TEXT, NOUNS, ORDERS} from "../core/orders"
+import {
+  NaredimLeafInteractor,
+  clipIds,
+  cmdTypes,
+  probe,
+  requireFreshLens,
+  solveOrder,
+  tagWord,
+  until,
+  untilGone,
+  untilOrder,
+  untilShown,
+  untilSpeech,
+} from "./NaredimLeafSupport"
 
 @component
 export class Criterion5Scenario extends Scenario {
@@ -37,8 +50,10 @@ export class Criterion5Scenario extends Scenario {
         await until("the panel open", panelOpen)
         expect(cmdTypes(probe().log().slice(before)).join(",")).toBe("stopSpeech")
         before = probe().log().length
+        const slovene = untilSpeech(true, 5000) // watch from before the pinch
         await hand.pinch("Lang_sl")
         await until("the panel closed", () => !panelOpen())
+        await slovene // the order really plays again, audibly
         await until("order 6 replayed in Slovene", () => clipIds(probe().log().slice(before)).length > 0)
         const fresh = probe().log().slice(before)
         expect(cmdTypes(fresh).slice(0, 2).join(",")).toBe("closePanel,playClip")
@@ -51,11 +66,25 @@ export class Criterion5Scenario extends Scenario {
         const third = await wrongDrop()
         const tags = third.find((c) => c.type === "showTags")
         expect(!!tags && tags.type === "showTags" && tags.objects.join(",") === "cup,plate" && tags.lang === "sl").toBe(true)
+        // The words are really on the objects, in Slovene.
+        await untilShown("Tag_cup")
+        await untilShown("Tag_plate")
+        expect(tagWord("cup")).toBe(NOUNS.sl.cup)
+        expect(tagWord("plate")).toBe(NOUNS.sl.plate)
         const fourth = await wrongDrop()
         const glow = fourth.find((c) => c.type === "glow")
         expect(!!glow && glow.type === "glow" && glow.object === "cup" && glow.ring === "plate").toBe(true)
+        await untilShown("Glow_cup")
+        await untilShown("Ring_plate")
       }
       await solveOrder(hand, o)
+      if (o.id === "o09") {
+        // The right action clears every hint from the scene.
+        await untilGone("Tag_cup")
+        await untilGone("Tag_plate")
+        await untilGone("Glow_cup")
+        await untilGone("Ring_plate")
+      }
     }
 
     // After order 12 the recap intro plays, then the recap replays the hinted orders.

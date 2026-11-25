@@ -2,7 +2,7 @@
 // Mirrors tools/logic/done-criteria.test.ts, "done criterion 4".
 import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import {expect} from "Leaf.lspkg/Utils/common/Expect"
-import {NaredimLeafInteractor, clipIds, probe, requireFreshLens, startAt} from "./NaredimLeafSupport"
+import {NaredimLeafInteractor, clipIds, probe, requireFreshLens, startAt, untilSpeech} from "./NaredimLeafSupport"
 
 @component
 export class Criterion4Scenario extends Scenario {
@@ -11,14 +11,22 @@ export class Criterion4Scenario extends Scenario {
     requireFreshLens()
     await startAt(hand, 3) // order 3 is active and has been spoken
 
+    // Wait for the order to finish speaking, so any sound after a press is the press's own.
+    await untilSpeech(false)
+
     let before = probe().log().length
+    const repeatHeard = untilSpeech(true, 5000) // watch from before the pinch: the clip is short
     await hand.press("Repeat")
     expect(probe().log().slice(before).map((c) => c.type).join(",")).toBe("playClip")
     expect(clipIds(probe().log().slice(before)).join(",")).toBe("o03")
+    await repeatHeard // the speech audio really played
 
+    await untilSpeech(false)
     before = probe().log().length
+    const slowerHeard = untilSpeech(true, 5000)
     await hand.press("Slower")
     expect(probe().log().slice(before).map((c) => c.type).join(",")).toBe("playClip")
     expect(clipIds(probe().log().slice(before)).join(",")).toBe("o03_slow")
+    await slowerHeard
   }
 }

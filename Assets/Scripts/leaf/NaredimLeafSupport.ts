@@ -10,7 +10,7 @@ import type {SessionState} from "../core/session"
 import {NaredimDirector} from "../lens/NaredimDirector"
 import {DefaultLeafInteractor} from "Leaf.lspkg/Interactors/interactor/DefaultLeafInteractor"
 import {findInteractableByName} from "Leaf.lspkg/Interactors/InteractableUtils"
-import {findSceneObjectByName, sleep, waitUntil} from "Leaf.lspkg/Utils/common/Utils"
+import {findSceneObjectByName, nextFrame, sleep, waitUntil} from "Leaf.lspkg/Utils/common/Utils"
 
 /** Added to NaredimDirector by naredim-scene (ruling 1): read-only, a copy of the log. */
 export type Probe = {
@@ -98,6 +98,133 @@ export class NaredimLeafInteractor extends DefaultLeafInteractor {
     if (!target) throw new Error(`"${interactableName}" has no Interactable (or is disabled)`)
     await this.trigger(target)
     await sleep(200)
+  }
+}
+
+/** How close, in cm, an object's real position must be to where core says it is. */
+export const CM = 1.5
+
+/**
+ * Where the object really is, in the table frame: its world position taken into the local
+ * frame of "Naredim" (x right, d = -z). The probe only shows what the director DECIDED; this
+ * reads the scene itself, so a command that is logged but never carried out is caught.
+ */
+export function sceneTablePos(objectName: string): {x: number; d: number} {
+  const root = findSceneObjectByName("Naredim").getTransform()
+  const world = findSceneObjectByName(objectName).getTransform().getWorldPosition()
+  const p = root.getInvertedWorldTransform().multiplyPoint(world)
+  return {x: p.x, d: -p.z}
+}
+
+/**
+ * Height above the tabletop, cm: the object's y in the table frame. An object resting on the
+ * table sits at its own rest height; the director lifts it when it comes to rest ON a plate,
+ * IN a bowl or cup, so a rise here is the placement really being carried out.
+ */
+export function sceneHeight(objectName: string): number {
+  const root = findSceneObjectByName("Naredim").getTransform()
+  const world = findSceneObjectByName(objectName).getTransform().getWorldPosition()
+  return root.getInvertedWorldTransform().multiplyPoint(world).y
+}
+
+/** Fail now (no waiting) unless the object is at table-frame (x, d): for "and it is still there". */
+export function expectSceneAt(objectName: string, x: number, d: number): void {
+  const p = sceneTablePos(objectName)
+  if (!(Math.abs(p.x - x) < CM && Math.abs(p.d - d) < CM)) {
+    throw new Error(`${objectName} is at x ${p.x.toFixed(1)}, d ${p.d.toFixed(1)}; expected x ${x.toFixed(1)}, d ${d.toFixed(1)}`)
+  }
+}
+
+/** Wait until the object has really arrived at table-frame (x, d), or fail with where it is. */
+export async function untilSceneAt(objectName: string, x: number, d: number, timeoutMs: number = STEP_MS): Promise<void> {
+  const near = () => {
+    const p = sceneTablePos(objectName)
+    return Math.abs(p.x - x) < CM && Math.abs(p.d - d) < CM
+  }
+  await waitUntil(near, timeoutMs, () => {
+    const p = sceneTablePos(objectName)
+    return `${objectName} is at x ${p.x.toFixed(1)}, d ${p.d.toFixed(1)}; expected x ${x.toFixed(1)}, d ${d.toFixed(1)}`
+  })
+}
+
+/** A scene object by name, or null when it does not exist (the hints are created and destroyed at run time). */
+export function optionalObject(name: string): SceneObject | null {
+  return findSceneObjectByName(name) || null
+}
+
+/** Wait until the named object exists and is enabled (a word tag, the glow, the ring). */
+export async function untilShown(name: string, timeoutMs: number = STEP_MS): Promise<void> {
+  await waitUntil(
+    () => {
+      const so = optionalObject(name)
+      // In the hierarchy: a disabled parent hides the object as surely as disabling it.
+      return !!so && !isNull(so) && so.isEnabledInHierarchy
+    },
+    timeoutMs,
+    () => `"${name}" is not in the scene or not visible (disabled itself or through a parent)`,
+  )
+}
+
+/** Wait until the named object no longer exists (the hints are destroyed when cleared). */
+export async function untilGone(name: string, timeoutMs: number = STEP_MS): Promise<void> {
+  await waitUntil(
+    () => {
+      const so = optionalObject(name)
+      return !so || isNull(so)
+    },
+    timeoutMs,
+    () => `"${name}" is still in the scene`,
+  )
+}
+
+/** The word on an object's tag ("Tag_<id>/TagText"), or null when there is no tag. */
+export function tagWord(objectId: string): string | null {
+  const tag = optionalObject(`Tag_${objectId}`)
+  if (!tag || isNull(tag)) return null
+  for (let i = 0; i < tag.getChildrenCount(); i++) {
+    const child = tag.getChild(i)
+    if (child.name === "TagText") return (child.getComponent("Component.Text") as Text).text
+  }
+  return null
+}
+
+/**
+ * The speech AudioComponent. The tutor bean carries two (speech then sfx, in that order:
+ * Scene.scene, Bean's components), and only the speech one plays an order, so the first is it.
+ */
+export function speechAudio(): AudioComponent {
+  const audios = findSceneObjectByName("Bean").getComponents("Component.AudioComponent") as AudioComponent[]
+  if (audios.length < 1) throw new Error("the Bean has no AudioComponent")
+  return audios[0]
+}
+
+/** Wait until the speech audio is playing (or, with `playing` false, silent). */
+export async function untilSpeech(playing: boolean, timeoutMs: number = STEP_MS): Promise<void> {
+  await waitUntil(
+    () => speechAudio().isPlaying() === playing,
+    timeoutMs,
+    () => `speech audio is ${playing ? "silent" : "still playing"}`,
+  )
+}
+
+/**
+ * The bean pulses while the speech plays (done criterion 1): its scale changes from frame to
+ * frame. Samples for `windowMs` of speech and fails if the scale never varied by at least 2%.
+ */
+export async function untilBeanPulses(windowMs: number = 600): Promise<void> {
+  const bean = findSceneObjectByName("Bean").getTransform()
+  let lo = Number.POSITIVE_INFINITY
+  let hi = Number.NEGATIVE_INFINITY
+  await untilSpeech(true)
+  const end = getTime() + windowMs / 1000
+  while (getTime() < end && speechAudio().isPlaying()) {
+    const y = bean.getLocalScale().y
+    lo = Math.min(lo, y)
+    hi = Math.max(hi, y)
+    await nextFrame()
+  }
+  if (!(hi > 0 && (hi - lo) / hi >= 0.02)) {
+    throw new Error(`the bean did not pulse while speaking: scale y ranged ${lo.toFixed(3)}..${hi.toFixed(3)}`)
   }
 }
 

@@ -11,7 +11,7 @@ const LEAF_DIR = join(ROOT, "Assets", "Scripts", "leaf");
 const SCENE = readFileSync(join(ROOT, "Assets", "Scene.scene"), "utf8");
 
 // Every scene object a scenario may look up by name. Each must exist in Scene.scene.
-const NAMES = ["Naredim", "apple", "cup", "spoon", "plate", "bowl", "Repeat", "Slower"];
+const NAMES = ["Naredim", "Bean", "apple", "cup", "spoon", "plate", "bowl", "Repeat", "Slower"];
 
 // A SceneObject entry (not a component entry, which also has a "Name:" line).
 const isSceneObject = (n: string) =>
@@ -53,16 +53,45 @@ describe("scene object names the scenarios use", () => {
   it("every literal passed to a scene lookup is in NAMES", () => {
     const files = leafFiles();
     expect(files.length, "no scenario files under Assets/Scripts/leaf/").toBeGreaterThan(0);
-    const lookup = /(?:findSceneObjectByName|findSceneObjectsByName|findInteractableByName|findInteractablesByName|\.dropAt|\.press|\.pinch)\(\s*["']([^"']+)["']/g;
+    const lookup = /(?:findSceneObjectByName|findSceneObjectsByName|findInteractableByName|findInteractablesByName|\.dropAt|\.press|\.pinch|untilSceneAt|sceneTablePos|untilShown|untilGone|optionalObject|tagWord)\(\s*["']([^"']+)["']/g;
+    // Created while the lens runs (Hints.ts), so they are not in Scene.scene.
+    const runtime = /^(?:Tag|Glow|Ring)_(?:apple|cup|spoon|plate|bowl)$/;
     let seen = 0;
     for (const f of files) {
       for (const m of read(f).matchAll(lookup)) {
         seen++;
-        expect([...NAMES, ...M2_NAMES], `${f}: unknown scene object "${m[1]}"`).toContain(m[1]);
+        const ok = [...NAMES, ...M2_NAMES].includes(m[1]) || runtime.test(m[1]);
+        expect(ok, `${f}: unknown scene object "${m[1]}"`).toBe(true);
       }
     }
     expect(seen, "no scene lookups found: the check would pass vacuously").toBeGreaterThan(0);
   });
+
+  it("the runtime names are the ones Hints.ts creates", () => {
+    const hints = readFileSync(join(ROOT, "Assets", "Scripts", "lens", "Hints.ts"), "utf8");
+    for (const t of ["`Tag_${", "`Glow_${", "`Ring_${", '"TagText"']) expect(hints, `Hints.ts no longer makes ${t}`).toContain(t);
+  });
+});
+
+// Done criteria are what the user sees and hears (ruling 9): every scenario must also check
+// the scene effect its criterion is about, from SceneObject transforms, visibility or audio,
+// never only from the probe (which is core-side data and cannot see a command that is
+// logged but not carried out).
+describe("scenarios assert the scene, not only the probe", () => {
+  const SCENE_EFFECT: Record<string, string[]> = {
+    "Criterion1Scenario.ts": ["untilSceneAt(", "untilBeanPulses("],
+    "Criterion2Scenario.ts": ["untilSceneAt(", "expectSceneAt("], // stays where dropped, still there later
+    "Criterion2bScenario.ts": ["untilSceneAt(", "sceneHeight("], // the placement was carried out (lift)
+    "Criterion3Scenario.ts": ["untilShown(", "tagWord(", "untilGone(", "sceneHeight(", "untilSpeech(true"],
+    "Criterion4Scenario.ts": ["untilSpeech(false", "untilSpeech(true"],
+    "Criterion5Scenario.ts": ["PanelSurface", "tagWord(", "untilShown(", "untilGone(", "untilSpeech(true"],
+  };
+  for (const [file, needles] of Object.entries(SCENE_EFFECT)) {
+    it(`${file} checks the scene (${needles.join(", ")})`, () => {
+      const src = leafFiles().includes(file) ? read(file) : "";
+      for (const n of needles) expect(src, `${file} never calls ${n}`).toContain(n);
+    });
+  }
 });
 
 describe("scenario registration", () => {
