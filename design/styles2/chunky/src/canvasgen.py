@@ -709,5 +709,100 @@ def plan_gantt():
     b += title("Build plan, 25 Nov → 7 Dec", "three CLAD chats one after another; Daniel's track runs alongside")
     write("50-plan.svg", svgdoc(W, H, b, DARK))
 
+# ================================================================ 50 plan (v2: PM + tech lead, maximum parallel; design.md §7)
+def plan_gantt2():
+    W, H = 2400, 900
+    days = ["Tue 25", "Wed 26", "Thu 27", "Fri 28", "Sat 29", "Sun 30", "Mon 1", "Tue 2", "Wed 3", "Thu 4", "Fri 5", "Sat 6", "Sun 7"]
+    x0, x1 = 300, 2370
+    dw = (x1-x0)/len(days)
+    X = lambda t: x0 + t*dw          # t in days from Tue 25 00:00
+    b = ""
+    gtop, gbot = 178, 790
+    # wave bands
+    waves = [(0, 1, "wave 0", .10), (1, 2, "wave 1", .06), (2, 5, "wave 2", .10), (5, 8, "wave 3", .06)]
+    for a, z, lab, op in waves:
+        b += f'<rect x="{X(a)+1:.1f}" y="{gtop-58}" width="{X(z)-X(a)-2:.1f}" height="{gbot-gtop+58}" rx="10" fill="{STAR}" fill-opacity="{op}"/>'
+        b += T(lab, (X(a)+X(z))/2, gtop-34, 19, 700, STAR, "middle")
+    b += f'<rect x="{X(8)+1:.1f}" y="{gtop-58}" width="{X(13)-X(8)-2:.1f}" height="{gbot-gtop+58}" rx="10" fill="#FFFFFF" fill-opacity=".03"/>'
+    b += T("review, fixes, submit", (X(8)+X(13))/2, gtop-34, 19, 700, MUTED, "middle")
+    for i, dn in enumerate(days):
+        b += T(dn, X(i)+dw/2, gtop-8, 19, 600, CREAM, "middle")
+        if i:
+            b += f'<line x1="{X(i):.1f}" y1="{gtop}" x2="{X(i):.1f}" y2="{gbot}" stroke="#FFFFFF" stroke-opacity=".07" stroke-width="1.5"/>'
+    def bar(a, z, y, h, col, lab="", tcol="#FFFFFF", fs=18, dashed=False, op=1):
+        r = min(h/2, 14)
+        if dashed:
+            s_ = f'<rect x="{X(a)+3:.1f}" y="{y}" width="{X(z)-X(a)-6:.1f}" height="{h}" rx="{r}" fill="{col}" fill-opacity=".18" stroke="{col}" stroke-width="3" stroke-dasharray="9 7"/>'
+        else:
+            s_ = f'<rect x="{X(a)+3:.1f}" y="{y}" width="{X(z)-X(a)-6:.1f}" height="{h}" rx="{r}" fill="{col}" fill-opacity="{op}"/>'
+        if lab:
+            s_ += T(lab, X(a)+14, y+h/2+fs*.36, fs, 700, tcol)
+        return s_
+    LS, F, TL, PMc, DAN = PAL["rep"]["mid"], PAL["slow"]["mid"], PAL["gear"]["mid"], "#6B5A46", PAL["bean"]["mid"]
+    lanes = []
+    y = gtop + 12
+    def lane(name, sub, h):
+        nonlocal y, b
+        top = y
+        b += f'<rect x="24" y="{top}" width="{x1-24}" height="{h}" rx="12" fill="#FFFFFF" fill-opacity=".025"/>'
+        b += T(name, 40, top+h/2+(0 if sub else 8), 22, 700, CREAM)
+        if sub:
+            b += T(sub, 40, top+h/2+26, 15, 500, MUTED)
+        y += h + 10
+        return top
+    # tech lead
+    t = lane("Tech lead", "opus", 56)
+    b += bar(0, .95, t+10, 36, TL, "T0 contracts · S", fs=16)
+    b += bar(.95, 10.6, t+19, 18, TL, op=.45) + T("rulings: design notes, final commits OK'd", X(1)+14, t+33, 16, 600, CREAM)
+    # PM
+    t = lane("PM", "sonnet", 40)
+    b += bar(0, 13, t+13, 14, PMc) + T("dispatch · landings · dashboard", X(4)+14, t+11, 15, 600, MUTED)
+    # LS lane
+    t = lane("LS lane", "the one scene writer", 64)
+    for a, z, lab in [(0, .5, "T1 spike"), (.5, 1, "W1"), (1.4, 2.4, "L1 grab + drop"), (2.4, 3, "L2 UI"), (3, 4, "L3 toon look"), (4, 5, "L4 hints + reward"), (5, 8, "wave 3: LEAF runs, fixes, polish, draft video"), (9, 10.6, "review fixes, final video")]:
+        b += bar(a, z, t+10, 44, LS, lab, fs=17, op=1 if a < 9 else .6)
+    # LS lane 2 (conditional)
+    t = lane("LS lane 2", "if T1 says yes", 64)
+    b += bar(1.4, 2.2, t+10, 44, PAL["rep"]["light"], "L3 prefab", CREAM, 17, dashed=True)
+    b += bar(2.2, 3, t+10, 44, PAL["rep"]["light"], "L4 prefab", CREAM, 17, dashed=True)
+    b += T("only if T1 spike says yes: L3 + L4 built as prefabs in parallel, placed by the integrator", X(3)+14, t+40, 17, 600, PAL["rep"]["rim"])
+    # file lanes
+    fl = [("F1 engine · M", 1), ("F2 drop resolver · S", .5), ("F3 orders.ts · S", .5), ("F4 audio · S", .5), ("F5 LEAF scenarios · M", 1), ("F6 meshes · M", 1), ("F7 docs, Devpost · S", .5)]
+    t = lane("File lanes", "no Lens Studio, jj workspaces", 7*25+14)
+    for k, (lab, size) in enumerate(fl):
+        b += bar(1, 2, t+8+k*25, 21, F, lab, fs=14, op=1 if size == 1 else .7)
+    b += T("wave 1: all seven in parallel as soon as T0 lands; Node tests, no editor", X(3)+14, t+96, 18, 600, PAL["slow"]["rim"])
+    # Daniel
+    t = lane("Daniel", "in parallel", 92)
+    for dday in [.3, .8, 1.3, 1.6, 1.9, 2.4, 2.9, 3.9, 4.9, 6.5, 7.5, 9.5, 10.4]:
+        cx, cy = X(dday), t+18
+        b += f'<polygon points="{cx:.1f},{cy-9} {cx+9:.1f},{cy} {cx:.1f},{cy+9} {cx-9:.1f},{cy}" fill="{DAN}"/>'
+    b += T("◆ = landing grant (slug + commit id): the pace-setter", X(10.7), t+24, 15, 600, DAN) if False else T("diamonds = landing grants (slug + commit id): the pace-setter", X(5)+14, t+80, 15, 600, DAN)
+    b += bar(1, 8, t+34, 24, DAN, "real TTS clips (116, same names)", fs=15, op=.75)
+    b += bar(1, 5, t+62, 24, DAN, "native check sl / pt / de", fs=15, op=.55)
+    b += bar(9, 10, t+62, 24, DAN, "repo remote", fs=15, op=.55)
+    # milestones
+    def flag(tday, lab, col, ly, anchor="start"):
+        xx = X(tday)
+        out = f'<line x1="{xx:.1f}" y1="{gtop}" x2="{xx:.1f}" y2="{ly-6}" stroke="{col}" stroke-width="4"/>'
+        out += f'<polygon points="{xx:.1f},{ly-30} {xx+22:.1f},{ly-22} {xx:.1f},{ly-14}" fill="{col}"/>'
+        out += chip(lab, xx+(28 if anchor == "start" else -8), ly-12, 19, 700, anchor, fill=col)
+        return out
+    fy = gbot + 46
+    b += flag(3, "Thu 27: basic flow + LEAF 1–5", "#6EE05A", fy, "end")
+    b += flag(8+18/24, "Wed 3 Dec 18:00 CET: live review", STAR, fy, "end")
+    b += flag(11, "Fri 5: submit", "#FFFFFF", fy, "end")
+    b += flag(12+23/24, "Sun 7 23:00: deadline", PINK, fy, "end")
+    # buffer bracket
+    bx0, bx1, by = X(11), X(12+23/24), gtop+4
+    b += (f'<path d="M{bx0:.1f},{by+14} L{bx0:.1f},{by} L{bx1:.1f},{by} L{bx1:.1f},{by+14}" fill="none" stroke="{CREAM}" stroke-width="3"/>')
+    b += chip("2 days buffer", (bx0+bx1)/2, by+40, 18, 700, "middle")
+    b += T("Bottleneck = one Lens Studio scene writer; everything else runs in parallel", 40, H-22, 22, 700, STAR)
+    b += title("Build plan: PM + tech lead, maximum parallel", "25 Nov → 7 Dec · waves 0–3 · Daniel grants each landing on local main")
+    write("50-plan.svg", svgdoc(W, H, b, DARK))
+
 if __name__ == "__main__":
-    plan(); seat_layout(); boards(); flow(); zones(); video(); plan_gantt()
+    if len(sys.argv) > 2 and sys.argv[2] == "plan":
+        plan_gantt2()
+    else:
+        plan(); seat_layout(); boards(); flow(); zones(); video(); plan_gantt2()

@@ -99,35 +99,7 @@ Brief: about 12 orders (5 take, 5 put + place, 2 two-step), then a recap.
 | 2:05–2:30 | A two-step order, the recap, the closing line. |
 | 2:30–2:55 | How it was built (CLAD, SIK, UI Kit, LEAF tests passing), what's next (your real table and objects). The TPR caveat: a classic beginner method, no fluency claims. |
 
-## 7. Build plan (D)
-Sizes are agent time: S is under half a day, M about a day, L about 2 days. There is one Lens Studio scene and it must have one writer at a time, so the CLAD chats run one after another. Each chat runs its work in parallel internally where the packages don't depend on each other.
+## 7. Build plan
+Not part of this design. The PM + tech lead pair plans the build (Daniel, 25 Nov: "let's not do the build plan here, that'll belong to the tech lead later").
 
-| WP | What | Size | Needs | Done when (LEAF / check) |
-|---|---|---|---|---|
-| B1 | Scene skeleton: the table stand-in, placed head-relative at start; primitive placeholders at the §2 positions | S | none | LEAF: every object, the bean and the buttons exist within 1 cm of their §2 position in preview |
-| B2 | Session engine, pure TS: `orders.ts`; a state machine for orders, steps, wrong counts, the hint ladder, the recap list, language and the idle repeat | M | none | LEAF drives the engine with fake events: the ladder at 2/3/4 wrong; take/put/two-step completion; the recap holds exactly the hinted orders |
-| B3 | Grab and drop: SIK interactables, the §4 on/in/off-table rules, home glide; events to B2 | M | B1 | LEAF: dropping the apple 10 cm from the plate centre counts, 12 cm doesn't; off-table returns home |
-| B4 | Audio: placeholder clips via `say`, the clip manifest, the player (spatial on the bean, normal or slow, language), SFX | S | none | Every clip id resolves for all 4 languages; LEAF: Repeat or Slower plays the right clip id |
-| B5 | Controls and language panel: UI Kit buttons themed as pucks, the panel, wiring to B2 and B4 | M | B1, B2, B4 | LEAF: gear → Slovenščina → the current order plays as `sl/oNN` |
-| B6 | Hint and reward visuals: word tags (Fredoka), glow, container ring, sparkle VFX, bean states, wordmark intro and outro | M | B1, B2 | LEAF: after 3 wrong drops the tag text equals the noun in the current language; glow on at 4 |
-| B7 | Toon look: Shader Graph toon ramp material, chunky object meshes, the bean mesh with face holes | L | B1 | Preview screenshots match the canvas boards (Daniel's eye) |
-| B8 | LEAF scenarios for done criteria 1–5, plus one full-session run; report pass/fail | M | B2–B6 | All 5 criteria pass in preview; criteria without a test are listed |
-| B9 | Polish, video camera setup, README and Devpost text | S | all | Daniel walks through "After the build: judge it" in the brief |
-
-**CLAD chats** (one at a time, a fresh chat each, Lens Studio open):
-1. **Chat 1, basic flow:** B1, B2, B4, then B3 and B5, then B8 (criteria 1–5 on primitives). This follows the brief's "get the basic flow working first".
-2. **Chat 2, look:** B7, then B6, using the Naredim design system as the visual source; LEAF re-run.
-3. **Chat 3, polish:** B9, fixes from Daniel's walkthrough, LEAF re-run.
-
-**Daniel, in parallel:** real TTS clips (116, same names), a native-speaker check of sl, pt and de, and the choice of repo remote.
-
-**Time plan:**
-
-| When | What |
-|---|---|
-| Tue 25 – Thu 27 Nov | Chat 1; LEAF green on criteria 1–5 with placeholders |
-| Fri 28 – Sun 30 Nov | Chat 2, the look |
-| Mon 1 – Tue 2 Dec | Chat 3, polish; TTS clips in; Daniel's judge-it walkthrough |
-| Wed 3 Dec, 12:00 ET (18:00 CET) | Live review |
-| Thu 4 – Sat 6 Dec | Fixes from the review; record and edit the video; repo public; Devpost text. Aim to submit Sat 6 Dec evening. |
-| Sun 7 Dec, 23:00 CET | Hard deadline |
+One finding from the design work for the tech lead **[inferred, untested]**: the Lens Studio scene and its MCP belong to the one open Lens Studio window, so only one worker can edit the scene at a time. Pure TypeScript logic, data, audio and LEAF scenario files can be built in parallel without the editor.
