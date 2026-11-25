@@ -53,9 +53,9 @@ describe("scene object names the scenarios use", () => {
   it("every literal passed to a scene lookup is in NAMES", () => {
     const files = leafFiles();
     expect(files.length, "no scenario files under Assets/Scripts/leaf/").toBeGreaterThan(0);
-    const lookup = /(?:findSceneObjectByName|findSceneObjectsByName|findInteractableByName|findInteractablesByName|\.dropAt|\.press|\.pinch|untilSceneAt|sceneTablePos|untilShown|untilGone|optionalObject|tagWord)\(\s*["']([^"']+)["']/g;
-    // Created while the lens runs (Hints.ts), so they are not in Scene.scene.
-    const runtime = /^(?:Tag|Glow|Ring)_(?:apple|cup|spoon|plate|bowl)$/;
+    const lookup = /(?:findSceneObjectByName|findSceneObjectsByName|findInteractableByName|findInteractablesByName|\.dropAt|\.press|\.pinch|untilSceneAt|sceneTablePos|untilShown|untilGone|untilHidden|optionalObject|tagWord)\(\s*["']([^"']+)["']/g;
+    // Created while the lens runs (Hints.ts, Wordmark.ts), so they are not in Scene.scene.
+    const runtime = /^(?:(?:Tag|Glow|Ring)_(?:apple|cup|spoon|plate|bowl)|Wordmark)$/;
     let seen = 0;
     for (const f of files) {
       for (const m of read(f).matchAll(lookup)) {
@@ -67,9 +67,11 @@ describe("scene object names the scenarios use", () => {
     expect(seen, "no scene lookups found: the check would pass vacuously").toBeGreaterThan(0);
   });
 
-  it("the runtime names are the ones Hints.ts creates", () => {
+  it("the runtime names are the ones Hints.ts and Wordmark.ts create", () => {
     const hints = readFileSync(join(ROOT, "Assets", "Scripts", "lens", "Hints.ts"), "utf8");
     for (const t of ["`Tag_${", "`Glow_${", "`Ring_${", '"TagText"']) expect(hints, `Hints.ts no longer makes ${t}`).toContain(t);
+    const wordmark = readFileSync(join(ROOT, "Assets", "Scripts", "lens", "art", "Wordmark.ts"), "utf8");
+    expect(wordmark, "Wordmark.ts no longer makes \"Wordmark\"").toContain('createSceneObject("Wordmark")');
   });
 });
 

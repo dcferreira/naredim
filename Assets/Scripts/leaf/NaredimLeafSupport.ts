@@ -203,6 +203,18 @@ export async function untilGone(name: string, timeoutMs: number = STEP_MS): Prom
   )
 }
 
+/** Wait until the named object is in the scene but not visible (the wordmark is kept and hidden). */
+export async function untilHidden(name: string, timeoutMs: number = STEP_MS): Promise<void> {
+  await waitUntil(
+    () => {
+      const so = optionalObject(name)
+      return !!so && !isNull(so) && !so.isEnabledInHierarchy
+    },
+    timeoutMs,
+    () => `"${name}" is missing, or still visible`,
+  )
+}
+
 /** The word on an object's tag ("Tag_<id>/TagText"), or null when there is no tag. */
 export function tagWord(objectId: string): string | null {
   const tag = optionalObject(`Tag_${objectId}`)

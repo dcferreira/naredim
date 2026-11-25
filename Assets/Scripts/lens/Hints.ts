@@ -6,6 +6,7 @@
 import { RoundedRectangle, RoundedRectBlendMode } from "UIKit.lspkg/Scripts/Visuals/RoundedRectangle/RoundedRectangle";
 import { createChildSceneObjectWithParentLayer } from "UIKit.lspkg/Scripts/Utility/SceneUtilities";
 import { easeOutBack } from "./Tween";
+import { unitQuad } from "./art/quad";
 
 const CREAM = new vec4(1, 0xf4 / 255, 0xdc / 255, 1);
 const GLOW_BEAN = new vec4(1, 0xb0 / 255, 0x40 / 255, 1);
@@ -56,7 +57,6 @@ export class Hints {
   } | null = null;
   private haloMat: Material | null = null;
   private hullMat: Material | null = null;
-  private quad: RenderMesh | null = null;
   private haloLive: Material | null = null;
 
   private haloRadius(target: HintTarget): number {
@@ -147,7 +147,7 @@ export class Hints {
       // and eight slowly turning rays.
       const haloSo = createChildSceneObjectWithParentLayer("Halo", so);
       const rmv = haloSo.createComponent("Component.RenderMeshVisual") as RenderMeshVisual;
-      rmv.mesh = this.unitQuad();
+      rmv.mesh = unitQuad();
       if (!this.haloLive) this.haloLive = this.haloMat.clone(); // one glow at a time: one clone, reused
       const halo = this.haloLive;
       rmv.mainMaterial = halo;
@@ -312,27 +312,5 @@ export class Hints {
       if (inView(x + dir * shift)) return x + dir * shift;
     }
     return x + dir * MAX_CLAMP;
-  }
-
-  // A 1 x 1 quad in the local xy plane facing +z, with UVs, for the halo texture.
-  private unitQuad(): RenderMesh {
-    if (this.quad) return this.quad;
-    const b = new MeshBuilder([
-      { name: "position", components: 3 },
-      { name: "normal", components: 3, normalized: true },
-      { name: "texture0", components: 2 },
-    ]);
-    b.topology = MeshTopology.Triangles;
-    b.indexType = MeshIndexType.UInt16;
-    b.appendVerticesInterleaved([
-      -0.5, -0.5, 0, 0, 0, 1, 0, 0,
-      0.5, -0.5, 0, 0, 0, 1, 1, 0,
-      0.5, 0.5, 0, 0, 0, 1, 1, 1,
-      -0.5, 0.5, 0, 0, 0, 1, 0, 1,
-    ]);
-    b.appendIndices([0, 1, 2, 0, 2, 3]);
-    b.updateMesh();
-    this.quad = b.getMesh();
-    return this.quad;
   }
 }

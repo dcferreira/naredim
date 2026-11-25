@@ -13,6 +13,7 @@ import { GrabbableObject } from "./GrabbableObject";
 import { RoundedRectangle, RoundedRectBlendMode } from "UIKit.lspkg/Scripts/Visuals/RoundedRectangle/RoundedRectangle";
 import { createChildSceneObjectWithParentLayer } from "UIKit.lspkg/Scripts/Utility/SceneUtilities";
 import { Hints } from "./Hints";
+import { Wordmark } from "./art/Wordmark";
 import type { HintTarget } from "./Hints";
 import { LanguagePanel } from "./LanguagePanel";
 import { PuckButton } from "./PuckButton";
@@ -75,6 +76,7 @@ export class NaredimDirector extends BaseScriptComponent {
   private pucks: PuckButton[] = [];
   private tweens = new Tweens();
   private hints: Hints;
+  private wordmark: Wordmark | null = null;
   private commandLog: Command[] = []; // every command run, in order (LEAF probe)
   private beanRestY = 0;
   private beanBaseScale: vec3;
@@ -150,7 +152,10 @@ export class NaredimDirector extends BaseScriptComponent {
       p.onPress = (a) => this.onPuck(a);
     }
 
-    if (this.hintsRoot && this.camera) this.hints = new Hints(this.hintsRoot, this.camera);
+    if (this.hintsRoot && this.camera) {
+      this.hints = new Hints(this.hintsRoot, this.camera);
+      this.wordmark = new Wordmark(this.hintsRoot, this.camera);
+    }
     else print("[naredim] WARNING hintsRoot or camera not wired; hints disabled");
     if (this.panel) this.panel.onPick = (lang) => this.onPick(lang);
     else print("[naredim] WARNING no language panel wired");
@@ -164,6 +169,7 @@ export class NaredimDirector extends BaseScriptComponent {
     this.clock += dt;
     this.tweens.step(dt);
     this.hints?.update(dt);
+    this.wordmark?.update(dt);
     this.animateBeanTalk();
     this.pollSpeech();
     this.run(this.session.tick(dt));
@@ -222,8 +228,11 @@ export class NaredimDirector extends BaseScriptComponent {
           this.popIn();
           break;
         case "showWordmark":
+          this.wordmark?.show();
+          break;
         case "hideWordmark":
-          break; // wordmark arrives at M3
+          this.wordmark?.hide();
+          break;
         case "playClip":
           this.playSpeech(c.clip);
           break;

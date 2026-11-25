@@ -565,3 +565,11 @@ export function buildObject(id: PropId, toEye: V3, yawDeg = 0): Tri[] {
   }
   return out;
 }
+
+// One frame of a fade from `alpha` toward `target` (0 or 1): up at 1/fadeIn per second, down
+// at 1/fadeOut per second, and still once it gets there.
+export function fadeStep(alpha: number, target: number, dt: number, fadeIn: number, fadeOut: number): number {
+  if (target > alpha) return Math.min(target, alpha + dt / fadeIn);
+  if (target < alpha) return Math.max(target, alpha - dt / fadeOut);
+  return alpha;
+}

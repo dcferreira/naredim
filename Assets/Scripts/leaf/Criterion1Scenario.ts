@@ -3,19 +3,23 @@
 import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import {expect} from "Leaf.lspkg/Utils/common/Expect"
 import {HOME} from "../core/layout"
-import {NaredimLeafInteractor, clipIds, probe, requireFreshLens, until, untilBeanPulses, untilSceneAt} from "./NaredimLeafSupport"
+import {NaredimLeafInteractor, clipIds, probe, requireFreshLens, until, untilBeanPulses, untilHidden, untilSceneAt, untilShown} from "./NaredimLeafSupport"
 
 @component
 export class Criterion1Scenario extends Scenario {
   async run(): Promise<void> {
     const hand = new NaredimLeafInteractor()
     requireFreshLens()
+    // The Naredim wordmark floats over the table at the start...
+    await untilShown("Wordmark")
 
     // On start, order 1 ("Take the apple.") is spoken in English.
     await until("order 1 spoken in English", () =>
       probe().log().some((c) => c.type === "playClip" && c.clip.lang === "en" && c.clip.id === "o01"),
     )
     expect(probe().state().orderId).toBe("o01")
+    // ...and then fades away (shown for 2.5 s, then a 0.5 s fade).
+    await untilHidden("Wordmark", 4000)
 
     // Pick the apple up and let go: the chime, praise, and then order 2.
     const before = probe().log().length

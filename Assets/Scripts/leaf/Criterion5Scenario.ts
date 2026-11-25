@@ -96,6 +96,8 @@ export class Criterion5Scenario extends Scenario {
     await until("recap on o09", () => probe().state().orderId === "o09")
     await solveOrder(hand, ORDERS[8])
     await until("the session ended", () => probe().state().phase === "ended", 30000)
+    // The wordmark comes back over the table at the end, and stays.
+    await untilShown("Wordmark")
 
     const log = probe().log()
     const spoken = log.flatMap((c) => (c.type === "playClip" && c.clip.id.indexOf("praise") !== 0 ? [c.clip] : []))
