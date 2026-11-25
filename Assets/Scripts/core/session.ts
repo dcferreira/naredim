@@ -296,7 +296,7 @@ export function createSession(): Session {
         case "start":
           if (phase !== "idle") break;
           phase = "intro";
-          out.push({ type: "popIn" }, { type: "showWordmark" });
+          out.push({ type: "popIn" }, { type: "playSfx", sfx: "pop" }, { type: "showWordmark" });
           schedule(TIMING.wordmarkUntil, "hideWordmark");
           schedule(TIMING.firstOrderAt, "nextOrder");
           break;

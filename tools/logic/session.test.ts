@@ -8,6 +8,8 @@ describe("intro", () => {
     const h = harness();
     const first = h.input({ type: "start" });
     expect(types(first)).toEqual(expect.arrayContaining(["popIn", "showWordmark"]));
+    expect(first).toContainEqual({ type: "playSfx", sfx: "pop" });
+    expect(ofType(first, "playSfx")).toHaveLength(1);
     expect(clipIds(h.advance(1.5))).toEqual([]);
     expect(h.advance(0.2)).toContainEqual({ type: "playClip", clip: { lang: "en", id: "o01" } });
     expect(ofType(h.advance(0.7), "hideWordmark")).toHaveLength(0); // t = 2.4
