@@ -10,6 +10,8 @@ import {CLIP_IDS, CLIP_TEXT, NOUNS, ORDERS} from "../core/orders"
 import {
   NaredimLeafInteractor,
   clipIds,
+  langButtonLookIssues,
+  startScaleSampler,
   cmdTypes,
   probe,
   requireFreshLens,
@@ -34,6 +36,7 @@ export class Criterion5Scenario extends Scenario {
       return probe().log().slice(before)
     }
     const panelOpen = () => findSceneObjectByName("PanelSurface").enabled
+    const panelScale = () => findSceneObjectByName("PanelSurface").getTransform().getLocalScale().x
 
     for (const o of ORDERS) {
       const n = Number(o.id.slice(1))
@@ -46,13 +49,32 @@ export class Criterion5Scenario extends Scenario {
       if (o.id === "o06") {
         // gear -> panel -> Slovenščina: the current order replays in Slovene
         let before = probe().log().length
-        await hand.press("Gear")
-        await until("the panel open", panelOpen)
+        const opening = startScaleSampler("PanelSurface")
+        let grew: {shown: boolean; scale: number}[] = []
+        try {
+          await hand.press("Gear")
+          await until("the panel open", panelOpen)
+          // It grows from the gear (220 ms) rather than popping in at full size, and settles at full size.
+          await until("the panel at full size", () => Math.abs(panelScale() - 1) < 0.001, 1000)
+        } finally {
+          grew = opening.stop().filter((s) => s.shown)
+        }
+        expect(grew.length > 0 && grew[0].scale < 0.99).toBe(true)
+        // The design system's panel look: English is current here.
+        for (const b of ["Lang_en", "Lang_sl", "Lang_pt", "Lang_de"]) expect(langButtonLookIssues(b, b === "Lang_en").join("; ")).toBe("")
         expect(cmdTypes(probe().log().slice(before)).join(",")).toBe("stopSpeech")
         before = probe().log().length
         const slovene = untilSpeech(true, 5000) // watch from before the pinch
-        await hand.pinch("Lang_sl")
-        await until("the panel closed", () => !panelOpen())
+        const closing = startScaleSampler("PanelSurface")
+        let shrank: {shown: boolean; scale: number}[] = []
+        try {
+          await hand.pinch("Lang_sl")
+          await until("the panel closed", () => !panelOpen())
+        } finally {
+          shrank = closing.stop().filter((s) => s.shown && s.scale < 0.99)
+        }
+        // It shrinks away (150 ms) rather than vanishing on the pick.
+        expect(shrank.length >= 1).toBe(true)
         await slovene // the order really plays again, audibly
         await until("order 6 replayed in Slovene", () => clipIds(probe().log().slice(before)).length > 0)
         const fresh = probe().log().slice(before)

@@ -10,6 +10,9 @@ import type {SessionState} from "../core/session"
 import {NaredimDirector} from "../lens/NaredimDirector"
 import {DefaultLeafInteractor} from "Leaf.lspkg/Interactors/interactor/DefaultLeafInteractor"
 import {findInteractableByName} from "Leaf.lspkg/Interactors/InteractableUtils"
+import {Button} from "UIKit.lspkg/Scripts/Components/Button/Button"
+import {ElementContent} from "UIKit.lspkg/Scripts/Components/Content/ElementContent"
+import {RoundedRectangleVisual} from "UIKit.lspkg/Scripts/Visuals/RoundedRectangle/RoundedRectangleVisual"
 import {findSceneObjectByName, nextFrame, sleep, waitUntil} from "Leaf.lspkg/Utils/common/Utils"
 
 /** NaredimDirector.getProbe(): read-only, a copy of the command log. */
@@ -153,6 +156,30 @@ export function startSampler(objectName: string): {stop(): Sample[]} {
   }
 }
 
+/** Sample an object's visibility and uniform scale every frame until stopped (for open and close animations). */
+export function startScaleSampler(objectName: string): {stop(): {shown: boolean; scale: number}[]} {
+  const samples: {shown: boolean; scale: number}[] = []
+  let on = true
+  const loop = async () => {
+    try {
+      while (on) {
+        const so = findSceneObjectByName(objectName)
+        samples.push({shown: so.enabled, scale: so.getTransform().getLocalScale().x})
+        await nextFrame()
+      }
+    } catch (e) {
+      on = false // the object is gone: stop sampling rather than throw into the void
+    }
+  }
+  loop()
+  return {
+    stop() {
+      on = false
+      return samples
+    }
+  }
+}
+
 /** Fail now (no waiting) unless the object is at table-frame (x, d): for "and it is still there". */
 export function expectSceneAt(objectName: string, x: number, d: number): void {
   const p = sceneTablePos(objectName)
@@ -213,6 +240,41 @@ export async function untilHidden(name: string, timeoutMs: number = STEP_MS): Pr
     timeoutMs,
     () => `"${name}" is missing, or still visible`,
   )
+}
+
+// Design-system tokens (design/naredim-ds tokens.json), written out here so the check does not
+// read them back from the code under test.
+const hex = (h: string, a: number = 1): vec4 =>
+  new vec4(parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255, a)
+const DS = {
+  cream: hex("#fff4dc"),
+  beanMid: hex("#ff8418"),
+  repeatMid: hex("#1662d8"),
+  repeatLight: hex("#3896f4"),
+  tagFill: 0.38, // opacity-tag-fill: the most a fill may carry under cream text
+}
+
+/** How a language button breaks the design system's panel look (empty when it matches): an idle
+ *  button is a clear fill with a cream ring, the current language is filled in bean, the aimed one
+ *  in repeat, the label is cream. */
+export function langButtonLookIssues(name: string, current: boolean): string[] {
+  const so = findSceneObjectByName(name)
+  const button = so.getComponent(Button.getTypeName()) as Button
+  const v = button.visual as RoundedRectangleVisual
+  const content = so.getComponent(ElementContent.getTypeName()) as ElementContent
+  const near = (a: vec4, b: vec4) => Math.abs(a.r - b.r) + Math.abs(a.g - b.g) + Math.abs(a.b - b.b) + Math.abs(a.a - b.a) < 0.02
+  const withA = (c: vec4, a: number) => new vec4(c.r, c.g, c.b, a)
+  const issues: string[] = []
+  if (v.baseDefaultColor.a > 0.01) issues.push(`idle fill ${v.baseDefaultColor}`)
+  if (!v.defaultHasBorder || v.defaultBorderType !== "Color" || !near(v.borderDefaultColor, DS.cream)) issues.push(`idle ring ${v.defaultBorderType} ${v.borderDefaultColor}`)
+  if (button.isOn !== current) issues.push(current ? "not marked current" : "marked current")
+  if (v.defaultBorderSize < 0.5) issues.push(`ring ${v.defaultBorderSize} cm, under the 0.5 cm stroke`)
+  if (!near(v.baseToggledDefaultColor, withA(DS.beanMid, DS.tagFill))) issues.push(`current fill ${v.baseToggledDefaultColor}`)
+  if (!near(v.borderToggledDefaultColor, DS.beanMid)) issues.push(`current ring ${v.borderToggledDefaultColor}`)
+  if (!near(v.baseHoveredColor, withA(DS.repeatMid, DS.tagFill))) issues.push(`aimed fill ${v.baseHoveredColor}`)
+  if (!near(v.borderHoveredColor, DS.repeatLight)) issues.push(`aimed ring ${v.borderHoveredColor}`)
+  if (!content || !content.useTextColorOverride || !near(content.textColorOverride, DS.cream)) issues.push("label not cream")
+  return issues
 }
 
 /** Whether a tag's word is drawn after its pill (a translucent fill drawn over the word would dim

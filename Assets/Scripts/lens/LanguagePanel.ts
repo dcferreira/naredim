@@ -10,7 +10,9 @@ import { GridItem } from "UIKit.lspkg/Scripts/Components/Layout2D/Grid/GridItem"
 import { CanvasController } from "UIKit.lspkg/Scripts/Utility/CanvasController";
 import { createChildSceneObjectWithParentLayer } from "UIKit.lspkg/Scripts/Utility/SceneUtilities";
 import { RoundedRectangle, RoundedRectBlendMode } from "UIKit.lspkg/Scripts/Visuals/RoundedRectangle/RoundedRectangle";
+import { RoundedRectangleVisual } from "UIKit.lspkg/Scripts/Visuals/RoundedRectangle/RoundedRectangleVisual";
 import type { Lang } from "../core/orders";
+import { easeOutBack } from "./Tween";
 
 const LANG_ORDER: Lang[] = ["en", "sl", "pt", "de"];
 // Labels are always in their own language (design system, LanguagePanel).
@@ -29,6 +31,30 @@ const BEAD_CM = 0.8;
 const CREAM = new vec4(1, 0xf4 / 255, 0xdc / 255, 1);
 const GEAR_MID = new vec4(0x7a / 255, 0x3c / 255, 0xdc / 255, 1);
 const OPACITY_PANEL_FILL = 0.16;
+const OPACITY_TAG_FILL = 0.38; // the most a fill may carry under cream text
+const BEAN_MID = new vec4(1, 0x84 / 255, 0x18 / 255, 1);
+const BEAN_LIGHT = new vec4(1, 0xbe / 255, 0x3a / 255, 1);
+const BEAN_RIM = new vec4(1, 0xe6 / 255, 0xa0 / 255, 1);
+const REPEAT_MID = new vec4(0x16 / 255, 0x62 / 255, 0xd8 / 255, 1);
+const REPEAT_LIGHT = new vec4(0x38 / 255, 0x96 / 255, 0xf4 / 255, 1);
+const REPEAT_RIM = new vec4(0x90 / 255, 0xd0 / 255, 1, 1);
+const CLEAR = new vec4(0, 0, 0, 0);
+const RING_CM = 0.5; // the thinnest stroke that holds on a lit table
+
+// The panel grows from the gear in 220 ms (ease-out-back) and shrinks back in 150 ms.
+const OPEN_S = 0.22;
+const CLOSE_S = 0.15;
+const MIN_SCALE = 0.05;
+
+const fill = (c: vec4): vec4 => new vec4(c.r, c.g, c.b, OPACITY_TAG_FILL);
+
+// The open curve's progress that shows scale e (on its rising part), so a reversal mid-close
+// carries on from the size on screen.
+function openProgressFor(e: number): number {
+  let k = 0;
+  while (k < 1 && easeOutBack(k) < e) k += 0.01;
+  return Math.min(1, k);
+}
 
 @component
 export class LanguagePanel extends BaseScriptComponent {
@@ -54,25 +80,73 @@ export class LanguagePanel extends BaseScriptComponent {
 
   private uiButtons: Button[] = [];
   private built = false;
+  private home = vec3.zero(); // the surface's authored local position
+  private k = 0; // 0 folded into the gear, 1 fully open
+  private opening = false;
+  private closing = false;
 
   onAwake(): void {
     this.createEvent("OnStartEvent").bind(() => this.build());
+    this.createEvent("UpdateEvent").bind(() => this.animate(getDeltaTime()));
   }
 
+  // Closed as soon as it starts shrinking: the director treats it as gone.
   isOpen(): boolean {
-    return this.built && this.surface.enabled;
+    return this.built && this.surface.enabled && !this.closing;
   }
 
   show(current: Lang): void {
     this.build();
     if (!this.built) return;
+    if (!this.surface.enabled) this.k = 0;
+    else if (this.closing) this.k = openProgressFor(this.k * this.k); // reverse from the size shown
+    this.closing = false;
+    this.opening = true;
     this.surface.enabled = true;
     this.uiButtons.forEach((b, i) => (b.isOn = LANG_ORDER[i] === current));
-    this.placeThread();
+    this.pose();
   }
 
   hide(): void {
-    if (this.surface) this.surface.enabled = false;
+    if (!this.surface) return;
+    if (!this.built || !this.surface.enabled) {
+      this.surface.enabled = false;
+      return;
+    }
+    // Shrink from the size shown: the close curve is k², so k = sqrt(scale).
+    if (this.opening) this.k = Math.sqrt(Math.min(1, Math.max(0, easeOutBack(this.k))));
+    else if (!this.closing) this.k = 1;
+    this.opening = false;
+    this.closing = true;
+  }
+
+  private animate(dt: number): void {
+    if (!this.built || !this.surface.enabled) return;
+    if (this.opening) {
+      this.k = Math.min(1, this.k + dt / OPEN_S);
+      if (this.k >= 1) this.opening = false;
+    } else if (this.closing) {
+      this.k = Math.max(0, this.k - dt / CLOSE_S);
+      if (this.k <= 0) {
+        this.closing = false;
+        this.surface.enabled = false;
+        return;
+      }
+    } else return;
+    this.pose();
+  }
+
+  // Scale and slide between the gear and the authored spot: overshoot on the way out, a plain
+  // shrink on the way back.
+  private pose(): void {
+    const e = this.closing ? this.k * this.k : easeOutBack(this.k);
+    const t = this.surface.getTransform();
+    const parent = this.surface.getParent();
+    const gearWorld = this.gear.getTransform().getWorldPosition();
+    const gear = parent ? parent.getTransform().getInvertedWorldTransform().multiplyPoint(gearWorld) : gearWorld;
+    t.setLocalPosition(vec3.lerp(gear, this.home, Math.min(1, e)));
+    t.setLocalScale(vec3.one().uniformScale(Math.max(MIN_SCALE, e)));
+    this.placeThread();
   }
 
   private build(): void {
@@ -97,6 +171,7 @@ export class LanguagePanel extends BaseScriptComponent {
       hosts.push(host);
     }
     this.built = true;
+    this.home = this.surface.getTransform().getLocalPosition();
     new CanvasController(this.surface).ensure(new vec2(PANEL_W, PANEL_H));
 
     const backing = this.backing.createComponent(RoundedRectangle.getTypeName()) as RoundedRectangle;
@@ -126,8 +201,12 @@ export class LanguagePanel extends BaseScriptComponent {
       button.size = new vec3(BUTTON_W, BUTTON_H, 1);
       button.setIsToggleable(true); // "on" marks the current language
       button.initialize();
-      addContentToElement(host, { text: LABELS[lang], textSize: 36 });
+      this.style(button);
+      const content = addContentToElement(host, { text: LABELS[lang], textSize: 36 });
+      content.useTextColorOverride = true;
+      content.textColorOverride = CREAM;
       button.onTriggerUp.add(() => {
+        if (this.closing) return; // a pinch on a button that is already shrinking away
         print(`[naredim] panel pick ${lang}`);
         if (this.onPick) this.onPick(lang);
       });
@@ -145,6 +224,44 @@ export class LanguagePanel extends BaseScriptComponent {
     }
     // Authored enabled so every component initializes on a live host; closed at start.
     this.surface.enabled = false;
+  }
+
+  // Design-system faces: idle is a clear fill with a cream ring, the aimed button is filled in
+  // repeat, the current language in bean.
+  private style(button: Button): void {
+    const v = button.visual as RoundedRectangleVisual;
+    if (!v) return;
+    v.defaultBaseType = "Color";
+    v.hoveredBaseType = "Color";
+    v.triggeredBaseType = "Color";
+    v.toggledDefaultBaseType = "Color";
+    v.toggledHoveredBaseType = "Color";
+    v.toggledTriggeredBaseType = "Color";
+    v.defaultBorderType = "Color";
+    v.hoveredBorderType = "Color";
+    v.triggeredBorderType = "Color";
+    v.toggledDefaultBorderType = "Color";
+    v.toggledHoveredBorderType = "Color";
+    v.toggledTriggeredBorderType = "Color";
+    v.defaultBorderSize = RING_CM;
+    v.hoveredBorderSize = RING_CM;
+    v.triggeredBorderSize = RING_CM;
+    v.toggledDefaultBorderSize = RING_CM;
+    v.toggledHoveredBorderSize = RING_CM;
+    v.toggledTriggeredBorderSize = RING_CM;
+
+    v.baseDefaultColor = CLEAR;
+    v.borderDefaultColor = CREAM;
+    v.baseHoveredColor = fill(REPEAT_MID);
+    v.borderHoveredColor = REPEAT_LIGHT;
+    v.baseTriggeredColor = fill(REPEAT_MID);
+    v.borderTriggeredColor = REPEAT_RIM;
+    v.baseToggledDefaultColor = fill(BEAN_MID);
+    v.borderToggledDefaultColor = BEAN_MID;
+    v.baseToggledHoveredColor = fill(BEAN_MID);
+    v.borderToggledHoveredColor = BEAN_LIGHT;
+    v.baseToggledTriggeredColor = fill(BEAN_MID);
+    v.borderToggledTriggeredColor = BEAN_RIM;
   }
 
   // Beads run from the panel's bottom-right corner down to the top of the gear.
