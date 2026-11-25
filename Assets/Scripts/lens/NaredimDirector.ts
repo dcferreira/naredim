@@ -281,7 +281,7 @@ export class NaredimDirector extends BaseScriptComponent {
           break;
         case "glow": {
           const t = this.hintTarget(c.object);
-          if (t) this.hints?.glowOn(t, c.ring ? this.hintTarget(c.ring) : null);
+          if (t) this.hints?.glowOn(t, c.ring && c.ring !== "bean" ? this.hintTarget(c.ring) : null);
           break;
         }
         case "clearHints":

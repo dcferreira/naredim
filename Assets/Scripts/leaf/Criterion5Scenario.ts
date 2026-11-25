@@ -6,7 +6,7 @@
 import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import {expect} from "Leaf.lspkg/Utils/common/Expect"
 import {findSceneObjectByName, sleep} from "Leaf.lspkg/Utils/common/Utils"
-import {CLIP_IDS, CLIP_TEXT, NOUNS, ORDERS} from "../core/orders"
+import {CLIP_IDS, CLIP_TEXT, NOUNS, levelOrders} from "../core/orders"
 import {
   NaredimLeafInteractor,
   clipIds,
@@ -41,7 +41,8 @@ export class Criterion5Scenario extends Scenario {
     const panelOpen = () => findSceneObjectByName("PanelSurface").enabled
     const panelScale = () => findSceneObjectByName("PanelSurface").getTransform().getLocalScale().x
 
-    for (const o of ORDERS) {
+    const L1 = levelOrders(1)
+    for (const o of L1) {
       const n = Number(o.id.slice(1))
       await untilOrder(n)
 
@@ -127,9 +128,9 @@ export class Criterion5Scenario extends Scenario {
     expect(probe().state().hinted.join(",")).toBe("o04,o09")
     await until("recap on o04", () => probe().state().recap && probe().state().orderId === "o04", 15000)
     expect(probe().state().wrongDrops).toBe(0) // fresh ladder
-    await solveOrder(hand, ORDERS[3])
+    await solveOrder(hand, L1[3])
     await until("recap on o09", () => probe().state().orderId === "o09")
-    await solveOrder(hand, ORDERS[8])
+    await solveOrder(hand, L1[8])
     await until("the session ended", () => probe().state().phase === "ended", 30000)
     // The wordmark comes back over the table at the end, and stays.
     await untilShown("Wordmark")
