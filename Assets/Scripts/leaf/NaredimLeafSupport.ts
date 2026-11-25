@@ -277,6 +277,59 @@ export function langButtonLookIssues(name: string, current: boolean): string[] {
   return issues
 }
 
+/** A language label's type size (its UI Kit textSize). */
+export function langLabelSize(name: string): number {
+  const content = findSceneObjectByName(name).getComponent(ElementContent.getTypeName()) as ElementContent
+  return content ? content.textSize : 0
+}
+
+/** A language label's rendered bounds (local cm), or null when it has no text or can't be measured yet. */
+function langLabelBox(name: string): {width: number; height: number} | null {
+  const content = findSceneObjectByName(name).getComponent(ElementContent.getTypeName()) as ElementContent
+  const text = content ? content.textComponent : null
+  if (!text) return null
+  try {
+    const box = text.getBoundingBox()
+    return {width: box.right - box.left, height: box.top - box.bottom}
+  } catch (e) {
+    return null // text measurement can be rate-limited for a frame
+  }
+}
+
+/** A language label's natural width (local cm): measured with overflow allowed, so a name too big
+ *  for its button shows its full width instead of being truncated to fit. Restores the label. */
+function langLabelNaturalWidth(name: string): number {
+  const content = findSceneObjectByName(name).getComponent(ElementContent.getTypeName()) as ElementContent
+  const text = content ? content.textComponent : null
+  if (!text) return 0
+  const h = text.horizontalOverflow
+  const v = text.verticalOverflow
+  try {
+    text.horizontalOverflow = HorizontalOverflow.Overflow
+    text.verticalOverflow = VerticalOverflow.Overflow
+    const box = text.getBoundingBox()
+    return box.right - box.left
+  } catch (e) {
+    return 0 // text measurement can be rate-limited for a frame
+  } finally {
+    text.horizontalOverflow = h
+    text.verticalOverflow = v
+  }
+}
+
+/** How much of its button's width a language label's full name spans (0..1; over 1 is too big). */
+export function langLabelWidthShare(name: string): number {
+  const button = findSceneObjectByName(name).getComponent(Button.getTypeName()) as Button
+  return langLabelNaturalWidth(name) / button.size.x
+}
+
+/** Whether a language label renders on one line: its height is under 1.6 em (two lines would be over 2). */
+export function langLabelOneLine(name: string): boolean {
+  const box = langLabelBox(name)
+  const em = langLabelSize(name) / 43.886 // a Text's em height in cm is its size / 43.886
+  return !!box && box.height > 0 && box.height < 1.6 * em
+}
+
 /** Whether a tag's word is drawn after its pill (a translucent fill drawn over the word would dim
  *  it). False when there is no tag, no word or no pill. */
 export function tagTextOnTop(objectId: string): boolean {

@@ -5,6 +5,7 @@
 // director decides when it opens and what a pick does.
 import { Button } from "UIKit.lspkg/Scripts/Components/Button/Button";
 import { addContentToElement } from "UIKit.lspkg/Scripts/Components/Content/ElementContentFactory";
+import type { ElementContent } from "UIKit.lspkg/Scripts/Components/Content/ElementContent";
 import { GridLayout } from "UIKit.lspkg/Scripts/Components/Layout2D/Grid/GridLayout";
 import { GridItem } from "UIKit.lspkg/Scripts/Components/Layout2D/Grid/GridItem";
 import { CanvasController } from "UIKit.lspkg/Scripts/Utility/CanvasController";
@@ -40,6 +41,7 @@ const REPEAT_LIGHT = new vec4(0x38 / 255, 0x96 / 255, 0xf4 / 255, 1);
 const REPEAT_RIM = new vec4(0x90 / 255, 0xd0 / 255, 1, 1);
 const CLEAR = new vec4(0, 0, 0, 0);
 const RING_CM = 0.5; // the thinnest stroke that holds on a lit table
+const LABEL_SHARE = 0.8; // the longest language name spans this much of its button (big, arm's-length labels)
 
 // The panel grows from the gear in 220 ms (ease-out-back) and shrinks back in 150 ms.
 const OPEN_S = 0.22;
@@ -79,6 +81,10 @@ export class LanguagePanel extends BaseScriptComponent {
   onPick: ((lang: Lang) => void) | null = null;
 
   private uiButtons: Button[] = [];
+  private labels: ElementContent[] = [];
+  private labelsSized = false;
+  private labelWidths = new Map<ElementContent, number>(); // each label measured once, at the base size
+  private lastWidths = new Map<ElementContent, number>(); // the previous frame's reading, for the stability check
   private built = false;
   private home = vec3.zero(); // the surface's authored local position
   private k = 0; // 0 folded into the gear, 1 fully open
@@ -104,6 +110,7 @@ export class LanguagePanel extends BaseScriptComponent {
     this.opening = true;
     this.surface.enabled = true;
     this.uiButtons.forEach((b, i) => (b.isOn = LANG_ORDER[i] === current));
+    this.sizeLabels();
     this.pose();
   }
 
@@ -122,6 +129,7 @@ export class LanguagePanel extends BaseScriptComponent {
 
   private animate(dt: number): void {
     if (!this.built || !this.surface.enabled) return;
+    this.sizeLabels();
     if (this.opening) {
       this.k = Math.min(1, this.k + dt / OPEN_S);
       if (this.k >= 1) this.opening = false;
@@ -205,6 +213,7 @@ export class LanguagePanel extends BaseScriptComponent {
       const content = addContentToElement(host, { text: LABELS[lang], textSize: 36 });
       content.useTextColorOverride = true;
       content.textColorOverride = CREAM;
+      this.labels.push(content);
       button.onTriggerUp.add(() => {
         if (this.closing) return; // a pinch on a button that is already shrinking away
         print(`[naredim] panel pick ${lang}`);
@@ -224,6 +233,36 @@ export class LanguagePanel extends BaseScriptComponent {
     }
     // Authored enabled so every component initializes on a live host; closed at start.
     this.surface.enabled = false;
+  }
+
+  // All four labels share one type size (mixed sizes in a 2 x 2 grid read as a bug), set so the
+  // longest name spans LABEL_SHARE of its button; the shorter names come out narrower at the same
+  // height. UI Kit builds the text only once its host is enabled, so on the first open this
+  // measures each label as it appears, and sets the size when all four have steady widths.
+  private sizeLabels(): void {
+    if (this.labelsSized || this.labels.length === 0) return;
+    for (const content of this.labels) {
+      if (this.labelWidths.has(content)) continue;
+      let width = 0;
+      try {
+        const text = content.textComponent;
+        const box = text ? text.getBoundingBox() : null;
+        width = box ? box.right - box.left : 0;
+      } catch (e) {
+        width = 0; // text measurement can be rate-limited for a frame: try again next frame
+      }
+      // Accept a width only once it reads the same on two frames running: the first reading can
+      // come from fallback metrics before the font has loaded.
+      const last = this.lastWidths.get(content);
+      if (width > 0 && last !== undefined && Math.abs(width - last) < 0.001) this.labelWidths.set(content, width);
+      this.lastWidths.set(content, width);
+    }
+    if (this.labelWidths.size < this.labels.length) return;
+    let widest = 0;
+    this.labelWidths.forEach((w) => (widest = Math.max(widest, w)));
+    const size = this.labels[0].textSize * ((LABEL_SHARE * BUTTON_W) / widest);
+    for (const content of this.labels) content.textSize = size;
+    this.labelsSized = true;
   }
 
   // Design-system faces: idle is a clear fill with a cream ring, the aimed button is filled in

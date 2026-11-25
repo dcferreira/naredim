@@ -11,6 +11,9 @@ import {
   NaredimLeafInteractor,
   clipIds,
   langButtonLookIssues,
+  langLabelOneLine,
+  langLabelSize,
+  langLabelWidthShare,
   startScaleSampler,
   cmdTypes,
   probe,
@@ -62,6 +65,16 @@ export class Criterion5Scenario extends Scenario {
         expect(grew.length > 0 && grew[0].scale < 0.99).toBe(true)
         // The design system's panel look: English is current here.
         for (const b of ["Lang_en", "Lang_sl", "Lang_pt", "Lang_de"]) expect(langButtonLookIssues(b, b === "Lang_en").join("; ")).toBe("")
+        // Big labels, read at arm's length, all in one type size (mixed sizes in a 2 x 2 grid read
+        // as a bug): the longest name spans about 80% of its button, the others less.
+        const langs = ["Lang_en", "Lang_sl", "Lang_pt", "Lang_de"]
+        const sizes = langs.map(langLabelSize)
+        const sizeSpread = Math.max(...sizes) / Math.min(...sizes)
+        expect(`one size: ${sizeSpread <= 1.01 ? "yes" : sizes.map((s) => s.toFixed(1)).join(",")}`).toBe("one size: yes")
+        const widest = Math.max(...langs.map(langLabelWidthShare))
+        expect(`widest ${widest >= 0.7 && widest <= 0.85 ? "ok" : widest.toFixed(2)}`).toBe("widest ok")
+        // ...and no name wraps (the width alone can't show it: wrapping caps the width).
+        expect(langs.filter((b) => !langLabelOneLine(b)).join(",")).toBe("")
         expect(cmdTypes(probe().log().slice(before)).join(",")).toBe("stopSpeech")
         before = probe().log().length
         const slovene = untilSpeech(true, 5000) // watch from before the pinch
