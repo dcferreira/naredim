@@ -46,3 +46,64 @@ export function tableToLocal(x: number, d: number, y: number): V3 {
 export function localToTable(p: V3): { x: number; d: number } {
   return { x: p.x, d: p.z === 0 ? 0 : -p.z };
 }
+
+const FAR = 1e4; // cm: "as far as the heading goes", before the clip
+
+// Where a held object rides (design.md §4): the eye ray through its manipulated
+// position p meets the plane at `height` above the tabletop. All in root-local
+// coordinates. A ray that never meets the plane in front of the eye (level, upward,
+// or pointing back) goes as far as its heading allows. Seen from above, that point
+// is kept on the table along the heading from the eye: past an edge it stops where
+// the heading leaves the table; a heading that never crosses the table stops on the
+// near edge, where it crosses that edge's line (or straight in front of the eye).
+export function aimOnTable(eye: V3, p: V3, height: number, table: { width: number; depth: number }): V3 {
+  const dx = p.x - eye.x;
+  const dy = p.y - eye.y;
+  const dz = p.z - eye.z;
+  let x: number;
+  let z: number;
+  const t = dy < -1e-9 ? (height - eye.y) / dy : -1;
+  if (t > 0) {
+    x = eye.x + dx * t;
+    z = eye.z + dz * t;
+  } else {
+    const len = Math.hypot(dx, dz);
+    x = len < 1e-9 ? eye.x : eye.x + (dx / len) * FAR;
+    z = len < 1e-9 ? -table.depth : eye.z + (dz / len) * FAR;
+  }
+  const half = table.width / 2;
+  const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+  // Clip the segment eye -> (x, z) to the table rectangle (Liang-Barsky) and keep its far end.
+  const ux = x - eye.x;
+  const uz = z - eye.z;
+  let s0 = 0;
+  let s1 = 1;
+  let inside = true;
+  for (const [pp, qq] of [
+    [-ux, eye.x + half],
+    [ux, half - eye.x],
+    [-uz, eye.z + table.depth],
+    [uz, -eye.z],
+  ]) {
+    if (Math.abs(pp) < 1e-12) {
+      if (qq < 0) inside = false;
+    } else if (pp < 0) {
+      s0 = Math.max(s0, qq / pp);
+    } else {
+      s1 = Math.min(s1, qq / pp);
+    }
+  }
+  if (inside && s0 <= s1) {
+    x = eye.x + ux * s1;
+    z = eye.z + uz * s1;
+  } else if (uz < -1e-9 && eye.z > 0) {
+    // misses the table: where the heading crosses the near edge's line, on the table
+    const k = -eye.z / uz;
+    x = clamp(eye.x + ux * k, -half, half);
+    z = 0;
+  } else {
+    x = clamp(eye.x, -half, half);
+    z = 0;
+  }
+  return { x: clamp(x, -half, half), y: height, z: clamp(z, -table.depth, 0) };
+}

@@ -29,6 +29,7 @@ export const STEP_MS = 10000
 
 const STEER_GAIN = 0.25 // share of the remaining error closed per drag update
 const DRAG_MS = 2500 // long enough for the loop to converge at 25% per update
+const IK_DEFAULT_REACH_CM = 500 // BaseInteractor's default maxRaycastDistance
 
 /**
  * Every scenario assumes a fresh lens (order 1 active or about to be, nothing grabbed yet).
@@ -71,13 +72,28 @@ export class NaredimLeafInteractor extends DefaultLeafInteractor {
    *
    * LEAF's `drag(target, vector, ms)` adds `vector` to the hand on EVERY drag update, so a
    * total displacement would overshoot by the frame count. So the vector is zero and a listener
-   * steers instead: each update moves the hand a fraction of the remaining error between the
-   * object's world position and the target (height ignored: the object lands straight down).
-   * Closed loop, so it also absorbs the manipulation's own filtering and stretch.
+   * steers instead, the way a mouse does: the ray keeps starting at the eye and turns towards an
+   * aim point, which each update moves by a fraction of the remaining error between the object's
+   * world position and the target (height ignored: the object rides the tabletop). Closed loop,
+   * so it also absorbs the manipulation's own filtering and grab offset. (Sliding the whole ray
+   * instead moves the hand away from the head, and IK's depth stretch then pushes the held point
+   * along the ray: on the far side of the table that stalls the loop short of the target.)
    */
   /** When set, a drag must have picked up exactly the named object (the lens's own isHeld says so):
    *  a grab that aimed through an occluder at another prop fails here instead of going unseen. */
   assertHeld = false
+
+  /**
+   * LEAF's simulated ray reports a reach (maxRaycastDistance) of 0. IK's depth stretch divides by
+   * that reach less an arm's length, so any change in the hand's distance from the head pins the
+   * held object about 1 cm from the ray origin: a vertical hand move lands it at the camera.
+   * Report the reach a real IK interactor has (500 cm, its default) so a held object follows the
+   * hand as it would on a mouse or a Specs hand.
+   */
+  protected overrideSikProperties(): void {
+    super.overrideSikProperties()
+    Object.defineProperty(this.sikInteractor, "maxRaycastDistance", {get: () => IK_DEFAULT_REACH_CM, configurable: true})
+  }
 
   async dropAt(objectName: string, x: number, d: number): Promise<void> {
     const target = findInteractableByName(objectName)
@@ -87,6 +103,7 @@ export class NaredimLeafInteractor extends DefaultLeafInteractor {
     const root = findSceneObjectByName("Naredim").getTransform()
     const here = target.getSceneObject().getTransform()
     const goal = root.getWorldTransform().multiplyPoint(new vec3(x, here.getLocalPosition().y, -d))
+    let aim = goal
     const stopSteering = target.onDragUpdate.add(() => {
       if (this.assertHeld && !checked) {
         checked = true
@@ -94,9 +111,9 @@ export class NaredimLeafInteractor extends DefaultLeafInteractor {
         if (held.join(",") !== objectName) wrongGrab = `grabbed [${held.join(",")}] instead of ${objectName}`
       }
       const err = goal.sub(here.getWorldPosition())
-      const step = new vec3(err.x, 0, err.z).uniformScale(STEER_GAIN)
-      this.startPoint = this.startPoint.add(step)
-      this.endPoint = this.endPoint.add(step)
+      aim = aim.add(new vec3(err.x, 0, err.z).uniformScale(STEER_GAIN))
+      const ray = this.endPoint.sub(this.startPoint)
+      this.endPoint = this.startPoint.add(aim.sub(this.startPoint).normalize().uniformScale(ray.length))
     })
     try {
       await this.drag(target, vec3.zero(), DRAG_MS)
@@ -104,6 +121,52 @@ export class NaredimLeafInteractor extends DefaultLeafInteractor {
       stopSteering()
     }
     if (wrongGrab) throw new Error(wrongGrab)
+    await sleep(200)
+  }
+
+  /**
+   * Pick an object up, move the hand by `delta` (world cm) and let go. Open loop: the hand goes
+   * where it is sent, whatever the lens does with the object meanwhile, the way a learner's hand
+   * keeps moving while the object lags or stops. Moves the whole ray (start and end together),
+   * so its direction stays the same.
+   */
+  async moveHand(objectName: string, delta: vec3): Promise<void> {
+    const target = findInteractableByName(objectName)
+    if (!target) throw new Error(`"${objectName}" has no Interactable (or is disabled)`)
+    let moved = vec3.zero()
+    const stopMoving = target.onDragUpdate.add(() => {
+      const step = delta.sub(moved).uniformScale(STEER_GAIN)
+      moved = moved.add(step)
+      this.startPoint = this.startPoint.add(step)
+      this.endPoint = this.endPoint.add(step)
+    })
+    try {
+      await this.drag(target, vec3.zero(), DRAG_MS)
+    } finally {
+      stopMoving()
+    }
+    await sleep(200)
+  }
+
+  /**
+   * Pick an object up, turn the ray to point at `worldPoint` and let go: what a mouse does in the
+   * preview (the ray keeps starting at the eye and only turns). Open loop: the ray turns to the
+   * point whatever the lens does with the object meanwhile.
+   */
+  async pointAt(objectName: string, worldPoint: vec3): Promise<void> {
+    const target = findInteractableByName(objectName)
+    if (!target) throw new Error(`"${objectName}" has no Interactable (or is disabled)`)
+    const stopTurning = target.onDragUpdate.add(() => {
+      const ray = this.endPoint.sub(this.startPoint)
+      const want = worldPoint.sub(this.startPoint).normalize()
+      const dir = vec3.lerp(ray.normalize(), want, STEER_GAIN).normalize()
+      this.endPoint = this.startPoint.add(dir.uniformScale(ray.length))
+    })
+    try {
+      await this.drag(target, vec3.zero(), DRAG_MS)
+    } finally {
+      stopTurning()
+    }
     await sleep(200)
   }
 

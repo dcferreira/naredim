@@ -3,10 +3,13 @@
 // which drop counts, and where an object ends up, is the session's call.
 import { Interactable } from "InteractionKit.lspkg/Components/Interaction/Interactable/Interactable";
 import { InteractableManipulation } from "InteractionKit.lspkg/Components/Interaction/InteractableManipulation/InteractableManipulation";
-import { localToTable, tableToLocal } from "../core/tableFrame";
+import WorldCameraFinderProvider from "InteractionKit.lspkg/Providers/CameraProvider/WorldCameraFinderProvider";
+import { TABLE } from "../core/layout";
+import { aimOnTable, localToTable, tableToLocal } from "../core/tableFrame";
 import { Highlight, fitBoxCollider } from "./Highlight";
 
 const GLIDE_SECONDS = 0.8;
+const LIFT_CM = 2.5; // a held object rides this high over its resting height
 
 @component
 export class GrabbableObject extends BaseScriptComponent {
@@ -31,7 +34,8 @@ export class GrabbableObject extends BaseScriptComponent {
   private manipulation: InteractableManipulation;
   private highlight: Highlight;
   private held = false;
-  private groundRing: SceneObject | null = null; // grounds the object at rest; hidden in the hand or standing
+  private groundRing: SceneObject | null = null; // grounds the object; in the hand it marks the landing spot
+  private ringRestY = 0; // the ring's own local height, when the object rests on the table
   private glideFrom: vec3 | null = null;
   private glideTo: vec3 | null = null;
   private glideT = 0;
@@ -65,12 +69,18 @@ export class GrabbableObject extends BaseScriptComponent {
       this.interactable.onHoverExit.add(() => this.highlight.set(this.held));
       this.manipulation.onManipulationStart.add(() => {
         this.held = true;
-        this.showRing(false);
+        // In the hand it lies flat, as at home: a spoon picked out of the cup stops standing,
+        // so it cannot ride half under the table and its ring lies flat under it.
+        this.getSceneObject().getTransform().setLocalRotation(this.homeRot);
+        this.showRing(true);
+        this.liftRing(true);
         this.glideFrom = null;
         this.highlight.set(true);
         print(`[naredim] grab ${this.objectId}`);
         if (this.onGrab) this.onGrab(this.objectId);
       });
+      // IK has just placed the object for this frame: put it on the table under the eye ray.
+      this.manipulation.onManipulationUpdate.add(() => this.rideTable());
       this.manipulation.onManipulationEnd.add(() => this.release());
     });
     this.createEvent("UpdateEvent").bind(() => this.update());
@@ -117,12 +127,51 @@ export class GrabbableObject extends BaseScriptComponent {
     return this.restY;
   }
 
-  private showRing(on: boolean): void {
+  private findRing(): SceneObject | null {
     if (!this.groundRing) {
       const so = this.getSceneObject();
       for (let i = 0; i < so.getChildrenCount(); i++) if (so.getChild(i).name === "GroundRing") this.groundRing = so.getChild(i);
+      if (this.groundRing) this.ringRestY = this.groundRing.getTransform().getLocalPosition().y;
     }
-    if (this.groundRing) this.groundRing.enabled = on;
+    return this.groundRing;
+  }
+
+  private showRing(on: boolean): void {
+    const ring = this.findRing();
+    if (ring) ring.enabled = on;
+  }
+
+  // In the hand the object rides LIFT_CM up; its ring stays on the tabletop, under it.
+  private liftRing(lifted: boolean): void {
+    const ring = this.findRing();
+    if (!ring) return;
+    const t = ring.getTransform();
+    const p = t.getLocalPosition();
+    const scaleY = this.getSceneObject().getTransform().getLocalScale().y || 1;
+    t.setLocalPosition(new vec3(p.x, this.ringRestY - (lifted ? LIFT_CM / scaleY : 0), p.z));
+  }
+
+  // design §4: a held object rides the tabletop. IK moves it freely in 3D (a mouse drag keeps it
+  // at the grab distance), so it can sink under the table or float short of where it looks.
+  // Instead it goes where the eye ray through IK's position meets the table (at its resting
+  // height, kept on the table), lifted LIFT_CM straight up; release lands it exactly there, on
+  // its ring. A grab and let-go without moving leaves it where it was.
+  private rideTable(): void {
+    if (!this.held) return;
+    const so = this.getSceneObject();
+    const parent = so.getParent();
+    if (!parent) return;
+    const toLocal = parent.getTransform().getInvertedWorldTransform();
+    const eye = toLocal.multiplyPoint(WorldCameraFinderProvider.getInstance().getWorldPosition());
+    const p = toLocal.multiplyPoint(so.getTransform().getWorldPosition());
+    const a = aimOnTable(
+      { x: eye.x, y: eye.y, z: eye.z },
+      { x: p.x, y: p.y, z: p.z },
+      this.restY,
+      TABLE,
+    );
+    if (!isFinite(a.x) || !isFinite(a.z)) return; // a bad camera read: keep IK's position this frame
+    so.getTransform().setLocalPosition(new vec3(a.x, this.restY + LIFT_CM, a.z));
   }
 
   glideHome(): void {
@@ -144,11 +193,12 @@ export class GrabbableObject extends BaseScriptComponent {
 
   private release(): void {
     this.held = false;
+    this.liftRing(false);
     this.showRing(true);
     this.highlight.set(false);
     const t = this.getSceneObject().getTransform();
     const p = t.getLocalPosition();
-    // design §4: lands straight below the release point, keeping its home rotation
+    // design §4: lands straight below where it rode (over its ring), keeping its home rotation
     t.setLocalPosition(new vec3(p.x, this.restY, p.z));
     t.setLocalRotation(this.homeRot);
     const at = localToTable({ x: p.x, y: p.y, z: p.z });
