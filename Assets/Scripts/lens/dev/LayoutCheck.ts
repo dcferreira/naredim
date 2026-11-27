@@ -27,7 +27,7 @@ export class LayoutCheck extends BaseScriptComponent {
     const lines: string[] = [];
     this.walk(this.getSceneObject(), (so) => {
       const rmv = so.getComponent("Component.RenderMeshVisual") as RenderMeshVisual;
-      const skip = ["Table", "GroundRing", "GlowHull", "Halo"]; // the table itself, faint rings, hint glow
+      const skip = ["Table", "GroundRing", "GlowHull", "GlowShine"]; // the table itself, faint rings, hint glow
       if (!rmv || skip.indexOf(so.name) >= 0 || !so.isEnabledInHierarchy) return; // hidden pieces don't count either
       const mn = rmv.worldAabbMin();
       const mx = rmv.worldAabbMax();

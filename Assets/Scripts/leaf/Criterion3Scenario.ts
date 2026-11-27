@@ -4,7 +4,7 @@
 import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import {expect} from "Leaf.lspkg/Utils/common/Expect"
 import {sleep} from "Leaf.lspkg/Utils/common/Utils"
-import {CM, NaredimLeafInteractor, cmdTypes, probe, requireFreshLens, STEP_MS, sceneHeight, startAt, startSampler, tagTextOnTop, tagWord, until, untilGone, untilSceneAt, untilShown, untilSpeech} from "./NaredimLeafSupport"
+import {CM, NaredimLeafInteractor, cmdTypes, glowParts, optionalObject, probe, requireFreshLens, STEP_MS, sceneHeight, shineBreath, shineOwnMaterial, startAt, startSampler, tagTextOnTop, tagWord, until, untilGone, untilSceneAt, untilShown, untilSpeech} from "./NaredimLeafSupport"
 import {NOUNS} from "../core/orders"
 
 @component
@@ -56,6 +56,11 @@ export class Criterion3Scenario extends Scenario {
     // The apple really glows and the bowl is really ringed.
     await untilShown("Glow_apple")
     await untilShown("Ring_bowl")
+    // The apple itself shines: a breathing shine layer and its silhouette, no halo or rays.
+    expect(!!glowParts("apple").shine && !!glowParts("apple").hull).toBe(true)
+    expect(shineOwnMaterial("apple")).toBe(true) // the hull keeps its own, unchanged
+    expect(optionalObject("Glow_apple")!.getChildrenCount()).toBe(0) // no halo, no rays
+    expect((await shineBreath("apple", 1000)) > 0.05).toBe(true)
 
     expect(probe().state().hinted.join(",")).toBe("o08")
 

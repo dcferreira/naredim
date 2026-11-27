@@ -678,3 +678,46 @@ export async function startAtL2(hand: NaredimLeafInteractor, n: number): Promise
     await untilOrderId(`o${k + 1}`, since) // level-2 clips are first played after the pick
   }
 }
+
+// ===========================================================================
+// Glow (the object itself shines): a shine layer and the silhouette hull on the target.
+// ===========================================================================
+
+/** The glowing object's own nodes: its shine layer and its silhouette hull, both its children. */
+export function glowParts(objectName: string): {shine: SceneObject | null; hull: SceneObject | null} {
+  const so = findSceneObjectByName(objectName)
+  let shine: SceneObject | null = null
+  let hull: SceneObject | null = null
+  for (let i = 0; i < so.getChildrenCount(); i++) {
+    const c = so.getChild(i)
+    if (c.name === "GlowShine") shine = c
+    if (c.name === "GlowHull") hull = c
+  }
+  return {shine, hull}
+}
+
+/** How much the shine's brightness changes over `ms` (largest minus smallest red, 0..1). */
+export async function shineBreath(objectName: string, ms: number = 1000): Promise<number> {
+  const {shine} = glowParts(objectName)
+  if (!shine) return 0
+  const mat = (shine.getComponent("Component.RenderMeshVisual") as RenderMeshVisual).mainMaterial
+  let lo = 1e9
+  let hi = -1e9
+  const end = getTime() + ms / 1000
+  while (getTime() < end) {
+    const r = mat.mainPass.baseColor.r
+    lo = Math.min(lo, r)
+    hi = Math.max(hi, r)
+    await nextFrame()
+  }
+  return hi - lo
+}
+
+/** The shine draws with its own material, not the hull's, and the hull still draws inside out. */
+export function shineOwnMaterial(objectName: string): boolean {
+  const {shine, hull} = glowParts(objectName)
+  if (!shine || !hull) return false
+  const sm = (shine.getComponent("Component.RenderMeshVisual") as RenderMeshVisual).mainMaterial
+  const hm = (hull.getComponent("Component.RenderMeshVisual") as RenderMeshVisual).mainMaterial
+  return sm !== hm && hm.mainPass.cullMode === CullMode.Front && sm.mainPass.cullMode === CullMode.Back
+}

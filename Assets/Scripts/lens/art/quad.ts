@@ -1,5 +1,5 @@
 // A 1 x 1 quad in the local xy plane, facing +z, with UVs: for textured cards
-// (the hint glow's halo, the wordmark). Built once and shared.
+// (the wordmark). Built once and shared.
 
 let mesh: RenderMesh | null = null;
 

@@ -161,6 +161,7 @@ export class GrabbableObject extends BaseScriptComponent {
     const so = this.getSceneObject();
     const parent = so.getParent();
     if (!parent) return;
+    // The parent is the "Naredim" root, unscaled: its local frame is the table frame in cm.
     const toLocal = parent.getTransform().getInvertedWorldTransform();
     const eye = toLocal.multiplyPoint(WorldCameraFinderProvider.getInstance().getWorldPosition());
     const p = toLocal.multiplyPoint(so.getTransform().getWorldPosition());

@@ -1,5 +1,6 @@
 // Hint visuals (design.md §3 hint ladder; design system Glow and word tag):
-// word tags above objects, a breathing halo on the target, a ring on its
+// word tags above objects, the target itself shining (it breathes brighter, its
+// silhouette traced in light), a ring on its
 // container (or on the bean, or on a free spot of the table for "next to",
 // "in front of" and "behind"). Presentation only: the session says what to show and when.
 // The pieces are transient, so they are built at runtime under a scene-authored
@@ -8,7 +9,6 @@ import { RoundedRectangle, RoundedRectBlendMode } from "UIKit.lspkg/Scripts/Visu
 import { createChildSceneObjectWithParentLayer } from "UIKit.lspkg/Scripts/Utility/SceneUtilities";
 import { tableToLocal } from "../core/tableFrame";
 import { easeOutBack } from "./Tween";
-import { unitQuad } from "./art/quad";
 
 const CREAM = new vec4(1, 0xf4 / 255, 0xdc / 255, 1);
 const GLOW_BEAN = new vec4(1, 0xb0 / 255, 0x40 / 255, 1);
@@ -24,21 +24,18 @@ const MAX_CLAMP = 4; // cm a tag may shift inward to stay in view (long words ov
 const VIEW_MARGIN = 0.04; // NDC kept clear at the view's side edges
 const TAIL_BEADS = 3;
 const GLOW_SCALE = 1.6; // fallback disc diameter / object diameter
-const HALO_SCALE = 2.5; // the soft halo fades out at 2.5x the object's radius (design system Glow)
-const HALO_MAX_RADIUS = 10; // cm, so a long spoon's halo stays object-sized
-const HALO_TABLE_CUT = 0.6; // the table may only meet the halo this far out, where it is already faint
-const GLOW_MAX_RADIUS = 6; // cm: keeps the long spoon's halo object-sized
+const GLOW_MAX_RADIUS = 6; // cm: keeps the long spoon's fallback disc object-sized
 const GLOW_MIN = 0.3; // fallback disc opacity range
 const GLOW_MAX = 0.45;
-const HALO_MIN = 0.55; // halo breathing range (design system Glow)
-const HALO_MAX = 0.8;
+// The shine adds this much warm light to the object's own colours (additive), breathing between
+// the two: enough to read as lit from within, little enough that its colour bands and the
+// bean's face still read at the peak.
+const SHINE_MIN = 0.06;
+const SHINE_MAX = 0.22;
 const HULL_SCALE = 1.06; // the silhouette outline: the object's own mesh a little larger, inside out
-const RAYS = 8;
-const RAY_TURN_SECONDS = 12;
 // A zone ring may lie behind a prop (behind the bowl): it is drawn over everything, so the
 // spot shows through the prop, which itself says "behind".
 const ZONE_RENDER_ORDER = 100;
-const STAR = new vec4(1, 0xd2 / 255, 0x3a / 255, 1);
 
 // Anything hints need to know about one object.
 export type HintTarget = {
@@ -56,17 +53,12 @@ export class Hints {
     so: SceneObject;
     target: HintTarget;
     rect: RoundedRectangle | null; // the flat fallback disc
-    halo: Material | null; // the soft halo's own material (for breathing)
-    rays: SceneObject | null;
+    shine: SceneObject | null; // the object's own mesh again, adding breathing light to it
+    shineMat: Material | null;
     hull: SceneObject | null;
   } | null = null;
-  private haloMat: Material | null = null;
   private hullMat: Material | null = null;
-  private haloLive: Material | null = null;
-
-  private haloRadius(target: HintTarget): number {
-    return Math.min(Math.min(target.radius, GLOW_MAX_RADIUS) * HALO_SCALE, HALO_MAX_RADIUS);
-  }
+  private shineMat: Material | null = null; // one glow at a time: one clone, reused
   private ring: { so: SceneObject; rect: RoundedRectangle; target: HintTarget | null } | null = null;
   private clock = 0;
   private spotRingHidden = false;
@@ -85,7 +77,6 @@ export class Hints {
       print(`[naredim] WARNING Fredoka not found; tags use the default font`);
     }
     try {
-      this.haloMat = requireAsset("../../GlowHalo.mat") as Material;
       this.hullMat = requireAsset("../../GlowHull.mat") as Material;
     } catch {
       print(`[naredim] WARNING glow materials not found; the glow is a flat disc`);
@@ -151,46 +142,19 @@ export class Hints {
     this.glowOff();
     const so = createChildSceneObjectWithParentLayer(`Glow_${target.id}`, this.root);
     const r = Math.min(target.radius, GLOW_MAX_RADIUS);
-    if (this.haloMat && this.hullMat) {
-      // Design system Glow: a soft halo behind the object, its silhouette traced in light,
-      // and eight slowly turning rays.
-      const haloSo = createChildSceneObjectWithParentLayer("Halo", so);
-      const rmv = haloSo.createComponent("Component.RenderMeshVisual") as RenderMeshVisual;
-      rmv.mesh = unitQuad();
-      if (!this.haloLive) this.haloLive = this.haloMat.clone(); // one glow at a time: one clone, reused
-      const halo = this.haloLive;
-      rmv.mainMaterial = halo;
-      haloSo.getTransform().setLocalScale(vec3.one().uniformScale(2 * this.haloRadius(target)));
-      const rays = createChildSceneObjectWithParentLayer("Rays", so);
-      for (let i = 0; i < RAYS; i++) {
-        const ray = createChildSceneObjectWithParentLayer(`Ray${i}`, rays);
-        const pill = ray.createComponent(RoundedRectangle.getTypeName()) as RoundedRectangle;
-        pill.initialize();
-        pill.blendMode = RoundedRectBlendMode.Normal;
-        const long = i % 2 === 0;
-        pill.size = new vec2(0.55, long ? 1.8 : 1.1);
-        pill.cornerRadius = 0.275;
-        pill.backgroundColor = long ? STAR : CREAM;
-        const a = (i / RAYS) * 2 * Math.PI;
-        const rr = r * 1.25 + (long ? 1.2 : 0.8);
-        const t = ray.getTransform();
-        t.setLocalPosition(new vec3(Math.cos(a) * rr, Math.sin(a) * rr, 0.05));
-        t.setLocalRotation(quat.angleAxis(a - Math.PI / 2, vec3.forward())); // long axis points outward
+    const objRmv = target.so.getComponent("Component.RenderMeshVisual") as RenderMeshVisual;
+    if (this.hullMat && objRmv && objRmv.mesh) {
+      // Design system Glow, on the object itself: it shines (its own mesh drawn again on top,
+      // adding warm light that breathes) and its silhouette is traced in light (the same mesh a
+      // little larger, inside out, so only a rim shows). Both are children, so they follow it.
+      if (!this.shineMat) {
+        this.shineMat = this.hullMat.clone();
+        this.shineMat.mainPass.cullMode = CullMode.Back; // the front faces, exactly over the object's own
       }
-      // The outline: a slightly larger copy of the object's own mesh, drawn inside out, so
-      // only a rim of light shows around its silhouette. A child, so it follows the object.
-      const objRmv = target.so.getComponent("Component.RenderMeshVisual") as RenderMeshVisual;
-      let hull: SceneObject | null = null;
-      if (objRmv && objRmv.mesh) {
-        hull = global.scene.createSceneObject("GlowHull");
-        hull.setParent(target.so);
-        hull.layer = target.so.layer;
-        const h = hull.createComponent("Component.RenderMeshVisual") as RenderMeshVisual;
-        h.mesh = objRmv.mesh;
-        h.mainMaterial = this.hullMat;
-        hull.getTransform().setLocalScale(vec3.one().uniformScale(HULL_SCALE));
-      }
-      this.glow = { so, target, rect: null, halo, rays, hull };
+      this.setShine(this.shineMat); // its first frame breathes like the rest, not at full strength
+      const shine = this.childMesh(target.so, "GlowShine", objRmv.mesh, this.shineMat, 1);
+      const hull = this.childMesh(target.so, "GlowHull", objRmv.mesh, this.hullMat, HULL_SCALE);
+      this.glow = { so, target, rect: null, shine, shineMat: this.shineMat, hull };
     } else {
       const rect = so.createComponent(RoundedRectangle.getTypeName()) as RoundedRectangle;
       rect.initialize();
@@ -199,7 +163,7 @@ export class Hints {
       rect.size = new vec2(d, d);
       rect.cornerRadius = d / 2;
       rect.backgroundColor = new vec4(GLOW_BEAN.r, GLOW_BEAN.g, GLOW_BEAN.b, 1);
-      this.glow = { so, target, rect, halo: null, rays: null, hull: null };
+      this.glow = { so, target, rect, shine: null, shineMat: null, hull: null };
     }
 
     if (ringTarget) {
@@ -244,8 +208,21 @@ export class Hints {
     return ring;
   }
 
+  // The object's mesh again, as a child at identity (scaled), with another material.
+  private childMesh(parent: SceneObject, name: string, mesh: RenderMesh, mat: Material, scale: number): SceneObject {
+    const so = global.scene.createSceneObject(name);
+    so.setParent(parent);
+    so.layer = parent.layer;
+    const rmv = so.createComponent("Component.RenderMeshVisual") as RenderMeshVisual;
+    rmv.mesh = mesh;
+    rmv.mainMaterial = mat;
+    so.getTransform().setLocalScale(vec3.one().uniformScale(scale));
+    return so;
+  }
+
   glowOff(): void {
     if (this.glow) {
+      if (this.glow.shine && !isNull(this.glow.shine)) this.glow.shine.destroy();
       if (this.glow.hull && !isNull(this.glow.hull)) this.glow.hull.destroy();
       this.glow.so.destroy();
     }
@@ -294,33 +271,29 @@ export class Hints {
     }
 
     if (this.glow) {
-      const p = this.glow.target.so.getTransform().getLocalPosition();
-      // Behind the object as seen from the eye, facing the eye.
-      const toCam = camLocal.sub(p).normalize();
-      // Neither may be cut by the table where it is bright: the flat fallback disc is raised
-      // clear of it; the soft halo sits around the object, high enough that the table only
-      // meets it out where it has faded (the object's centre is `top` above the table).
-      const r = Math.min(this.glow.target.radius, GLOW_MAX_RADIUS);
-      const top = this.glow.target.top;
-      const lift = this.glow.rect
-        ? Math.max(top, r * GLOW_SCALE - top + 1)
-        : Math.max(top * 0.5, HALO_TABLE_CUT * this.haloRadius(this.glow.target) - top);
-      const c = p.add(new vec3(0, lift, 0)).sub(toCam.uniformScale(r + 0.5));
-      const gt = this.glow.so.getTransform();
-      gt.setLocalPosition(c);
-      gt.setLocalRotation(quat.lookAt(toCam, vec3.up()));
-      // Breathes over 1.6 s (design system Glow); the rays turn once in 12 s.
+      // Breathes over 1.6 s (design system Glow).
       const k = 0.5 - 0.5 * Math.cos((this.clock / 1.6) * 2 * Math.PI);
-      if (this.glow.rect) this.glow.rect.opacity = GLOW_MIN + (GLOW_MAX - GLOW_MIN) * k;
-      if (this.glow.halo) {
-        const a = HALO_MIN + (HALO_MAX - HALO_MIN) * k; // additive: intensity scales the colour
-        this.glow.halo.mainPass.baseColor = new vec4(GLOW_BEAN.r * a, GLOW_BEAN.g * a, GLOW_BEAN.b * a, 1);
-      }
-      if (this.glow.rays) {
-        const turn = ((this.clock / RAY_TURN_SECONDS) % 1) * 2 * Math.PI;
-        this.glow.rays.getTransform().setLocalRotation(quat.angleAxis(turn, vec3.forward()));
+      if (this.glow.shineMat) this.setShine(this.glow.shineMat);
+      if (this.glow.rect) {
+        // The flat fallback disc: behind the object as seen from the eye, facing it, raised clear of the table.
+        const p = this.glow.target.so.getTransform().getLocalPosition();
+        const toCam = camLocal.sub(p).normalize();
+        const r = Math.min(this.glow.target.radius, GLOW_MAX_RADIUS);
+        const top = this.glow.target.top;
+        const lift = Math.max(top, r * GLOW_SCALE - top + 1);
+        const gt = this.glow.so.getTransform();
+        gt.setLocalPosition(p.add(new vec3(0, lift, 0)).sub(toCam.uniformScale(r + 0.5)));
+        gt.setLocalRotation(quat.lookAt(toCam, vec3.up()));
+        this.glow.rect.opacity = GLOW_MIN + (GLOW_MAX - GLOW_MIN) * k;
       }
     }
+  }
+
+  // Breathes over 1.6 s (design system Glow). Additive: the intensity scales the colour.
+  private setShine(mat: Material): void {
+    const k = 0.5 - 0.5 * Math.cos((this.clock / 1.6) * 2 * Math.PI);
+    const a = SHINE_MIN + (SHINE_MAX - SHINE_MIN) * k;
+    mat.mainPass.baseColor = new vec4(GLOW_BEAN.r * a, GLOW_BEAN.g * a, GLOW_BEAN.b * a, 1);
   }
 
   // Yaw only: the tag stays upright and turns to face the eye.
