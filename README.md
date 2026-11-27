@@ -29,6 +29,7 @@ This is the release note for the build on `main`.
 - **Repeat and Slower** pucks replay the current order, normally or slowly. If nothing is grabbed for 15 s, the order repeats once on its own.
 - **4 languages**, through the gear. The language panel opens above the table, the current order replays in the new language, and the word tags switch language. 180 spoken clips (45 per language) plus 3 sound effects.
 - **Recap:** after the last order of the level, if any order needed a hint, a short intro line and then each hinted order once more with fresh hints, in the order they were played; then the closing line. If none needed a hint, the closing line follows at once.
+- **Restart:** at the end Repeat and Slower step aside and a gold Restart puck (a play triangle) takes their place. Press it to play the level again from the first order, freshly shuffled, in the same language. Picking a language after the end also starts again, in the new language; picking a level does too.
 - **Look:** chunky toon props built from code in the "Bean Buddies" style (`design/naredim-ds/`): three-band cel shading, no outlines on the props, dark details as holes, the bean with a face that opens its mouth when it speaks. The Naredim wordmark floats over the plate for the first 2.5 s and returns at the end. Word tags are set in Fredoka (OFL, `LICENSES/Fredoka-OFL.txt`). At the fourth wrong drop the object itself shines: it brightens and breathes, with a lit outline. The language panel uses the design-system styling (cream-ringed buttons, bean-orange for the current language, a 220 ms grow out of the gear); its labels keep the UI Kit font because the project's Fredoka copy has no č.
 - **LEAF tests** for all five done criteria of the brief, plus level 2 and the table drag (see below).
 
@@ -46,7 +47,7 @@ Two things in level 2 are unproven on a device, since none was available: reach 
 
 **Level 2 texts need a native speaker:** all of them are in the single block marked `LEVEL 2 — NEEDS NATIVE-SPEAKER CHECK` in `Assets/Scripts/core/orders.ts`, with the grammar choices noted there. Regeneration is described under Audio.
 
-Not in this build: voice input, scores, saved progress, real table or object recognition, more than five objects or four languages (all out of scope in `devpost/design-brief.md`), and a restart button (restart the lens).
+Not in this build: voice input, scores, saved progress, real table or object recognition, more than five objects or four languages (all out of scope in `devpost/design-brief.md`).
 
 **Texts pending native-speaker check:** the Slovene, Portuguese (European) and German order texts, and a listening check of the voices, are not signed off yet.
 

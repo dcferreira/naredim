@@ -427,7 +427,7 @@ function beanPieces(): Piece[] {
   return [{ tris: body, part: "body", palette: PALETTES.bean }];
 }
 
-// ---- the pucks (Repeat, Slower, gear): icons are raised black strokes on top ----
+// ---- the pucks (Repeat, Slower, gear, Restart): icons are raised black strokes on top ----
 
 const PUCK_TOP = 0.75;
 
@@ -528,6 +528,24 @@ function gearPieces(): Piece[] {
   ];
 }
 
+function restartPieces(): Piece[] {
+  // Play again: a solid triangle pointing right, on a gold puck (the bean's tokens), so it
+  // never reads as Repeat's blue circular arrow.
+  const play = prism(
+    [
+      { x: -1.05, z: -1.6 },
+      { x: 2.05, z: 0 },
+      { x: -1.05, z: 1.6 },
+    ],
+    PUCK_TOP - 0.02,
+    PUCK_TOP + 0.13,
+  );
+  return [
+    { tris: puckDisc(4), part: "body", palette: PALETTES.bean },
+    { tris: play, part: "hole" },
+  ];
+}
+
 // A unit black sphere: the bean's dot eyes and mouth, scaled and placed in the scene.
 export function buildFeature(): Tri[] {
   return sphere(8, 16).map((t) => ({ p: t.p, n: t.n, color: HOLE, part: "hole" as Part }));
@@ -543,6 +561,7 @@ export const OBJECT_SPECS = {
   repeat: { pieces: repeatPieces, palette: PALETTES.repeat },
   slower: { pieces: slowerPieces, palette: PALETTES.slower },
   gear: { pieces: gearPieces, palette: PALETTES.gear },
+  restart: { pieces: restartPieces, palette: PALETTES.bean },
 };
 export type PropId = keyof typeof OBJECT_SPECS;
 

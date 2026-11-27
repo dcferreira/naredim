@@ -33,7 +33,7 @@ export class PropMeshes extends BaseScriptComponent {
   bean: SceneObject;
 
   @input
-  @hint("Parent of the pucks (children named Repeat, Slower, Gear)")
+  @hint("Parent of the pucks (children named Repeat, Slower, Gear, Restart)")
   buttonsRoot: SceneObject;
 
   onAwake(): void {
@@ -51,7 +51,7 @@ export class PropMeshes extends BaseScriptComponent {
     this.apply(this.bean, "bean", 0);
     this.addFace(this.bean);
     if (this.buttonsRoot) {
-      const pucks: Record<string, PropId> = { Repeat: "repeat", Slower: "slower", Gear: "gear" };
+      const pucks: Record<string, PropId> = { Repeat: "repeat", Slower: "slower", Gear: "gear", Restart: "restart" };
       for (let i = 0; i < this.buttonsRoot.getChildrenCount(); i++) {
         const so = this.buttonsRoot.getChild(i);
         if (pucks[so.name]) this.apply(so, pucks[so.name], 0);

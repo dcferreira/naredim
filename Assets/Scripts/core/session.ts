@@ -24,6 +24,8 @@ export type Input =
   | { type: "setLanguage"; lang: Lang }
   // Panel-only, like setLanguage: closes the panel and restarts at the first order of the level.
   | { type: "setLevel"; level: Level }
+  // The Restart puck, shown only after the end: the level again from its first order.
+  | { type: "restart" }
   | { type: "clipFinished"; clip: ClipRef };
 
 export type Phase =
@@ -320,12 +322,12 @@ export function createSession(opts: SessionOptions = {}): Session {
     for (const [object, p] of items) onRelease(object, p.x, p.d, out, p.forced);
   }
 
-  // The panel's level pick: everything starts over at the first order of the level.
-  // No intro and no wordmark; the language is kept.
+  // Everything starts over at the first order of the level, freshly shuffled (a level pick,
+  // the Restart puck, or a language pick after the end). No intro; the language is kept.
   function restartAtLevel(next: Level, out: Command[]) {
     const wasEnded = phase === "ended";
+    if (panelOpen) out.push({ type: "closePanel" });
     panelOpen = false;
-    out.push({ type: "closePanel" });
     clearHints(out);
     if (wasEnded) out.push({ type: "hideWordmark" });
     level = next;
@@ -408,7 +410,9 @@ export function createSession(opts: SessionOptions = {}): Session {
         case "setLanguage":
           if (!panelOpen) break;
           lang = event.lang;
-          closePanelAndResume(out);
+          // After the end there is nothing to resume: start the level again, in the new language.
+          if (phase === "ended") restartAtLevel(level, out);
+          else closePanelAndResume(out);
           break;
         case "setLevel":
           if (!panelOpen || (event.level !== 1 && event.level !== 2)) break;
@@ -416,6 +420,11 @@ export function createSession(opts: SessionOptions = {}): Session {
           // end it starts that level again.
           if (event.level === level && phase !== "ended") closePanelAndResume(out);
           else restartAtLevel(event.level, out);
+          break;
+        case "restart":
+          // Not while an object is in the hand: the lens could not send it home, and its
+          // release would then be lost. Let go first, then press again.
+          if (phase === "ended" && held.size === 0) restartAtLevel(level, out);
           break;
         case "clipFinished":
 

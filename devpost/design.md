@@ -52,7 +52,7 @@ Brief: about 12 orders (5 take, 5 put + place, 2 two-step), then a recap.
 7. **Two-step orders.** Each step is tracked on its own. Finishing step 1 plays a small step chime with no praise and leaves the objects in place; step 2 gets the full reward. Hints work per step.
 8. **Language switch.** Gear → panel → pick a language. The panel closes and the current order replays in the new language. Hint state is kept, and word tags switch language. English is the default at every start (the preview can't keep a saved choice).
 9. **Recap.** After order 12, if any order was hinted: a short intro clip ("Let's do the tricky ones again."), then each hinted order once more, with the hint ladder fresh. If none were hinted, skip straight to the end.
-10. **End.** The closing line ("Great, we're done."), the bean's praise hop, every object does a small hop, and the wordmark floats above the plate. The table stays. To start again, restart the lens (no restart button in v1).
+10. **End.** The closing line ("Great, we're done."), the bean's praise hop, every object does a small hop, and the wordmark floats above the plate. The table stays. Repeat and Slower hide and a gold Restart puck (a play triangle) pops up in their place; pressing it starts the level again from its first order, freshly shuffled, in the same language. A language pick after the end starts again too, in the new language.
 
 ## 4. Hands: grab and drop (D)
 - **Grab:** Interaction Kit `Interactable` + `InteractableManipulation` on each object, with a box collider 1 cm larger than the mesh (more for the apple and spoon). The mouse works the same in Interactive Preview. Containers can be grabbed too ("Take the plate").

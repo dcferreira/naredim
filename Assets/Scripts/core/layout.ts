@@ -49,6 +49,11 @@ export const FIXTURES = {
   gear: { x: 15.25, d: 6 },
 } satisfies Record<string, Pos>;
 
+// The Restart puck, shown only after the end, in place of Repeat and Slower (hidden then):
+// centred between their spots. Not a fixture: it is never on the table during play, so it
+// does not keep hint rings away.
+export const RESTART_PUCK: Pos = { x: 0.25, d: 6 };
+
 // Mesh footprint radius per object (half the larger horizontal extent, measured
 // in the scene, 25 Nov). The spoon is the conservative 9 (30 degree yaw).
 export const FOOTPRINT_R: Record<ObjectId, number> = { apple: 4, spoon: 9, cup: 5.85, bowl: 7.5, plate: 13 };

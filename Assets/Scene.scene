@@ -526,6 +526,22 @@
     []
   Components:
     []
+- !<ScriptComponent/19af8b1d-4b1a-4def-bcfe-fbe7fb891469>
+  PrefabRemaps:
+    []
+  Name: PuckButton
+  Enabled: true
+  ScriptAsset: !<reference> 45a38acf-a339-4ed5-80a3-260a83eee516
+  ScriptInputsDefault:
+    {}
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      action: restart
+  ScriptTypes:
+    "":
+      {}
 - !<RenderMeshVisual/1f969daa-5809-4500-b314-98d91ccba131>
   PrefabRemaps:
     []
@@ -1349,6 +1365,26 @@
   ScriptTypes:
     "":
       {}
+- !<RenderMeshVisual/6f34d385-be03-44f3-a6a5-c655885abffd>
+  PrefabRemaps:
+    []
+  Name: Render Mesh Visual
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> cfe6b375-05f3-4ac2-85cf-f12b6c93cb3c
+  Mesh: !<reference> 6f3a94cd-68f4-40c3-aafe-e96bbfa02e8d
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
 - !<ScriptComponent/6f8df21a-2531-4c1f-a865-f591aaae3dd2>
   PrefabRemaps:
     []
@@ -2621,6 +2657,7 @@
     - !<own> a2289d13-6df4-4504-b32c-5052fdc60489
     - !<own> ece865fb-0875-4615-9cc6-faf57b7811ff
     - !<own> 3e830045-7565-4ef5-a852-6d0fcb047c95
+    - !<own> d4a07180-3f3b-4cd6-b460-fc28a888932f
   Components:
     []
 - !<ScriptComponent/d3e2fbc5-8795-4913-9af6-c8626f8e6d9c>
@@ -2639,6 +2676,22 @@
   ScriptTypes:
     "":
       {}
+- !<SceneObject/d4a07180-3f3b-4cd6-b460-fc28a888932f>
+  PrefabRemaps:
+    []
+  Name: Restart
+  Enabled: false
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.250000, y: 0.750000, z: -6.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 8.000000, y: 1.500000, z: 8.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 6f34d385-be03-44f3-a6a5-c655885abffd
+    - !<own> 19af8b1d-4b1a-4def-bcfe-fbe7fb891469
 - !<SceneObject/d4a9c5e3-fe96-4824-9b20-59f5ad39eabd>
   PrefabRemaps:
     []

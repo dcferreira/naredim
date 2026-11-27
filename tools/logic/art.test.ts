@@ -10,6 +10,7 @@ import {
   hexToRgb,
   lathe,
   OBJECT_SPECS,
+  PALETTES,
   PLATE_WELL,
   buildFeature,
   prism,
@@ -179,8 +180,9 @@ describe("tube (puck icons)", () => {
 });
 
 describe("pucks (design system: Repeat, Slower, gear; icons are holes)", () => {
-  const cases: Array<["repeat" | "slower" | "gear", number]> = [
+  const cases: Array<["repeat" | "slower" | "gear" | "restart", number]> = [
     ["repeat", 8],
+    ["restart", 8],
     ["slower", 8],
     ["gear", 5],
   ];
@@ -200,6 +202,20 @@ describe("pucks (design system: Repeat, Slower, gear; icons are holes)", () => {
       expect(Math.max(-hb.min.x, hb.max.x, -hb.min.z, hb.max.z)).toBeLessThan(w / 2);
     });
   }
+});
+
+describe("the Restart puck (shown after the end, in place of Repeat and Slower)", () => {
+  it("is gold (the bean's tokens), not Repeat's blue, and its icon is a play triangle pointing right", () => {
+    const tris = buildObject("restart", { x: 0, y: 0.6, z: 0.8 });
+    expect(OBJECT_SPECS.restart.palette).toBe(PALETTES.bean);
+    const holes = tris.filter((t) => t.part === "hole");
+    const hb = bounds(holes);
+    expect(hb.max.x).toBeGreaterThan(1.5); // the tip, on the right
+    expect(-hb.min.x).toBeLessThan(1.3); // the flat back, on the left
+    expect(hb.max.z - hb.min.z).toBeGreaterThan(2.5); // tall enough to read at arm's length
+    // a solid triangle, not Repeat's open arc: one closed prism (2 caps + 3 sides of 2)
+    expect(holes.length).toBe(8);
+  });
 });
 
 describe("bean face features", () => {

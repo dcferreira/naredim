@@ -1,11 +1,11 @@
-// A puck on the table (Repeat, Slower, gear). Forwards a press to the director.
+// A puck on the table (Repeat, Slower, gear, Restart). Forwards a press to the director.
 import { Interactable } from "InteractionKit.lspkg/Components/Interaction/Interactable/Interactable";
 import { Highlight, fitBoxCollider } from "./Highlight";
 
 @component
 export class PuckButton extends BaseScriptComponent {
   @input
-  @hint("repeat | slower | gear")
+  @hint("repeat | slower | gear | restart")
   action: string;
 
   onPress: ((action: string) => void) | null = null;
@@ -29,6 +29,13 @@ export class PuckButton extends BaseScriptComponent {
         if (this.onPress) this.onPress(this.action);
       });
     });
+  }
+
+  // Shown or hidden as a whole: a hidden puck has no collider and no hover. A puck that starts
+  // disabled in the scene wakes (collider, Interactable) the first time it is shown.
+  setShown(on: boolean): void {
+    if (!on && this.highlight) this.highlight.set(false);
+    this.getSceneObject().enabled = on;
   }
 
   setEnabled(on: boolean): void {

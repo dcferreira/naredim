@@ -2,7 +2,7 @@
 // Lens events → session inputs; session commands → scene effects.
 // Rules live in core/; this file only translates and animates.
 import type { ClipRef, Command } from "../core/commands";
-import { FIXTURE_R, FIXTURES, HOME_ROTATION_DEG, homeFor } from "../core/layout";
+import { FIXTURE_R, FIXTURES, HOME_ROTATION_DEG, RESTART_PUCK, homeFor } from "../core/layout";
 import { NOUNS, OBJECT_IDS } from "../core/orders";
 import type { Lang, Level, ObjectId } from "../core/orders";
 import { createSession } from "../core/session";
@@ -74,6 +74,8 @@ export class NaredimDirector extends BaseScriptComponent {
   private session: Session;
   private objects: Partial<Record<ObjectId, GrabbableObject>> = {};
   private pucks: PuckButton[] = [];
+  private restartPuck: PuckButton | null = null; // shown only after the end
+  private endPucks = false; // the end set is showing: Restart in, Repeat and Slower out
   private tweens = new Tweens();
   private hints: Hints;
   private wordmark: Wordmark | null = null;
@@ -147,8 +149,9 @@ export class NaredimDirector extends BaseScriptComponent {
       const so = this.buttonsRoot.getChild(i);
       const p = so.getComponent(PuckButton.getTypeName()) as PuckButton;
       if (!p) continue;
-      this.pucks.push(p);
-      const f = (FIXTURES as Record<string, { x: number; d: number }>)[p.action];
+      if (p.action === "restart") this.restartPuck = p;
+      else this.pucks.push(p);
+      const f = p.action === "restart" ? RESTART_PUCK : (FIXTURES as Record<string, { x: number; d: number }>)[p.action];
       if (f) this.placeFixture(so, f.x, f.d);
       p.onPress = (a) => this.onPuck(a);
     }
@@ -186,6 +189,7 @@ export class NaredimDirector extends BaseScriptComponent {
     if (action === "repeat") this.send({ type: "pressRepeat" });
     else if (action === "slower") this.send({ type: "pressSlower" });
     else if (action === "gear") this.onGear();
+    else if (action === "restart") this.send({ type: "restart" });
   }
 
   // Gear toggles the panel. Core decides whether it may open (not in intro/idle).
@@ -306,8 +310,25 @@ export class NaredimDirector extends BaseScriptComponent {
           if (this.panel && this.panel.isOpen()) this.closePanel();
           break;
         case "end":
+          this.showEndPucks(true);
           break;
       }
+    }
+    // Any way out of the end (Restart, a level or a language pick) brings the play pucks back.
+    if (this.endPucks && this.session.state().phase !== "ended") this.showEndPucks(false);
+  }
+
+  // At the end Repeat and Slower do nothing, so they go and Restart pops in on their spot.
+  private showEndPucks(end: boolean): void {
+    this.endPucks = end;
+    for (const p of this.pucks) if (p.action === "repeat" || p.action === "slower") p.setShown(!end);
+    const r = this.restartPuck;
+    if (!r) return;
+    r.setShown(end);
+    if (end) {
+      const t = r.getSceneObject().getTransform();
+      t.setLocalScale(vec3.zero());
+      this.tweens.run(POP_EACH, (k) => t.setLocalScale(vec3.one().uniformScale(Math.max(0, easeOutBack(k)))));
     }
   }
 

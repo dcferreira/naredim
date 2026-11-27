@@ -53,4 +53,4 @@
     - '// @input Asset.Material material {"hint":"Unlit vertex-colour material (SimpleVertexBaseColor)"}'
     - '// @input SceneObject objectsRoot {"hint":"Parent of the grabbable objects (children named apple, cup, plate, bowl, spoon)"}'
     - // @input SceneObject bean
-    - '// @input SceneObject buttonsRoot {"hint":"Parent of the pucks (children named Repeat, Slower, Gear)"}'
+    - '// @input SceneObject buttonsRoot {"hint":"Parent of the pucks (children named Repeat, Slower, Gear, Restart)"}'

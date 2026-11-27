@@ -11,7 +11,7 @@ const LEAF_DIR = join(ROOT, "Assets", "Scripts", "leaf");
 const SCENE = readFileSync(join(ROOT, "Assets", "Scene.scene"), "utf8");
 
 // Every scene object a scenario may look up by name. Each must exist in Scene.scene.
-const NAMES = ["Naredim", "Bean", "apple", "cup", "spoon", "plate", "bowl", "Repeat", "Slower"];
+const NAMES = ["Naredim", "Bean", "apple", "cup", "spoon", "plate", "bowl", "Repeat", "Slower", "Restart"];
 
 // A SceneObject entry (not a component entry, which also has a "Name:" line).
 const isSceneObject = (n: string) =>

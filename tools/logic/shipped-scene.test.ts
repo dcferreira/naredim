@@ -55,3 +55,35 @@ describe("the shipped lens", () => {
     expect(calls[0]).toMatch(/^\{\s*random:\s*Math\.random\s*\}$/);
   });
 });
+
+// The Restart puck: a PuckButton with action "restart" under the pucks' parent, disabled in the
+// scene so it has no collider or hover until the director shows it at the end.
+describe("the Restart puck", () => {
+  // Scene.scene is a list of "- !<Type/uuid>" blocks.
+  const blocks = SCENE.split(/\n(?=- !<)/);
+  const byId = (id: string) => blocks.find((b) => b.startsWith(`- !<`) && b.includes(`/${id}>`)) ?? "";
+  const named = (name: string) => blocks.filter((b) => b.startsWith("- !<SceneObject/") && new RegExp(`\\n  Name: ${name}\\n`).test(b));
+  const ownIds = (b: string) => [...b.matchAll(/!<own> ([0-9a-f-]{36})/g)].map((m) => m[1]);
+  const puckMeta = readFileSync(join(SCRIPTS, "lens", "PuckButton.ts.meta"), "utf8");
+  const puckScript = (puckMeta.match(/PrimaryAsset: !<reference> ([0-9a-f-]{36})/) as RegExpMatchArray)[1];
+
+  it("is one scene object under Buttons, next to Repeat", () => {
+    const restart = named("Restart");
+    expect(restart).toHaveLength(1);
+    const id = (restart[0].match(/^- !<SceneObject\/([0-9a-f-]{36})>/) as RegExpMatchArray)[1];
+    const buttons = named("Buttons");
+    expect(buttons).toHaveLength(1);
+    expect(ownIds(buttons[0])).toContain(id);
+  });
+
+  it("starts disabled", () => {
+    expect(named("Restart")[0]).toMatch(/\n  Enabled: false\n/);
+  });
+
+  it("carries a PuckButton whose action is restart", () => {
+    const scripts = ownIds(named("Restart")[0]).map(byId).filter((b) => b.startsWith("- !<ScriptComponent/"));
+    const puck = scripts.filter((b) => b.includes(`ScriptAsset: !<reference> ${puckScript}`));
+    expect(puck).toHaveLength(1);
+    expect(puck[0]).toMatch(/\n      action: restart\n/);
+  });
+});

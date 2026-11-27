@@ -44,4 +44,4 @@
     -
       {}
   InputLines:
-    - '// @input string action {"hint":"repeat | slower | gear"}'
+    - '// @input string action {"hint":"repeat | slower | gear | restart"}'
