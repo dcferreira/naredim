@@ -1,7 +1,8 @@
 // Level 2, "give me": the bean is the target. o16 (give me the apple): the wrong object at the
 // bean is wrong; the apple at the bean is a reward and glides home. Then o19, the two-step order
 // (apple behind the bowl, then give me the cup): a step chime after step 1, a reward after step 2.
-// Reaches o16 and o19 by playing o13-o18 by hand (a jump would be a write path into the session,
+// Order-agnostic: o16 and o19 are reached by playing whatever order comes by hand (shuffled or not).
+// Reaches o16 and o19 by playing the orders before them by hand (a jump would be a write path into the session,
 // which the read-only probe rule forbids). Takes real time: run it with a longer timeout than the default is NOT needed (the LEAF default is 600 s; the run takes about 2 min).
 // Asserts the scene: the apple really sits at the bean, then really is home; the chimes really
 // sound. Run it alone from a fresh lens.
@@ -9,7 +10,6 @@ import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import {expect} from "Leaf.lspkg/Utils/common/Expect"
 import {sleep} from "Leaf.lspkg/Utils/common/Utils"
 import {FIXTURES, GIVE_RADIUS} from "../core/layout"
-import {levelOrders} from "../core/orders"
 import {
   NaredimLeafInteractor,
   beanSpot,
@@ -21,10 +21,12 @@ import {
   relationPoint,
   requireFreshLens,
   sfxAudio,
-  startAtL2,
+  enterLevel2,
+  solveL2Until,
   startSampler,
   untilAllHome,
-  untilOrderId,
+  until,
+  untilOrderAfter,
   untilSceneAt,
   untilSceneNear,
   untilSpeech,
@@ -37,7 +39,9 @@ export class Criterion7Scenario extends Scenario {
     const hand = new NaredimLeafInteractor()
     hand.assertHeld = true // every grab must really pick up the named prop (the cup hides the apple at HOME_L2)
     requireFreshLens()
-    await startAtL2(hand, 16) // o13-o15 by hand; o16 "Give me the apple." is active
+    await enterLevel2(hand)
+    // o16 "Give me the apple." is among the first six orders presented: solve what comes before it.
+    await solveL2Until(hand, (id) => id === "o16")
     expect(probe().state().orderId).toBe("o16")
     const bean = beanSpot()
 
@@ -60,7 +64,7 @@ export class Criterion7Scenario extends Scenario {
     const reward = probe().log().slice(mark)
     expect(cmdTypes(reward).slice(0, 5).join(",")).toBe("place,playSfx,playClip,sparkle,beanHop")
     expect(clipIds(reward)[0].startsWith("praise_")).toBe(true)
-    await untilOrderId("o17", mark)
+    await untilOrderAfter("o16", mark)
     const h = homePos(2, "apple")
     await untilSceneNear("apple", h.x, h.d, 1)
     const seen = sampler.stop()
@@ -69,15 +73,9 @@ export class Criterion7Scenario extends Scenario {
     expect(cmdTypes(probe().log().slice(mark)).indexOf("glideHome") >= 0).toBe(true)
     await untilAllHome(2) // the cup too
 
-    // 3. o17, o18 by hand, then o19: apple behind the bowl, then give me the cup.
-    for (const o of levelOrders(2).filter((x) => x.id === "o17" || x.id === "o18")) {
-      const step = o.steps[0]
-      const ref = probe().state().positions[step.container as "bowl"]
-      const p = relationPoint(step.rel as "behind" | "inFrontOf", ref, step.container as "bowl")
-      mark = probe().log().length
-      await hand.dropAt(step.object, p.x, p.d)
-      await untilOrderId(`o${Number(o.id.slice(1)) + 1}`, mark)
-    }
+    // 3. Solve whatever comes by hand until o19: apple behind the bowl, then give me the cup.
+    //    (The two-step orders come last, o19 and o20 in either order; o20 is solved like any other.)
+    await solveL2Until(hand, (id) => id === "o19")
     expect(probe().state().orderId).toBe("o19")
 
     // 4. Step 1 (apple behind the bowl): a step chime, no reward, still o19, now on step 2.
@@ -97,7 +95,8 @@ export class Criterion7Scenario extends Scenario {
     expect(chime.heard()).toBe(true) // the step chime really sounded
     expectSceneAt("apple", behind.x, behind.d) // and the apple stays where it was put
 
-    // 5. Step 2 (give me the cup): the reward, then everything glides home.
+    // 5. Step 2 (give me the cup): the reward, then everything glides home. o19 may be the last order of
+    //    the level: then the session ends instead of speaking another order.
     const reward2 = watchAudio(sfxAudio)
     mark = probe().log().length
     await hand.dropAt("cup", bean.x, bean.d)
@@ -108,7 +107,10 @@ export class Criterion7Scenario extends Scenario {
     expect((end[1] as {sfx: string}).sfx).toBe("chime")
     expect(clipIds(end)[0].startsWith("praise_")).toBe(true)
     expect(reward2.heard()).toBe(true)
-    await untilOrderId("o20", mark)
+    await until("the next order spoken, or the level ended", () => {
+      const st = probe().state()
+      return st.phase === "ended" || st.phase === "recapIntro" || (st.orderId !== null && st.orderId !== "o19" && st.phase === "order" && clipIds(probe().log().slice(mark)).indexOf(st.orderId) >= 0)
+    })
     await untilAllHome(2)
   }
 }

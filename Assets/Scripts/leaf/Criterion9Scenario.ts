@@ -4,6 +4,8 @@
 //     the preview. Letting go there counts as right.
 // (a) A drag with the hand sinking below the table: the object never goes under the tabletop.
 // Both parts run and are reported together, so a failure names every broken one.
+// Order-agnostic: o15 is reached whenever the lens presents it (shuffle on or off), and the sinking drag
+// uses a prop the active order does not ask for.
 // Run it alone from a fresh lens.
 import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import {findSceneObjectByName, sleep} from "Leaf.lspkg/Utils/common/Utils"
@@ -15,7 +17,9 @@ import {
   requireFreshLens,
   startAtL2,
   startSampler,
-  untilOrderId,
+  untilOrderAfter,
+  activeOrder,
+  wrongObjectFor,
 } from "./NaredimLeafSupport"
 
 const SINK_CM = 25 // how far the hand sinks in (a): well under the tabletop
@@ -40,7 +44,7 @@ export class Criterion9Scenario extends Scenario {
     await hand.pointAt("cup", aim)
     let notRight = ""
     try {
-      await untilOrderId("o16", mark) // a right drop: praise, then the next order
+      await untilOrderAfter("o15", mark) // a right drop: praise, then the next order
     } catch (e) {
       notRight = `${e}`
     }
@@ -54,14 +58,15 @@ export class Criterion9Scenario extends Scenario {
     )
     if (notRight) failures.push(`(b) the aimed drop behind the bowl was not right (order ${s.orderId}, ${s.wrongDrops} wrong): ${notRight}`)
 
-    // (a) At o16 (or still o15): drag the spoon, which neither order uses, with the hand sinking
-    //     below the table; sample its height every frame. (Not at o01: grabbing the apple is o01.)
-    const sampler = startSampler("spoon")
-    await hand.moveHand("spoon", new vec3(0, -SINK_CM, 0))
+    // (a) At the order after o15 (or still o15): drag a prop the active order does not use, with the
+    //     hand sinking below the table; sample its height every frame.
+    const prop = wrongObjectFor(activeOrder())
+    const sampler = startSampler(prop)
+    await hand.moveHand(prop, new vec3(0, -SINK_CM, 0))
     const heights = sampler.stop().map((x) => x.height)
     const lowest = Math.min(...heights)
-    print(`[c9] (a) spoon height over ${heights.length} frames: lowest ${lowest.toFixed(2)} cm above the tabletop`)
-    if (!(lowest >= 0)) failures.push(`(a) the spoon went ${(-lowest).toFixed(1)} cm under the tabletop`)
+    print(`[c9] (a) ${prop} height over ${heights.length} frames: lowest ${lowest.toFixed(2)} cm above the tabletop`)
+    if (!(lowest >= 0)) failures.push(`(a) the ${prop} went ${(-lowest).toFixed(1)} cm under the tabletop`)
     await sleep(800)
 
     if (failures.length > 0) throw new Error(failures.join("; "))

@@ -5,7 +5,7 @@
 // They drive the lens the way a hand does (drag, pinch a puck), never through the probe.
 import type {Command} from "../core/commands"
 import type {Level, ObjectId, Order, Rel} from "../core/orders"
-import {OBJECT_IDS, levelOrders} from "../core/orders"
+import {OBJECT_IDS, ORDERS, levelOrders} from "../core/orders"
 import type {Pos} from "../core/layout"
 import {FIXTURES, FOOTPRINT_R, RELATION_ZONE, homeFor} from "../core/layout"
 import type {SessionState} from "../core/session"
@@ -32,20 +32,46 @@ const DRAG_MS = 2500 // long enough for the loop to converge at 25% per update
 const IK_DEFAULT_REACH_CM = 500 // BaseInteractor's default maxRaycastDistance
 
 /**
- * Every scenario assumes a fresh lens (order 1 active or about to be, nothing grabbed yet).
+ * Every scenario assumes a fresh lens (a level-1 take order active or about to be, nothing grabbed
+ * yet). With the shuffle on the first order is any of o01-o05, so it is not pinned to one id.
  * LEAF resets the preview before an isolated run, but NOT between scenarios run as one session,
  * so run them one at a time; this turns a wrong run into a clear failure instead of a timeout.
  */
 export function requireFreshLens(): void {
   const s = probe().state()
+  const firstKind = s.orderId === null ? "take" : orderById(s.orderId).kind
   const fresh =
     (s.phase === "intro" || s.phase === "order") &&
-    (s.orderId === null || s.orderId === "o01") &&
+    s.level === 1 &&
+    firstKind === "take" &&
     s.wrongDrops === 0 &&
+    s.hinted.length === 0 &&
     !s.recap
   if (!fresh) {
     throw new Error(`not a fresh lens (phase ${s.phase}, order ${s.orderId}): run this scenario on its own`)
   }
+}
+
+/** An order by id (ORDERS is the fixed table; the shuffle only changes the sequence). */
+export function orderById(id: string): Order {
+  const o = ORDERS.find((x) => x.id === id)
+  if (!o) throw new Error(`no order ${id}`)
+  return o
+}
+
+/** The order that is active right now, read from the probe (never assumed from a number). */
+export function activeOrder(): Order {
+  const id = probe().state().orderId
+  if (id === null) throw new Error(`no active order (phase ${probe().state().phase})`)
+  return orderById(id)
+}
+
+/** A prop that is neither the object nor the container of any step of `o`: whatever is done
+ *  with it can never solve or advance `o` (tools/logic/order-agnostic.test.ts checks this). */
+export function wrongObjectFor(o: Order): ObjectId {
+  const used = o.steps.flatMap((s) => (s.container ? [s.object, s.container] : [s.object]))
+  for (const id of OBJECT_IDS) if (used.indexOf(id) < 0) return id
+  throw new Error("no wrong object")
 }
 
 export function probe(): Probe {
@@ -488,12 +514,23 @@ export async function until(what: string, pred: () => boolean, timeoutMs: number
   await waitUntil(pred, timeoutMs, () => `${what} (state: ${JSON.stringify(probe().state())})`)
 }
 
-/** The lens has started and order `n` (1-based) is the active one, its spoken clip played. */
-export async function untilOrder(n: number): Promise<void> {
-  const id = `o${String(n).padStart(2, "0")}`
-  await until(`order ${id} spoken`, () => {
+/** The lens has started and an order is active with its spoken clip played (which one is up to
+ *  the lens: o01-o05 in a fixed session, any take order when shuffled). */
+export async function untilFirstOrder(): Promise<void> {
+  await until("the first order spoken", () => {
     const p = probe()
-    return p.state().orderId === id && clipIds(p.log()).indexOf(id) >= 0 && p.state().phase === "order"
+    const id = p.state().orderId
+    return id !== null && p.state().phase === "order" && clipIds(p.log()).indexOf(id) >= 0
+  })
+}
+
+/** A different order than `prevId` is active and its clip was played after log index `mark`.
+ *  Comparing ids, not clips, so a late auto-repeat of the old order cannot pass for the next one. */
+export async function untilOrderAfter(prevId: string, mark: number): Promise<void> {
+  await until(`an order after ${prevId} spoken`, () => {
+    const p = probe()
+    const id = p.state().orderId
+    return id !== null && id !== prevId && p.state().phase === "order" && clipIds(p.log().slice(mark)).indexOf(id) >= 0
   })
 }
 
@@ -514,12 +551,15 @@ export async function solveOrder(hand: NaredimLeafInteractor, o: Order): Promise
   }
 }
 
-/** Solve orders 1..n-1 and stop with order n active and spoken. */
+/** Solve the first n-1 orders PRESENTED and stop with the n-th active and spoken. By position, so
+ *  it holds with the shuffle on or off: orders 1-5 are takes, 6-10 puts, 11-12 two-step. */
 export async function startAt(hand: NaredimLeafInteractor, n: number): Promise<void> {
-  await untilOrder(1)
-  for (const o of levelOrders(1).slice(0, n - 1)) {
+  await untilFirstOrder()
+  for (let i = 1; i < n; i++) {
+    const o = activeOrder()
+    const mark = probe().log().length
     await solveOrder(hand, o)
-    await untilOrder(Number(o.id.slice(1)) + 1)
+    await untilOrderAfter(o.id, mark)
   }
 }
 
@@ -665,18 +705,39 @@ export async function solveOrderL2(hand: NaredimLeafInteractor, o: Order): Promi
   }
 }
 
-/** From a fresh lens: pick level 2, then solve o13 ... o(n-1) by hand; stop with order `n` active. */
-export async function startAtL2(hand: NaredimLeafInteractor, n: number): Promise<void> {
-  await untilOrder(1)
+/** From a fresh lens: pick level 2, then solve presented orders by hand until `want(activeId)`
+ *  holds; that order is left active and spoken. Its id is returned. (With the shuffle on, the
+ *  level-2 puts o13-o18 come in any order and then o19/o20 in either order; with it off, in id order.) */
+export async function solveL2Until(hand: NaredimLeafInteractor, want: (id: string) => boolean): Promise<string> {
+  for (let guard = 0; guard < levelOrders(2).length; guard++) {
+    const s = probe().state()
+    if (s.phase === "ended") throw new Error("the level ended before the wanted order came")
+    const o = activeOrder()
+    if (want(o.id)) return o.id
+    const mark = probe().log().length
+    await solveOrderL2(hand, o)
+    await untilOrderAfter(o.id, mark)
+  }
+  throw new Error("the wanted order never came")
+}
+
+/** From a fresh lens: pick level 2 and wait for its first order (any of the puts o13-o18). */
+export async function enterLevel2(hand: NaredimLeafInteractor): Promise<void> {
+  await untilFirstOrder()
   const since = probe().log().length
   await chooseLevel(hand, 2)
-  await untilOrderId("o13", since)
-  for (const o of levelOrders(2)) {
-    const k = Number(o.id.slice(1))
-    if (k >= n) break
-    await solveOrderL2(hand, o)
-    await untilOrderId(`o${k + 1}`, since) // level-2 clips are first played after the pick
-  }
+  await until("a level-2 order spoken", () => {
+    const p = probe()
+    const id = p.state().orderId
+    return p.state().level === 2 && id !== null && p.state().phase === "order" && clipIds(p.log().slice(since)).indexOf(id) >= 0
+  })
+}
+
+/** From a fresh lens: pick level 2, then solve presented orders until the order with this id is
+ *  active (kept for c9, which walks to o15). */
+export async function startAtL2(hand: NaredimLeafInteractor, n: number): Promise<void> {
+  await enterLevel2(hand)
+  await solveL2Until(hand, (id) => id === `o${n}`)
 }
 
 // ===========================================================================

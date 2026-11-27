@@ -1,14 +1,19 @@
 // Done criterion 5: switch to Slovene through the gear, then 12 orders, the recap and the
 // closing line. Mirrors tools/logic/done-criteria.test.ts, "done criterion 5", through the
 // real panel: Gear puck -> panel -> the Slovenščina button.
+// Order-agnostic: orders are read from the probe as they come (a fixed sequence with the shuffle
+// off, shuffled within tiers when on). The wrong drops go on the 4th and 9th orders PRESENTED, and
+// the recap is asserted in play order.
 // Needs the M2 scene (LanguagePanel, Lang_sl) and takes real time: run it with
 // __leaf__timeout_secs = 900.
 import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import {expect} from "Leaf.lspkg/Utils/common/Expect"
 import {findSceneObjectByName, sleep} from "Leaf.lspkg/Utils/common/Utils"
 import {CLIP_IDS, CLIP_TEXT, NOUNS, levelOrders} from "../core/orders"
+import type {OrderId} from "../core/orders"
 import {
   NaredimLeafInteractor,
+  activeOrder,
   clipIds,
   langButtonLookIssues,
   langLabelOneLine,
@@ -21,8 +26,10 @@ import {
   solveOrder,
   tagWord,
   until,
+  wrongObjectFor,
   untilGone,
-  untilOrder,
+  untilFirstOrder,
+  untilOrderAfter,
   untilShown,
   untilSpeech,
 } from "./NaredimLeafSupport"
@@ -32,26 +39,33 @@ export class Criterion5Scenario extends Scenario {
   async run(): Promise<void> {
     const hand = new NaredimLeafInteractor()
     requireFreshLens()
+    // A wrong drop on the active order: a take is wronged by another prop; a put by its own prop
+    // dropped far from the container.
     const wrongDrop = async () => {
+      const o = activeOrder()
+      const wrong = o.kind === "take" ? wrongObjectFor(o) : o.steps[0].object
       const before = probe().log().length
-      await hand.dropAt("apple", -50, 70)
+      await hand.dropAt(wrong, -50, 70)
       await sleep(800)
       return probe().log().slice(before)
     }
     const panelOpen = () => findSceneObjectByName("PanelSurface").enabled
     const panelScale = () => findSceneObjectByName("PanelSurface").getTransform().getLocalScale().x
 
-    const L1 = levelOrders(1)
-    for (const o of L1) {
-      const n = Number(o.id.slice(1))
-      await untilOrder(n)
+    const played: OrderId[] = [] // the orders in the order they were presented
+    await untilFirstOrder()
+    for (let n = 1; n <= levelOrders(1).length; n++) {
+      const o = activeOrder()
+      played.push(o.id)
+      const markNext = probe().log().length
 
-      if (o.id === "o04") {
+      if (n === 4) {
+        expect(o.kind).toBe("take")
         await wrongDrop()
         await wrongDrop() // 2 wrong drops: hinted
       }
-      if (o.id === "o06") {
-        // gear -> panel -> Slovenščina: the current order replays in Slovene
+      if (n === 6) {
+        // gear -> panel -> Slovenščina: the current (6th) order replays in Slovene
         let before = probe().log().length
         const opening = startScaleSampler("PanelSurface")
         let grew: {shown: boolean; scale: number}[] = []
@@ -90,54 +104,62 @@ export class Criterion5Scenario extends Scenario {
         // It shrinks away (150 ms) rather than vanishing on the pick.
         expect(shrank.length >= 1).toBe(true)
         await slovene // the order really plays again, audibly
-        await until("order 6 replayed in Slovene", () => clipIds(probe().log().slice(before)).length > 0)
+        await until("the 6th order replayed in Slovene", () => clipIds(probe().log().slice(before)).length > 0)
         const fresh = probe().log().slice(before)
         expect(cmdTypes(fresh).slice(0, 2).join(",")).toBe("closePanel,playClip")
         const c = fresh[1]
-        expect(c.type === "playClip" && c.clip.lang === "sl" && c.clip.id === "o06").toBe(true)
+        expect(c.type === "playClip" && c.clip.lang === "sl" && c.clip.id === o.id).toBe(true)
       }
-      if (o.id === "o09") {
+      if (n === 9) {
+        expect(o.kind).toBe("put")
+        const prop = o.steps[0].object
+        const container = o.steps[0].container as "plate" | "bowl" | "cup"
         await wrongDrop()
         await wrongDrop()
         const third = await wrongDrop()
         const tags = third.find((c) => c.type === "showTags")
-        expect(!!tags && tags.type === "showTags" && tags.objects.join(",") === "cup,plate" && tags.lang === "sl").toBe(true)
+        expect(!!tags && tags.type === "showTags" && tags.objects.join(",") === `${prop},${container}` && tags.lang === "sl").toBe(true)
         // The words are really on the objects, in Slovene.
-        await untilShown("Tag_cup")
-        await untilShown("Tag_plate")
-        expect(tagWord("cup")).toBe(NOUNS.sl.cup)
-        expect(tagWord("plate")).toBe(NOUNS.sl.plate)
+        await untilShown(`Tag_${prop}`)
+        await untilShown(`Tag_${container}`)
+        expect(tagWord(prop)).toBe(NOUNS.sl[prop])
+        expect(tagWord(container)).toBe(NOUNS.sl[container])
         const fourth = await wrongDrop()
         const glow = fourth.find((c) => c.type === "glow")
-        expect(!!glow && glow.type === "glow" && glow.object === "cup" && glow.ring === "plate").toBe(true)
-        await untilShown("Glow_cup")
-        await untilShown("Ring_plate")
+        expect(!!glow && glow.type === "glow" && glow.object === prop && glow.ring === container).toBe(true)
+        await untilShown(`Glow_${prop}`)
+        await untilShown(`Ring_${container}`)
       }
       await solveOrder(hand, o)
-      if (o.id === "o09") {
+      if (n === 9) {
         // The right action clears every hint from the scene.
-        await untilGone("Tag_cup")
-        await untilGone("Tag_plate")
-        await untilGone("Glow_cup")
-        await untilGone("Ring_plate")
+        const prop = o.steps[0].object
+        const container = o.steps[0].container as "plate" | "bowl" | "cup"
+        await untilGone(`Tag_${prop}`)
+        await untilGone(`Tag_${container}`)
+        await untilGone(`Glow_${prop}`)
+        await untilGone(`Ring_${container}`)
       }
+      if (n < levelOrders(1).length) await untilOrderAfter(o.id, markNext)
     }
 
     // After order 12 the recap intro plays, then the recap replays the hinted orders.
     await until("recap intro", () => clipIds(probe().log()).slice(-1)[0] === "recap_intro")
-    expect(probe().state().hinted.join(",")).toBe("o04,o09")
-    await until("recap on o04", () => probe().state().recap && probe().state().orderId === "o04", 15000)
+    // state().hinted is sorted by order id, not by play: compare as a set, then check the play order below.
+    const hintedIds = [played[3], played[8]]
+    expect(probe().state().hinted.join(",")).toBe(hintedIds.slice().sort().join(","))
+    await until("the recap on the 4th order played", () => probe().state().recap && probe().state().orderId === hintedIds[0], 15000)
     expect(probe().state().wrongDrops).toBe(0) // fresh ladder
-    await solveOrder(hand, L1[3])
-    await until("recap on o09", () => probe().state().orderId === "o09")
-    await solveOrder(hand, L1[8])
+    await solveOrder(hand, activeOrder())
+    await until("the recap on the 9th order played", () => probe().state().orderId === hintedIds[1])
+    await solveOrder(hand, activeOrder())
     await until("the session ended", () => probe().state().phase === "ended", 30000)
     // The wordmark comes back over the table at the end, and stays.
     await untilShown("Wordmark")
 
     const log = probe().log()
     const spoken = log.flatMap((c) => (c.type === "playClip" && c.clip.id.indexOf("praise") !== 0 ? [c.clip] : []))
-    expect(spoken.slice(-4).map((c) => c.id).join(",")).toBe("recap_intro,o04,o09,closing")
+    expect(spoken.slice(-4).map((c) => c.id).join(",")).toBe(["recap_intro", ...hintedIds, "closing"].join(","))
     expect(spoken.slice(-4).every((c) => c.lang === "sl")).toBe(true)
     expect(clipIds(log).slice(-1)[0]).toBe("closing")
     const types: string[] = cmdTypes(log)
@@ -159,6 +181,6 @@ export class Criterion5Scenario extends Scenario {
     expect(firstSl).toBeGreaterThan(0)
     expect(clips.slice(0, firstSl).every((c) => c.lang === "en")).toBe(true)
     expect(clips.slice(firstSl).every((c) => c.lang === "sl")).toBe(true)
-    expect(clips[firstSl].id).toBe("o06")
+    expect(clips[firstSl].id).toBe(played[5])
   }
 }
