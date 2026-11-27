@@ -104,6 +104,23 @@ export function levelOrders(level: Level): Order[] {
   return ORDERS.filter((o) => ids.includes(o.id));
 }
 
+// The level's orders in a random order within each difficulty tier. A tier is the order
+// kind (take, then put, then two-step), so the lesson still climbs in that order. Each tier
+// is shuffled on its own (Fisher-Yates). `random` returns [0, 1); a value of exactly 1 is
+// clamped so it cannot index past the end. ORDERS and LEVELS are never touched.
+export function shuffledLevelOrders(level: Level, random: () => number): Order[] {
+  const out: Order[] = [];
+  for (const kind of ["take", "put", "two"] as const) {
+    const tier = levelOrders(level).filter((o) => o.kind === kind);
+    for (let i = tier.length - 1; i > 0; i--) {
+      const j = Math.min(i, Math.floor(random() * (i + 1)));
+      [tier[i], tier[j]] = [tier[j], tier[i]];
+    }
+    out.push(...tier);
+  }
+  return out;
+}
+
 // Dictionary form, used for the word tags (design.md §5).
 export const NOUNS: Record<Lang, Record<ObjectId, string>> = {
   en: { apple: "apple", cup: "cup", spoon: "spoon", plate: "plate", bowl: "bowl" },

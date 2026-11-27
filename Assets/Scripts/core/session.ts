@@ -8,7 +8,7 @@ import type { ClipRef, Command } from "./commands";
 import { hintZone, isOnTable, resolveDrop } from "./drop";
 import { homeFor, PUT_NEXT_AFTER, TIMING } from "./layout";
 import type { Pos } from "./layout";
-import { ORDERS, OBJECT_IDS, PRAISE_COUNT, levelOrders } from "./orders";
+import { ORDERS, OBJECT_IDS, PRAISE_COUNT, levelOrders, shuffledLevelOrders } from "./orders";
 import type { Lang, Level, ObjectId, Order, OrderId, Step } from "./orders";
 
 export type Input =
@@ -69,7 +69,14 @@ function homePositions(level: Level): Record<ObjectId, Pos> {
   return p;
 }
 
-export function createSession(): Session {
+// `random` turns the shuffle on: the orders of each difficulty tier come in a random order,
+// drawn from it (it returns [0, 1), like Math.random). Without it the order is the fixed
+// one. The core never draws random numbers itself, so it stays a pure function of its inputs.
+export type SessionOptions = { random?: () => number };
+
+export function createSession(opts: SessionOptions = {}): Session {
+  const random = opts.random;
+  const ordersFor = (lvl: Level): Order[] => (random ? shuffledLevelOrders(lvl, random) : levelOrders(lvl));
   let phase: Phase = "idle";
   let lang: Lang = "en";
   let level: Level = 1;
@@ -78,7 +85,7 @@ export function createSession(): Session {
   let timers: Timer[] = [];
   let positions = homePositions(level);
 
-  let queue: Order[] = levelOrders(level);
+  let queue: Order[] = ordersFor(level);
   let qi = -1;
   let recap = false;
   const hinted = new Set<OrderId>();
@@ -163,9 +170,9 @@ export function createSession(): Session {
     if (qi < queue.length) return presentOrder(out);
     if (!recap && hinted.size > 0) {
       recap = true;
-      // Filtered by level on purpose: restartAtLevel clears `hinted`, so today only the
-      // current level's orders can be in it; this guards the day that stops being true.
-      queue = levelOrders(level).filter((o) => hinted.has(o.id));
+      // The hinted orders again, in the order they were played. The queue holds only the
+      // current level's orders, so a hint from another level can never get in.
+      queue = queue.filter((o) => hinted.has(o.id));
       qi = -1;
       phase = "recapIntro";
       order = null;
@@ -334,7 +341,7 @@ export function createSession(): Session {
     takeObject = null;
     currentClip = null;
     idleElapsed = null;
-    queue = levelOrders(level);
+    queue = ordersFor(level);
     qi = 0;
     const home = homePositions(level);
     const moved = OBJECT_IDS.filter(
