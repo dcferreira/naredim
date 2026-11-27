@@ -100,7 +100,7 @@ export class NaredimDirector extends BaseScriptComponent {
   }
 
   onAwake(): void {
-    this.session = createSession();
+    this.session = createSession({ random: Math.random }); // the orders of each tier come shuffled
     this.createEvent("OnStartEvent").bind(() => this.onStart());
     this.createEvent("UpdateEvent").bind(() => this.onUpdate());
   }

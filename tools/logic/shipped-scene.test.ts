@@ -40,3 +40,18 @@ describe("the shipped scene", () => {
     }
   });
 });
+
+// The shipped lens shuffles the orders within each tier: the director hands the session a
+// random source. Without one the session silently falls back to the fixed order.
+describe("the shipped lens", () => {
+  const director = readFileSync(join(SCRIPTS, "lens", "NaredimDirector.ts"), "utf8");
+  const calls = [...director.matchAll(/createSession\(([^)]*)\)/g)].map((m) => m[1].trim());
+
+  it("creates its session in one place", () => {
+    expect(calls.length).toBe(1);
+  });
+
+  it("gives the session a random source, so the orders are shuffled within their tiers", () => {
+    expect(calls[0]).toMatch(/^\{\s*random:\s*Math\.random\s*\}$/);
+  });
+});
