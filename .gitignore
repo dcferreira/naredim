@@ -66,3 +66,6 @@ Packages/Bitmoji 3D.lsc.meta
 
 # Added by Lens Studio (LEAF plugin)
 leaf_plugin_settings.json
+
+# backdrop: raw build-image downloads (only the processed JPGs are committed)
+design/backdrop/raw/
