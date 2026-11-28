@@ -2,9 +2,12 @@
 """Rectilinear back-wall view from an equirectangular (LDR, tonemapped) panorama.
 
 A level pinhole camera at the viewer's eye looks straight at a flat wall card;
-each output pixel samples the panorama along the ray through the matching point
-on the card. The camera never pitches, so verticals stay vertical; the horizon
-(eye level) lands where the card puts it (eye height above the card's bottom).
+at --zoom 1 each output pixel samples the panorama along the ray through the
+matching point on the card (a true through-the-wall view). --zoom z scales that
+view about the eye-level point: z < 1 shows a wider slice of the room than the
+card subtends (the shipped back wall uses 0.8, about 20% wider). The camera never
+pitches, so verticals stay vertical, and the horizon (eye level) stays where the
+card puts it (eye height above the card's bottom) at any zoom.
 
 Defaults are the manifest's back wall in the table frame: card 400 x 270 cm at
 z=-280, eye at z=+50 (distance 330 cm), card bottom (floor) 120 cm below the eye.

@@ -32,13 +32,13 @@
         2048,
         1382
       ],
-      "bytes": 552731,
+      "bytes": 549185,
       "source": {
         "asset": "Studio Country Hall (HDRI, tonemapped 8K JPG)",
         "asset_page": "https://polyhaven.com/a/studio_country_hall",
         "file_url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/studio_country_hall.jpg",
         "author": "Sergej Majboroda",
-        "derivation": "reproject.py --yaw 0.54 --zoom 0.8 (level rectilinear view, horizon at 44.4% from the bottom), then process.py q82",
+        "derivation": "reproject.py --yaw 0.54 --zoom 0.8 (level rectilinear view, horizon at 44.4% from the bottom); patch.py --box 1490,660,1752,985 --src-dy -330 --feather 8 (wall sign with text removed: smooth fill from the box borders plus plaster texture from the wall above); then process.py q82",
         "license": "CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/)",
         "license_as_read": "asset page structured data: copyrightNotice \"CC0\", license https://creativecommons.org/publicdomain/zero/1.0/ (read 2026-11-28)"
       }
@@ -62,7 +62,7 @@
         2048,
         1455
       ],
-      "bytes": 304494,
+      "bytes": 313444,
       "source": {
         "asset": "Plastered Wall 04 (diffuse 4K JPG)",
         "asset_page": "https://polyhaven.com/a/plastered_wall_04",
@@ -92,7 +92,7 @@
         2048,
         1455
       ],
-      "bytes": 299360,
+      "bytes": 306436,
       "source": {
         "asset": "Plastered Wall 04 (diffuse 4K JPG)",
         "asset_page": "https://polyhaven.com/a/plastered_wall_04",
@@ -122,7 +122,7 @@
         2048,
         1946
       ],
-      "bytes": 1234424,
+      "bytes": 1256802,
       "source": {
         "asset": "Laminate Floor 02 (diffuse 4K JPG)",
         "asset_page": "https://polyhaven.com/a/laminate_floor_02",
@@ -153,7 +153,7 @@
         2048,
         1365
       ],
-      "bytes": 1005351,
+      "bytes": 1021820,
       "source": {
         "asset": "Oak Veneer 01 (diffuse 4K JPG)",
         "asset_page": "https://polyhaven.com/a/oak_veneer_01",

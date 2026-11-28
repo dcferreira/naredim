@@ -19,6 +19,11 @@ class ReprojectGeometry(unittest.TestCase):
         centre_from_bottom = 1 - (rows.mean() + 0.5) / 270
         self.assertAlmostEqual(centre_from_bottom, 120 / 270, delta=0.01)
 
+    def test_horizon_holds_at_shipped_zoom(self):
+        out = view(self.pano, 400, 270, 0.25, 400, 270, 330, 120, 0.8)
+        rows = np.where(out[:, :, 0].mean(axis=1) > 128)[0]
+        self.assertAlmostEqual(1 - (rows.mean() + 0.5) / 270, 120 / 270, delta=0.01)
+
     def test_yaw_column_is_centred_and_vertical(self):
         cols_top = np.where(self.out[5, :, 1] > 128)[0]
         cols_bot = np.where(self.out[-5, :, 1] > 128)[0]

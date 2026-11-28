@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Check design/backdrop against its manifest: files exist, <= max_px per side,
+"""Check design/backdrop against its manifest: files exist and are complete
+baseline JPEGs (magic bytes, first SOF is SOF0, ends with EOI), <= max_px per side,
 total <= max_total_bytes, pixel aspect matches size_cm within 2%, and the
 manifest's px/bytes fields match the files. Exit 0 = OK, 1 = problems."""
 import json, subprocess, sys
@@ -11,6 +12,21 @@ def dims(p):
     v = {l.split(":")[0].strip(): int(l.split(":")[1]) for l in out.splitlines()[1:] if ":" in l}
     return v["pixelWidth"], v["pixelHeight"]
 
+def jpeg_problem(p):
+    b = p.read_bytes()
+    if b[:3] != b"\xff\xd8\xff":
+        return "not a JPEG (magic bytes)"
+    if b[-2:] != b"\xff\xd9":
+        return "truncated JPEG (no EOI marker)"
+    i = 2
+    while i + 4 <= len(b) and b[i] == 0xFF:
+        marker, seglen = b[i + 1], int.from_bytes(b[i + 2:i + 4], "big")
+        if 0xC0 <= marker <= 0xCF and marker not in (0xC4, 0xC8, 0xCC):
+            return None if marker == 0xC0 else f"not baseline (SOF marker 0x{marker:02X})"
+        i += 2 + seglen
+    return "no SOF marker found"
+
+
 def check(d):
     d = Path(d)
     m = json.loads((d / "manifest.json").read_text())
@@ -19,6 +35,9 @@ def check(d):
         f = d / im["file"]
         if not f.is_file() or f.stat().st_size == 0:
             errs.append(f"{im['name']}: missing {f}"); continue
+        jp = jpeg_problem(f)
+        if jp:
+            errs.append(f"{im['name']}: {jp}"); continue
         w, h = dims(f); b = f.stat().st_size; total += b
         if max(w, h) > m["budget"]["max_px"]:
             errs.append(f"{im['name']}: {w}x{h} exceeds {m['budget']['max_px']} px")
