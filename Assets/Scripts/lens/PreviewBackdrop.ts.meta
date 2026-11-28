@@ -1,0 +1,47 @@
+- !<AssetImportMetadata/f671f06a-63cc-4971-aade-2d0730ccf8ea>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> cb815ca2-36f2-4b4f-b75c-32073ea889e4
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> cb815ca2-36f2-4b4f-b75c-32073ea889e4
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> f84fcb7f-1c53-4c13-bfd4-f5027437351e
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/f84fcb7f-1c53-4c13-bfd4-f5027437351e>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: db1ae8d9-74f2-45df-90d7-86c4fedf7e2f
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    table: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - table: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - '// @input SceneObject table {"hint":"The Naredim root: the room follows its pose"}'

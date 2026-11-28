@@ -5,10 +5,22 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { BACKDROP_PLANES, TABLETOP } from "../../Assets/Scripts/core/backdrop";
 
 const ROOT = join(__dirname, "..", "..");
 const SCRIPTS = join(ROOT, "Assets", "Scripts");
 const SCENE = readFileSync(join(ROOT, "Assets", "Scene.scene"), "utf8");
+
+// Every .ts file under a folder.
+function allScripts(dir: string): string[] {
+  const out: string[] = [];
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) out.push(...allScripts(p));
+    else if (name.endsWith(".ts")) out.push(p);
+  }
+  return out;
+}
 
 // Every .ts under a dev/ folder, with the asset id a ScriptComponent references it by.
 function devScripts(dir: string, inDev = false): { file: string; id: string }[] {
@@ -53,6 +65,87 @@ describe("the shipped lens", () => {
 
   it("gives the session a random source, so the orders are shuffled within their tiers", () => {
     expect(calls[0]).toMatch(/^\{\s*random:\s*Math\.random\s*\}$/);
+  });
+});
+
+// The preview backdrop: one root object whose script builds the room in the editor only.
+describe("the preview backdrop", () => {
+  const blocks = SCENE.split(/\n(?=- !<)/);
+  const byId = (id: string) => blocks.find((b) => b.startsWith(`- !<`) && b.includes(`/${id}>`)) ?? "";
+  const named = (name: string) => blocks.filter((b) => b.startsWith("- !<SceneObject/") && new RegExp(`\\n  Name: ${name}\\n`).test(b));
+  const idOf = (b: string) => (b.match(/^- !<SceneObject\/([0-9a-f-]{36})>/) as RegExpMatchArray)[1];
+  const ownIds = (b: string) => [...b.matchAll(/!<own> ([0-9a-f-]{36})/g)].map((m) => m[1]);
+  const meta = readFileSync(join(SCRIPTS, "lens", "PreviewBackdrop.ts.meta"), "utf8");
+  const script = (meta.match(/PrimaryAsset: !<reference> ([0-9a-f-]{36})/) as RegExpMatchArray)[1];
+  const DIR = join(ROOT, "Assets", "Backdrop");
+
+  // Width and height from a JPEG's frame header.
+  function jpegSize(file: string): { w: number; h: number } {
+    const b = readFileSync(file);
+    for (let i = 2; i + 9 < b.length; ) {
+      if (b[i] !== 0xff) throw new Error(`${file}: not a JPEG marker at ${i}`);
+      const m = b[i + 1];
+      if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) return { h: b.readUInt16BE(i + 5), w: b.readUInt16BE(i + 7) };
+      i += 2 + b.readUInt16BE(i + 2);
+    }
+    throw new Error(`${file}: no frame header`);
+  }
+
+  it("is one root scene object, with nothing authored under it", () => {
+    const bd = named("PreviewBackdrop");
+    expect(bd).toHaveLength(1);
+    const top = ownIds(blocks[0]);
+    expect(top).toContain(idOf(bd[0]));
+    expect(bd[0]).toMatch(/\n  Children:\n    \[\]\n/);
+  });
+
+  it("carries the backdrop script, following the Naredim root, and nothing that takes a hit", () => {
+    const comps = ownIds(named("PreviewBackdrop")[0]).map(byId);
+    expect(comps.every((b) => b.startsWith("- !<ScriptComponent/"))).toBe(true);
+    const s = comps.filter((b) => b.includes(`ScriptAsset: !<reference> ${script}`));
+    expect(s).toHaveLength(1);
+    const naredim = named("Naredim");
+    expect(naredim).toHaveLength(1);
+    expect(s[0]).toContain(`table: !<reference.SceneObject> ${idOf(naredim[0])}`);
+  });
+
+  it("has every card's image and the material, within the texture budget", () => {
+    let bytes = 0;
+    for (const p of BACKDROP_PLANES) {
+      const f = join(DIR, p.file);
+      expect(statSync(`${f}.meta`).isFile(), `${p.file}.meta`).toBe(true);
+      const { w, h } = jpegSize(f);
+      expect(Math.max(w, h), p.file).toBeLessThanOrEqual(2048);
+      bytes += statSync(f).size;
+    }
+    for (const file of [TABLETOP.file]) {
+      expect(statSync(join(DIR, `${file}.meta`)).isFile(), `${file}.meta`).toBe(true);
+      const { w, h } = jpegSize(join(DIR, file));
+      expect(Math.max(w, h), file).toBeLessThanOrEqual(2048);
+      bytes += statSync(join(DIR, file)).size;
+    }
+    expect(bytes).toBeLessThanOrEqual(4 * 1024 * 1024); // the whole backdrop: 4 MB
+    expect(statSync(join(DIR, "Backdrop.mat")).isFile()).toBe(true);
+  });
+
+  it("leaves the authored table as it is: the wood is swapped in at run time, in the editor only", () => {
+    const table = named(TABLETOP.object);
+    expect(table).toHaveLength(1);
+    const rmv = ownIds(table[0]).map(byId).filter((b) => b.startsWith("- !<RenderMeshVisual/"));
+    expect(rmv).toHaveLength(1);
+    const wood = readFileSync(join(ROOT, "Assets", "ProxyWood.mat"), "utf8");
+    const woodId = (wood.match(/^- !<Material\/([0-9a-f-]{36})>/) as RegExpMatchArray)[1];
+    expect(rmv[0]).toMatch(new RegExp(`\\n  Materials:\\n    - !<reference> ${woodId}\\n`));
+    // Its mesh too (the box is swapped at run time as well): the built-in box.
+    expect(rmv[0]).toContain("\n  Mesh: !<reference> 85c25c6d-681d-4a4a-bbc6-1a53e7cd927b\n");
+    // Only the backdrop script names the tabletop image, and it dresses the table only past
+    // its editor check (the first call comes after the early return).
+    const src = readFileSync(join(SCRIPTS, "lens", "PreviewBackdrop.ts"), "utf8");
+    const gate = src.indexOf("if (!global.deviceInfoSystem.isEditor())");
+    expect(gate).toBeGreaterThan(-1);
+    expect(src.indexOf("dressTable(")).toBeGreaterThan(gate);
+    const others = allScripts(SCRIPTS).filter((f) => !f.endsWith("PreviewBackdrop.ts") && !f.endsWith(join("core", "backdrop.ts")));
+    for (const f of others) expect(readFileSync(f, "utf8").includes(TABLETOP.file), f).toBe(false);
   });
 });
 

@@ -1,0 +1,98 @@
+// The preview backdrop: a kitchen room of flat photo cards around the table, shown in the
+// Lens Studio preview only (on Spectacles the real room is the backdrop). Engine-free, so
+// node tests can check the geometry.
+//
+// Frame: the Naredim root's local frame (core/tableFrame.ts): origin at the centre of the
+// table's near edge at tabletop height, +x right, y up, and the table spans z 0..-80.
+// Sizes and poses are in cm. Each card is a unit quad facing +z, scaled to w x h, turned by
+// yaw (about +y) and then pitch (about +x), and moved to its centre.
+
+export type V3 = { x: number; y: number; z: number };
+
+export type BackdropPlane = {
+  name: string;
+  file: string; // image under Assets/Backdrop/, replaced in place when the real one arrives
+  size: { w: number; h: number };
+  center: V3;
+  yawDeg: number;
+  pitchDeg: number;
+  // Multiplies the photo (unlit, so this is the whole light match): 1 = as photographed.
+  tint: [number, number, number];
+};
+
+// A room 400 wide, 380 deep (z +100..-280) and 270 high, its floor 75 cm below the tabletop.
+// The back photo is a touch warmer and darker, so its own walls meet the plain side cards at
+// the corners without a step in tone; the floor sits below the table's wood in brightness.
+export const BACKDROP_PLANES: BackdropPlane[] = [
+  { name: "back_wall", file: "back_wall.jpg", size: { w: 400, h: 270 }, center: { x: 0, y: 60, z: -280 }, yawDeg: 0, pitchDeg: 0, tint: [0.94, 0.9, 0.86] },
+  { name: "side_wall_left", file: "side_wall_left.jpg", size: { w: 380, h: 270 }, center: { x: -200, y: 60, z: -90 }, yawDeg: 90, pitchDeg: 0, tint: [1, 1, 1] },
+  { name: "side_wall_right", file: "side_wall_right.jpg", size: { w: 380, h: 270 }, center: { x: 200, y: 60, z: -90 }, yawDeg: -90, pitchDeg: 0, tint: [1, 1, 1] },
+  { name: "floor", file: "floor.jpg", size: { w: 400, h: 380 }, center: { x: 0, y: -75, z: -90 }, yawDeg: 0, pitchDeg: -90, tint: [0.88, 0.85, 0.82] },
+];
+
+// The table itself gets a wood image in the preview: its material is swapped at run time,
+// so the authored table (and the table on Spectacles) stays as it is.
+export const TABLETOP = { object: "Table", file: "tabletop.jpg", tint: [1, 1, 1] as [number, number, number] };
+
+// The table's box (a unit cube scaled to w x h x d cm) with the wood image laid on every face
+// at the tabletop's scale: the top shows the whole image, and the 3 cm edges show a thin strip
+// of it instead of the whole image squeezed flat. Interleaved position, normal, uv per corner.
+export function tableBoxMesh(size: { w: number; h: number; d: number }): { vertices: number[]; indices: number[] } {
+  const cm = (a: V3) => Math.abs(a.x) * size.w + Math.abs(a.y) * size.h + Math.abs(a.z) * size.d;
+  // Each face: its normal, then the box axes the image's u and v run along (u x v = normal).
+  const faces: [V3, V3, V3][] = [
+    [{ x: 0, y: 1, z: 0 }, { x: 1, y: 0, z: 0 }, { x: 0, y: 0, z: -1 }],
+    [{ x: 0, y: -1, z: 0 }, { x: 1, y: 0, z: 0 }, { x: 0, y: 0, z: 1 }],
+    [{ x: 0, y: 0, z: 1 }, { x: 1, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }],
+    [{ x: 0, y: 0, z: -1 }, { x: -1, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }],
+    [{ x: 1, y: 0, z: 0 }, { x: 0, y: 0, z: -1 }, { x: 0, y: 1, z: 0 }],
+    [{ x: -1, y: 0, z: 0 }, { x: 0, y: 0, z: 1 }, { x: 0, y: 1, z: 0 }],
+  ];
+  const vertices: number[] = [];
+  const indices: number[] = [];
+  faces.forEach(([n, u, v], f) => {
+    const du = cm(u) / size.w;
+    const dv = cm(v) / size.d;
+    for (const [s, t] of [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]]) {
+      vertices.push(
+        n.x / 2 + u.x * s + v.x * t, n.y / 2 + u.y * s + v.y * t, n.z / 2 + u.z * s + v.z * t,
+        n.x, n.y, n.z,
+        (s + 0.5) * du, (t + 0.5) * dv,
+      );
+    }
+    indices.push(f * 4, f * 4 + 1, f * 4 + 2, f * 4, f * 4 + 2, f * 4 + 3);
+  });
+  return { vertices, indices };
+}
+
+// Drawn before everything else: the wordmark and the rings do not write depth, so a card
+// drawn after them would paint over them.
+export const BACKDROP_RENDER_ORDER = -100;
+
+// The card's rotation applied to a vector: yaw about +y after pitch about +x.
+function rotate(p: BackdropPlane, v: V3): V3 {
+  const a = (p.pitchDeg * Math.PI) / 180;
+  const b = (p.yawDeg * Math.PI) / 180;
+  const x1 = v.x;
+  const y1 = v.y * Math.cos(a) - v.z * Math.sin(a);
+  const z1 = v.y * Math.sin(a) + v.z * Math.cos(a);
+  return { x: x1 * Math.cos(b) + z1 * Math.sin(b), y: y1, z: -x1 * Math.sin(b) + z1 * Math.cos(b) };
+}
+
+/** The way the card's picture faces. */
+export function planeNormal(p: BackdropPlane): V3 {
+  return rotate(p, { x: 0, y: 0, z: 1 });
+}
+
+/** The card's four corners: bottom-left, bottom-right, top-right, top-left of its picture. */
+export function planeCorners(p: BackdropPlane): V3[] {
+  const u = rotate(p, { x: p.size.w / 2, y: 0, z: 0 });
+  const v = rotate(p, { x: 0, y: p.size.h / 2, z: 0 });
+  const c = p.center;
+  return [
+    { x: c.x - u.x - v.x, y: c.y - u.y - v.y, z: c.z - u.z - v.z },
+    { x: c.x + u.x - v.x, y: c.y + u.y - v.y, z: c.z + u.z - v.z },
+    { x: c.x + u.x + v.x, y: c.y + u.y + v.y, z: c.z + u.z + v.z },
+    { x: c.x - u.x + v.x, y: c.y - u.y + v.y, z: c.z - u.z + v.z },
+  ];
+}

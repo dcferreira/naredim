@@ -8,6 +8,7 @@
     - !<own> 62d6b336-d754-4f11-9537-d733c353dd20
     - !<own> ec179eb4-1ad0-474f-ae7d-3ac98c1f4bd7
     - !<own> f79e0d51-0284-49e1-8bcd-c89accb92843
+    - !<own> 453dab25-8a19-4c7b-9a0f-c5bcc8ce2bf5
   layers: !<Layers/267ee9a7-aff2-4f9d-9a49-f71214747d03>
     userLayers:
       - id: 1
@@ -755,6 +756,22 @@
     ring-3_end_end_end: !<reference> b93dfa60-41bd-4999-ac0f-4b2f1df2bdaf
     thumb-3_end_end_end_end: !<reference> 08e3cc22-f2e1-49fb-9ddc-145fe6547ce3
     pinky-3_end_end: !<reference> d08269e3-acd4-4156-b5b9-477ca259611d
+- !<ScriptComponent/2ad5d621-1dd2-4006-9428-3509ea585e44>
+  PrefabRemaps:
+    []
+  Name: PreviewBackdrop
+  Enabled: true
+  ScriptAsset: !<reference> cb815ca2-36f2-4b4f-b75c-32073ea889e4
+  ScriptInputsDefault:
+    {}
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      table: !<reference.SceneObject> 62d6b336-d754-4f11-9537-d733c353dd20
+  ScriptTypes:
+    "":
+      {}
 - !<SceneObject/2dae2a27-8ce6-466a-8bff-622195c1b3a8>
   PrefabRemaps:
     []
@@ -993,6 +1010,21 @@
     []
   Components:
     []
+- !<SceneObject/453dab25-8a19-4c7b-9a0f-c5bcc8ce2bf5>
+  PrefabRemaps:
+    []
+  Name: PreviewBackdrop
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 2ad5d621-1dd2-4006-9428-3509ea585e44
 - !<SceneObject/46b79537-a269-46f1-9483-500d7a4170d6>
   PrefabRemaps:
     []

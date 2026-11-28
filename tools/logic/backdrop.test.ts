@@ -1,0 +1,125 @@
+// The preview backdrop: a room of flat photo cards around the table, for the Lens Studio
+// preview only. These check the geometry: sizes, which way each card faces, and that no
+// card comes near the table or the play space above it.
+import { describe, expect, it } from "vitest";
+import {
+  BACKDROP_PLANES,
+  BACKDROP_RENDER_ORDER,
+  TABLETOP,
+  planeCorners,
+  planeNormal,
+  tableBoxMesh,
+} from "../../Assets/Scripts/core/backdrop";
+import { OBJECT_IDS } from "../../Assets/Scripts/core/orders";
+import { FIXTURES, TABLE } from "../../Assets/Scripts/core/layout";
+import { NEAR_EDGE_AHEAD_CM, TABLETOP_BELOW_EYE_CM } from "../../Assets/Scripts/core/tableFrame";
+
+const byName = (n: string) => {
+  const p = BACKDROP_PLANES.find((q) => q.name === n);
+  if (!p) throw new Error(`no plane ${n}`);
+  return p;
+};
+const near = (a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number }) =>
+  Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) < 1e-6;
+// The eye at the start view, in the root's frame.
+const EYE = { x: 0, y: TABLETOP_BELOW_EYE_CM, z: NEAR_EDGE_AHEAD_CM };
+
+describe("the preview backdrop", () => {
+  it("is a back wall, two side walls and a floor, within the draw-call budget", () => {
+    expect(BACKDROP_PLANES.map((p) => p.name)).toEqual(["back_wall", "side_wall_left", "side_wall_right", "floor"]);
+    expect(BACKDROP_PLANES.length).toBeLessThanOrEqual(6);
+  });
+
+  it("uses one image per card, by a fixed name, so real images replace the placeholders in place", () => {
+    for (const p of BACKDROP_PLANES) expect(p.file).toBe(`${p.name}.jpg`);
+  });
+
+  it("matches the room: 400 wide, 380 deep, 270 high, floor 75 cm below the tabletop", () => {
+    expect(byName("back_wall")).toMatchObject({ size: { w: 400, h: 270 }, center: { x: 0, y: 60, z: -280 } });
+    expect(byName("side_wall_left")).toMatchObject({ size: { w: 380, h: 270 }, center: { x: -200, y: 60, z: -90 } });
+    expect(byName("side_wall_right")).toMatchObject({ size: { w: 380, h: 270 }, center: { x: 200, y: 60, z: -90 } });
+    expect(byName("floor")).toMatchObject({ size: { w: 400, h: 380 }, center: { x: 0, y: -75, z: -90 } });
+  });
+
+  it("turns every card to face into the room", () => {
+    expect(near(planeNormal(byName("back_wall")), { x: 0, y: 0, z: 1 })).toBe(true);
+    expect(near(planeNormal(byName("side_wall_left")), { x: 1, y: 0, z: 0 })).toBe(true);
+    expect(near(planeNormal(byName("side_wall_right")), { x: -1, y: 0, z: 0 })).toBe(true);
+    expect(near(planeNormal(byName("floor")), { x: 0, y: 1, z: 0 })).toBe(true);
+    for (const p of BACKDROP_PLANES) {
+      const n = planeNormal(p);
+      const toEye = (EYE.x - p.center.x) * n.x + (EYE.y - p.center.y) * n.y + (EYE.z - p.center.z) * n.z;
+      expect(toEye, p.name).toBeGreaterThan(0);
+    }
+  });
+
+  it("keeps the walls joined at the corners: the walls meet the floor and each other", () => {
+    const ys = (n: string) => planeCorners(byName(n)).map((c) => c.y);
+    for (const n of ["back_wall", "side_wall_left", "side_wall_right"]) expect(Math.min(...ys(n))).toBeCloseTo(-75);
+    const zs = planeCorners(byName("side_wall_left")).map((c) => c.z);
+    expect(Math.min(...zs)).toBeCloseTo(-280);
+  });
+
+  it("stays clear of the table and the play space above it", () => {
+    // The tabletop, from 3 cm below it (the slab) to 60 cm above it (a lifted object), plus 20 cm.
+    const box = { x0: -TABLE.width / 2 - 20, x1: TABLE.width / 2 + 20, y0: -23, y1: 60, z0: -TABLE.depth - 20, z1: 20 };
+    for (const p of BACKDROP_PLANES) {
+      const cs = planeCorners(p);
+      const lo = (k: "x" | "y" | "z") => Math.min(...cs.map((c) => c[k]));
+      const hi = (k: "x" | "y" | "z") => Math.max(...cs.map((c) => c[k]));
+      const apart = hi("x") < box.x0 || lo("x") > box.x1 || hi("y") < box.y0 || lo("y") > box.y1 || hi("z") < box.z0 || lo("z") > box.z1;
+      expect(apart, p.name).toBe(true);
+    }
+  });
+
+  it("has no names that clash with the objects or the fixtures", () => {
+    const taken = new Set<string>([...OBJECT_IDS, ...Object.keys(FIXTURES)].map((s) => s.toLowerCase()));
+    for (const p of BACKDROP_PLANES) expect(taken.has(p.name.toLowerCase()), p.name).toBe(false);
+  });
+
+  it("dresses the table itself in wood (no extra card in the table's footprint)", () => {
+    expect(TABLETOP).toMatchObject({ object: "Table", file: "tabletop.jpg" });
+    expect(BACKDROP_PLANES.some((p) => p.file === TABLETOP.file)).toBe(false);
+  });
+
+  it("tints each card (and the table) gently, to match the scene's light, never past white", () => {
+    for (const t of [...BACKDROP_PLANES.map((p) => p.tint), TABLETOP.tint]) {
+      expect(t).toHaveLength(3);
+      for (const c of t) {
+        expect(c).toBeGreaterThanOrEqual(0.5);
+        expect(c).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+
+  it("wraps the wood round the table's box at one scale, so the thin edges show grain, not a smear", () => {
+    const size = { w: TABLE.width, h: 3, d: TABLE.depth };
+    const { vertices, indices } = tableBoxMesh(size);
+    expect(vertices.length).toBe(24 * 8); // 6 faces x 4 corners, position + normal + uv
+    expect(indices.length).toBe(36);
+    const v = (i: number) => vertices.slice(i * 8, i * 8 + 8);
+    for (let f = 0; f < 6; f++) {
+      const [a, b, c] = [indices[f * 6], indices[f * 6 + 1], indices[f * 6 + 2]].map(v);
+      const n = a.slice(3, 6);
+      // Corners on the unit box, the normal pointing out, the triangle wound to face it.
+      for (const k of [0, 1, 2]) expect(Math.abs(a[k] * n[k] + a[(k + 1) % 3] * n[(k + 1) % 3] + a[(k + 2) % 3] * n[(k + 2) % 3])).toBeCloseTo(0.5);
+      const e1 = [0, 1, 2].map((k) => b[k] - a[k]);
+      const e2 = [0, 1, 2].map((k) => c[k] - a[k]);
+      const cross = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
+      expect(cross[0] * n[0] + cross[1] * n[1] + cross[2] * n[2]).toBeGreaterThan(0);
+      // The image's scale on this face, in uv per cm, along the face's two edges (a->b is u, b->c is v).
+      const cm = (p: number[], q: number[]) => Math.hypot((q[0] - p[0]) * size.w, (q[1] - p[1]) * size.h, (q[2] - p[2]) * size.d);
+      expect(Math.abs(b[6] - a[6]) / cm(a, b)).toBeCloseTo(1 / size.w, 9);
+      expect(Math.abs(c[7] - b[7]) / cm(b, c)).toBeCloseTo(1 / size.d, 9);
+    }
+  });
+
+  it("keeps the floor darker than the table, so the table's edge stands out against it", () => {
+    const floor = byName("floor").tint;
+    for (let i = 0; i < 3; i++) expect(floor[i]).toBeLessThan(TABLETOP.tint[i]);
+  });
+
+  it("draws before everything else, so see-through things on the table stay on top", () => {
+    expect(BACKDROP_RENDER_ORDER).toBeLessThan(0);
+  });
+});

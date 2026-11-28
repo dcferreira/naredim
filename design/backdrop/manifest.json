@@ -1,0 +1,168 @@
+{
+  "_note": "Kitchen backdrop for the Lens Studio PREVIEW only (disabled on Spectacles). Sizes are real-world cm and are the contract. Poses are suggestions for naredim-scene, in the TABLE FRAME of core/tableFrame.ts: origin = centre of the table's near edge at tabletop height, +x right, y up, d = -z (the eye is at y=+45, z=+50). Table 120 x 80 cm spans z 0..-80. Floor assumes a 75 cm table (y=-75); room 400 w x 380 d x 270 h, z +100..-280. px/bytes are filled by process.py; check.py enforces the budget. Sources: CC0 Poly Haven assets, see each image's source and LICENSES/backdrop-CC0.md.",
+  "budget": {
+    "max_px": 2048,
+    "max_total_bytes": 4194304
+  },
+  "room": {
+    "width_cm": 400,
+    "depth_cm": 380,
+    "height_cm": 270,
+    "floor_y_cm": -75,
+    "back_wall_z_cm": -280,
+    "front_z_cm": 100
+  },
+  "images": [
+    {
+      "name": "back_wall",
+      "file": "back_wall.jpg",
+      "size_cm": {
+        "w": 400,
+        "h": 270
+      },
+      "suggested_pose": {
+        "center_cm": [
+          0,
+          60,
+          -280
+        ],
+        "faces": "+z"
+      },
+      "px": [
+        2048,
+        1382
+      ],
+      "bytes": 549185,
+      "source": {
+        "asset": "Studio Country Hall (HDRI, tonemapped 8K JPG)",
+        "asset_page": "https://polyhaven.com/a/studio_country_hall",
+        "file_url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/studio_country_hall.jpg",
+        "author": "Sergej Majboroda",
+        "derivation": "reproject.py --yaw 0.54 --zoom 0.8 (level rectilinear view, horizon at 44.4% from the bottom); patch.py --box 1490,660,1752,985 --src-dy -330 --feather 8 (wall sign with text removed: smooth fill from the box borders plus plaster texture from the wall above); then process.py q82",
+        "license": "CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/)",
+        "license_as_read": "asset page structured data: copyrightNotice \"CC0\", license https://creativecommons.org/publicdomain/zero/1.0/ (read 2026-11-28)"
+      }
+    },
+    {
+      "name": "side_wall_left",
+      "file": "side_wall_left.jpg",
+      "size_cm": {
+        "w": 380,
+        "h": 270
+      },
+      "suggested_pose": {
+        "center_cm": [
+          -200,
+          60,
+          -90
+        ],
+        "faces": "+x"
+      },
+      "px": [
+        2048,
+        1455
+      ],
+      "bytes": 313444,
+      "source": {
+        "asset": "Plastered Wall 04 (diffuse 4K JPG)",
+        "asset_page": "https://polyhaven.com/a/plastered_wall_04",
+        "file_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/plastered_wall_04/plastered_wall_04_diff_4k.jpg",
+        "author": "Rob Tuytel",
+        "derivation": "tile.py --card 380x270 --tex-cm 320 --match back_wall --match-box 1502,228,1729,637 (colour matched to the back-wall plaster), then process.py q82",
+        "license": "CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/)",
+        "license_as_read": "asset page structured data: copyrightNotice \"CC0\", license https://creativecommons.org/publicdomain/zero/1.0/ (read 2026-11-28)"
+      }
+    },
+    {
+      "name": "side_wall_right",
+      "file": "side_wall_right.jpg",
+      "size_cm": {
+        "w": 380,
+        "h": 270
+      },
+      "suggested_pose": {
+        "center_cm": [
+          200,
+          60,
+          -90
+        ],
+        "faces": "-x"
+      },
+      "px": [
+        2048,
+        1455
+      ],
+      "bytes": 306436,
+      "source": {
+        "asset": "Plastered Wall 04 (diffuse 4K JPG)",
+        "asset_page": "https://polyhaven.com/a/plastered_wall_04",
+        "file_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/plastered_wall_04/plastered_wall_04_diff_4k.jpg",
+        "author": "Rob Tuytel",
+        "derivation": "tile.py --card 380x270 --tex-cm 320 --offset 0.5,0.3 --match back_wall --match-box 1502,228,1729,637, then process.py q82",
+        "license": "CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/)",
+        "license_as_read": "asset page structured data: copyrightNotice \"CC0\", license https://creativecommons.org/publicdomain/zero/1.0/ (read 2026-11-28)"
+      }
+    },
+    {
+      "name": "floor",
+      "file": "floor.jpg",
+      "size_cm": {
+        "w": 400,
+        "h": 380
+      },
+      "suggested_pose": {
+        "center_cm": [
+          0,
+          -75,
+          -90
+        ],
+        "faces": "+y"
+      },
+      "px": [
+        2048,
+        1946
+      ],
+      "bytes": 1256802,
+      "source": {
+        "asset": "Laminate Floor 02 (diffuse 4K JPG)",
+        "asset_page": "https://polyhaven.com/a/laminate_floor_02",
+        "file_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/laminate_floor_02/laminate_floor_02_diff_4k.jpg",
+        "author": "Dario Barresi, Charlotte Baglioni",
+        "derivation": "tile.py --card 400x380 --tex-cm 170 --rotate (planks run toward the back wall) --match back_wall --match-box 91,1297,1138,1366 (the photo's own floor), then process.py q82",
+        "license": "CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/)",
+        "license_as_read": "asset page structured data: copyrightNotice \"CC0\", license https://creativecommons.org/publicdomain/zero/1.0/ (read 2026-11-28)"
+      }
+    },
+    {
+      "name": "tabletop",
+      "file": "tabletop.jpg",
+      "size_cm": {
+        "w": 120,
+        "h": 80
+      },
+      "suggested_pose": {
+        "center_cm": [
+          0,
+          0,
+          -40
+        ],
+        "faces": "+y",
+        "note": "albedo for the table top; grain runs along x"
+      },
+      "px": [
+        2048,
+        1365
+      ],
+      "bytes": 1021820,
+      "source": {
+        "asset": "Oak Veneer 01 (diffuse 4K JPG)",
+        "asset_page": "https://polyhaven.com/a/oak_veneer_01",
+        "file_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/oak_veneer_01/oak_veneer_01_diff_4k.jpg",
+        "author": "Jenelle van Heerden",
+        "derivation": "tile.py --card 120x80 --tex-cm 183 --rotate (grain along the image width), then process.py q82",
+        "license": "CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/)",
+        "license_as_read": "asset page structured data: copyrightNotice \"CC0\", license https://creativecommons.org/publicdomain/zero/1.0/ (read 2026-11-28)"
+      }
+    }
+  ]
+}
