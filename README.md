@@ -70,9 +70,9 @@ npm ci
 npm test
 ```
 
-On `main` this prints `Test Files  13 passed (13)` and `Tests  228 passed (228)`. `npm run typecheck` checks `core/` and `art/` with no Lens types, and the tests. The tests include a scripted check for each of the brief's five done criteria (`done-criteria.test.ts`; criterion 5 plays the whole session), and a static check of the LEAF scenarios (`leaf-names.test.ts`): the scene objects they name exist in `Scene.scene`, each scenario is registered once with a unique id, and each asserts scene effects.
+On `main` this prints `Test Files  14 passed (14)` and `Tests  244 passed (244)`. `npm run typecheck` checks `core/` and `art/` with no Lens types, and the tests. The tests include a scripted check for each of the brief's five done criteria (`done-criteria.test.ts`; criterion 5 plays the whole session), and a static check of the LEAF scenarios (`leaf-names.test.ts`): the scene objects they name exist in `Scene.scene`, each scenario is registered once with a unique id, and each asserts scene effects.
 
-**LEAF (Lens Studio):** ten scenarios, registered in `Assets/Scripts/leaf/LeafIndex.ts` and run from the LEAF plugin panel in the preview:
+**LEAF (Lens Studio):** eleven scenarios, registered in `Assets/Scripts/leaf/LeafIndex.ts` and run from the LEAF plugin panel in the preview:
 
 | Scenario | Done criterion |
 |---|---|
@@ -86,10 +86,11 @@ On `main` this prints `Test Files  13 passed (13)` and `Tests  228 passed (228)`
 | `naredim-c7-level2-give` | Level 2: "give me" with the bean as target, then a two-step order ending in a give |
 | `naredim-c8-level-switch` | Switching level in the middle of an order, with an object in the hand |
 | `naredim-c9-table-drag` | A held object stays on the tabletop and reaches the spot behind the bowl |
+| `naredim-c10-restart` | The Restart puck at the end, and a language pick after the end, both start the level again |
 
 Run one scenario at a time, each from a fresh lens; c5 needs a 900 s timeout. After a TypeScript recompile, refresh the preview once before the first run, because the first run after a recompile can hang. A scenario's result is the `DefaultLeafScenarioManager` PASSED or FAILED line in the Lens Studio log.
 
-All ten pass in the preview. The scenarios find their orders among those the lens presents, so they pass whatever order the shuffle gives.
+All eleven pass in the preview. The scenarios find their orders among those the lens presents, so they pass whatever order the shuffle gives.
 
 **Falsified, so a pass means something.** The scenarios assert what the learner sees and hears (object positions in the table frame, tags and glow enabled, the bean's pulse, the speech audio playing, the panel shown and hidden), not only the core's own log. To check that, four breaking changes were applied to the lens code in turn, uncommitted, and each was reverted afterwards:
 
