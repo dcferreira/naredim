@@ -24,6 +24,14 @@ class ReprojectGeometry(unittest.TestCase):
         rows = np.where(out[:, :, 0].mean(axis=1) > 128)[0]
         self.assertAlmostEqual(1 - (rows.mean() + 0.5) / 270, 120 / 270, delta=0.01)
 
+    def test_lowered_horizon_is_a_shift(self):
+        # --eye-cm 93 on a 170 cm card distance (the shipped K6 back wall): horizon row at 93/270
+        out = view(self.pano, 400, 270, 0.25, 400, 270, 170, 93, 1.0)
+        rows = np.where(out[:, :, 0].mean(axis=1) > 128)[0]
+        self.assertAlmostEqual(1 - (rows.mean() + 0.5) / 270, 93 / 270, delta=0.01)
+        cols = [np.where(out[r, :, 1] > 128)[0].mean() for r in (5, 265)]
+        self.assertAlmostEqual(cols[0], cols[1], delta=1.5)   # verticals stay vertical
+
     def test_yaw_column_is_centred_and_vertical(self):
         cols_top = np.where(self.out[5, :, 1] > 128)[0]
         cols_bot = np.where(self.out[-5, :, 1] > 128)[0]

@@ -9,8 +9,12 @@ card subtends (the shipped back wall uses 0.8, about 20% wider). The camera neve
 pitches, so verticals stay vertical, and the horizon (eye level) stays where the
 card puts it (eye height above the card's bottom) at any zoom.
 
-Defaults are the manifest's back wall in the table frame: card 400 x 270 cm at
-z=-280, eye at z=+50 (distance 330 cm), card bottom (floor) 120 cm below the eye.
+--eye-cm is where the panorama's horizon lands, in cm above the card's bottom. Set
+it to the real eye height for a true through-the-wall view; set it lower to aim the
+view higher (a lens shift: verticals stay vertical). The shipped back wall stands at
+z=-120 (--dist-cm 170 from the eye at z=+50) with its bottom on the floor 120 cm
+below the eye, and uses --eye-cm 93: the panorama is shifted 27 cm up, so its counter
+top sits just above the table's far edge in the start view.
 
 Run (needs numpy + pillow):
   uv run --no-project --with numpy --with pillow python -I reproject.py \
@@ -61,7 +65,7 @@ def main():
     ap.add_argument("--width-cm", type=float, default=400)
     ap.add_argument("--height-cm", type=float, default=270)
     ap.add_argument("--dist-cm", type=float, default=330)
-    ap.add_argument("--eye-cm", type=float, default=120, help="eye height above the card's bottom")
+    ap.add_argument("--eye-cm", type=float, default=120, help="height of the panorama's horizon above the card's bottom (the eye height, or lower to aim higher)")
     ap.add_argument("--quality", type=int, default=85)
     a = ap.parse_args()
     pano = np.asarray(Image.open(a.src).convert("RGB"))
