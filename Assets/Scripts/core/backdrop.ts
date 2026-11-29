@@ -20,14 +20,16 @@ export type BackdropPlane = {
   tint: [number, number, number];
 };
 
-// A room 400 wide, 380 deep (z +100..-280) and 270 high, its floor 75 cm below the tabletop.
+// A room 400 wide, 220 deep (z +100..-120) and 270 high, its floor 75 cm below the tabletop. The
+// back wall stands 40 cm behind the table's far edge (z -80), like a table set against a kitchen
+// counter, so the start view shows its counter, cabinets and window above the far edge.
 // The back photo is a touch warmer and darker, so its own walls meet the plain side cards at
 // the corners without a step in tone; the floor sits below the table's wood in brightness.
 export const BACKDROP_PLANES: BackdropPlane[] = [
-  { name: "back_wall", file: "back_wall.jpg", size: { w: 400, h: 270 }, center: { x: 0, y: 60, z: -280 }, yawDeg: 0, pitchDeg: 0, tint: [0.94, 0.9, 0.86] },
-  { name: "side_wall_left", file: "side_wall_left.jpg", size: { w: 380, h: 270 }, center: { x: -200, y: 60, z: -90 }, yawDeg: 90, pitchDeg: 0, tint: [1, 1, 1] },
-  { name: "side_wall_right", file: "side_wall_right.jpg", size: { w: 380, h: 270 }, center: { x: 200, y: 60, z: -90 }, yawDeg: -90, pitchDeg: 0, tint: [1, 1, 1] },
-  { name: "floor", file: "floor.jpg", size: { w: 400, h: 380 }, center: { x: 0, y: -75, z: -90 }, yawDeg: 0, pitchDeg: -90, tint: [0.88, 0.85, 0.82] },
+  { name: "back_wall", file: "back_wall.jpg", size: { w: 400, h: 270 }, center: { x: 0, y: 60, z: -120 }, yawDeg: 0, pitchDeg: 0, tint: [0.94, 0.9, 0.86] },
+  { name: "side_wall_left", file: "side_wall_left.jpg", size: { w: 220, h: 270 }, center: { x: -200, y: 60, z: -10 }, yawDeg: 90, pitchDeg: 0, tint: [1, 1, 1] },
+  { name: "side_wall_right", file: "side_wall_right.jpg", size: { w: 220, h: 270 }, center: { x: 200, y: 60, z: -10 }, yawDeg: -90, pitchDeg: 0, tint: [1, 1, 1] },
+  { name: "floor", file: "floor.jpg", size: { w: 400, h: 220 }, center: { x: 0, y: -75, z: -10 }, yawDeg: 0, pitchDeg: -90, tint: [0.88, 0.85, 0.82] },
 ];
 
 // The table itself gets a wood image in the preview: its material is swapped at run time,

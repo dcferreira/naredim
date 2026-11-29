@@ -34,11 +34,15 @@ describe("the preview backdrop", () => {
     for (const p of BACKDROP_PLANES) expect(p.file).toBe(`${p.name}.jpg`);
   });
 
-  it("matches the room: 400 wide, 380 deep, 270 high, floor 75 cm below the tabletop", () => {
-    expect(byName("back_wall")).toMatchObject({ size: { w: 400, h: 270 }, center: { x: 0, y: 60, z: -280 } });
-    expect(byName("side_wall_left")).toMatchObject({ size: { w: 380, h: 270 }, center: { x: -200, y: 60, z: -90 } });
-    expect(byName("side_wall_right")).toMatchObject({ size: { w: 380, h: 270 }, center: { x: 200, y: 60, z: -90 } });
-    expect(byName("floor")).toMatchObject({ size: { w: 400, h: 380 }, center: { x: 0, y: -75, z: -90 } });
+  it("matches the room: 400 wide, 220 deep, 270 high, floor 75 cm below the tabletop", () => {
+    expect(byName("back_wall")).toMatchObject({ size: { w: 400, h: 270 }, center: { x: 0, y: 60, z: -120 } });
+    expect(byName("side_wall_left")).toMatchObject({ size: { w: 220, h: 270 }, center: { x: -200, y: 60, z: -10 } });
+    expect(byName("side_wall_right")).toMatchObject({ size: { w: 220, h: 270 }, center: { x: 200, y: 60, z: -10 } });
+    expect(byName("floor")).toMatchObject({ size: { w: 400, h: 220 }, center: { x: 0, y: -75, z: -10 } });
+  });
+
+  it("stands the back wall 40 cm behind the table's far edge, like a table set against a counter", () => {
+    expect(byName("back_wall").center.z).toBe(-TABLE.depth - 40);
   });
 
   it("turns every card to face into the room", () => {
@@ -57,7 +61,10 @@ describe("the preview backdrop", () => {
     const ys = (n: string) => planeCorners(byName(n)).map((c) => c.y);
     for (const n of ["back_wall", "side_wall_left", "side_wall_right"]) expect(Math.min(...ys(n))).toBeCloseTo(-75);
     const zs = planeCorners(byName("side_wall_left")).map((c) => c.z);
-    expect(Math.min(...zs)).toBeCloseTo(-280);
+    expect(Math.min(...zs)).toBeCloseTo(byName("back_wall").center.z);
+    const fz = planeCorners(byName("floor")).map((c) => c.z);
+    expect(Math.min(...fz)).toBeCloseTo(byName("back_wall").center.z);
+    expect(Math.max(...fz)).toBeCloseTo(Math.max(...zs)); // the floor and the side walls end together in front
   });
 
   it("stays clear of the table and the play space above it", () => {
