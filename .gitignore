@@ -69,3 +69,9 @@ leaf_plugin_settings.json
 
 # backdrop: raw build-image downloads (only the processed JPGs are committed)
 design/backdrop/raw/
+
+# TTS A/B listening samples (a decision aid, not shipped; macOS voice output has unclear licence terms)
+design/audio-ab/
+
+# Raw ElevenLabs responses, cached by fingerprint so a re-run never pays twice (the shipped clips are in Assets/Audio)
+tools/audio/cache/

@@ -73,7 +73,7 @@ describe("orders data", () => {
     }
   });
 
-  it("praise lines stay short (proxy for the 1.8 s spoken limit)", () => {
+  it("praise lines stay short (a text proxy; check_clips holds the audio to PRAISE_SECONDS)", () => {
     for (const lang of LANGS)
       for (const id of ["praise_1", "praise_2", "praise_3"] as const) {
         const text = CLIP_TEXT[lang][id];

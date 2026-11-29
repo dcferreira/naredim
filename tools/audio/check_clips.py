@@ -3,9 +3,10 @@
     python3 tools/audio/check_clips.py [--texts FILE]
 
 Per clip: exists, mp3 codec, 0.3-15 s, not silent (mean > -50 dB). Per pair: the _slow
-take is at least 1.2x as long as the normal take. praise_* are at most 1.0 s (the core
-starts the praise 0.5 s after the chime; after a take let go at once, the next order follows
-the praise by only 1.0 s, and a new clip cuts the speech off); recap_intro is at most 2.6 s (3.0 s slot). Files on disk equal CLIP_TEXT's keys
+take is at least 1.2x as long as the normal take. praise_* are at most PRAISE_SECONDS from
+Assets/Scripts/core/commands.ts (core starts the next order only PRAISE_SECONDS + PRAISE_GAP
+after the praise, and a new clip cuts the speech off; tech lead #105: one source, no second
+literal here); recap_intro is at most 2.6 s (3.0 s slot). Files on disk equal CLIP_TEXT's keys
 exactly: nothing missing, nothing extra.
 The 3 sfx must exist, each no longer than its SFX_SECONDS entry in Assets/Scripts/core/commands.ts
 and than 0.5 s (core starts no spoken clip while an sfx sounds, tech lead #96), and no louder
@@ -27,13 +28,17 @@ SFX_MIN_S = 0.05  # UI sfx are short by design
 SFX_MAX_S, SFX_MAX_LUFS = 0.5, -18.0
 
 
-def sfx_seconds():
-    """SFX_SECONDS from core/commands.ts (Node 24 strips the types on import)."""
+def core_constant(name):
+    """A constant exported by core/commands.ts (Node 24 strips the types on import)."""
     url = (ROOT / "Assets" / "Scripts" / "core" / "commands.ts").as_uri()
     out = subprocess.run(
-        ["node", "-e", f'import("{url}").then(m => process.stdout.write(JSON.stringify(m.SFX_SECONDS)))'],
+        ["node", "-e", f'import("{url}").then(m => process.stdout.write(JSON.stringify(m.{name})))'],
         capture_output=True, text=True, check=True)
     return json.loads(out.stdout)
+
+
+def sfx_seconds():
+    return core_constant("SFX_SECONDS")
 
 
 def loop_lufs(path):
@@ -44,7 +49,7 @@ def loop_lufs(path):
     found = re.findall(r"^\s+I:\s+(-?[\d.]+) LUFS", out.stderr, re.M)
     return float(found[-1]) if found else float("inf")
 RECAP_MAX_S = 2.6  # core gives recap_intro a fixed 3.0 s before the first recap order
-MIN_S, MAX_S, PRAISE_MAX_S, SLOW_RATIO, SILENT_DB = 0.3, 15.0, 1.0, 1.2, -50.0
+MIN_S, MAX_S, SLOW_RATIO, SILENT_DB = 0.3, 15.0, 1.2, -50.0
 
 
 def probe(path):
@@ -92,6 +97,7 @@ def main():
     want = clip_ids()
     errors, durations, checked = [], {}, 0
 
+    praise_max = float(core_constant("PRAISE_SECONDS"))
     for lang in LANGS:
         keys = set(texts.get(lang, {}))
         if keys != set(want):
@@ -108,8 +114,9 @@ def main():
             checked += 1
             if cid == "recap_intro" and durations.get(label, 0) > RECAP_MAX_S:
                 errors.append(f"{label}: {durations[label]:.2f} s, recap_intro must be at most {RECAP_MAX_S} s")
-            if cid.startswith("praise_") and durations.get(label, 0) > PRAISE_MAX_S:
-                errors.append(f"{label}: {durations[label]:.2f} s, praise must be at most {PRAISE_MAX_S} s")
+            if cid.startswith("praise_") and durations.get(label, 0) > praise_max:
+                errors.append(f"{label}: {durations[label]:.2f} s, praise must be at most "
+                              f"PRAISE_SECONDS = {praise_max} s (core/commands.ts)")
         for n in range(1, 21):
             a, b = durations.get(f"{lang}/o{n:02d}"), durations.get(f"{lang}/o{n:02d}_slow")
             if a and b and b < SLOW_RATIO * a:

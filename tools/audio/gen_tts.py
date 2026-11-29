@@ -22,6 +22,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+import elevenlabs
 from clips import AUDIO, FORMAT, LANGS, ROOT, clip_ids, is_slow, load_texts
 
 HERE = ROOT / "tools" / "audio"
@@ -41,8 +42,18 @@ PIPER_ARGS = []
 MIN_CLIP_SECONDS = 0.2
 
 
+def engine_of(voices, lang):
+    return voices["voices"][lang].get("engine", "piper")
+
+
 def fingerprint(voices, lang, clip_id, text):
     voice = voices["voices"][lang]
+    if engine_of(voices, lang) == "elevenlabs":
+        # Sound-relevant fields only: renaming a voice or editing its licence note re-renders nothing.
+        slow = voice["slow"] if is_slow(clip_id) else None
+        payload = ["elevenlabs", elevenlabs.OUTPUT_FORMAT, voice["model"], voice["voice_id"],
+                   voice.get("language_code"), voice.get("voice_settings"), slow, FORMAT, POST_FILTER, text]
+        return hashlib.sha256(json.dumps(payload, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
     scale = voices["slow_length_scale"] if is_slow(clip_id) else 1.0
     payload = [voices["engine"], voice["name"], voice["onnx_sha256"], voice["config_sha256"],
                voices["revision"], scale, PIPER_ARGS, FORMAT, POST_FILTER, text]
@@ -184,6 +195,22 @@ def piper_synth(lang, text, length_scale, wav_path):
                     "--length-scale", str(length_scale), *PIPER_ARGS], input=text, text=True, check=True)
 
 
+def make_synth(voices, client=None):
+    """A synth for render_all that sends each language to its engine (voices.json `engine`)."""
+    def synth(lang, text, length_scale, wav_path):
+        if engine_of(voices, lang) == "elevenlabs":
+            client.synth(voices["voices"][lang], text, slow=length_scale != 1.0, dest=wav_path)
+        else:
+            piper_synth(lang, text, length_scale, wav_path)
+    return synth
+
+
+def pending_elevenlabs_chars(texts, keys, voices):
+    """Characters the pending ElevenLabs clips would send (an upper bound: cache hits are free)."""
+    return sum(len(texts[k.split("/")[0]][k.split("/")[1]]) for k in keys
+               if engine_of(voices, k.split("/")[0]) == "elevenlabs")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--texts")
@@ -194,14 +221,27 @@ def main():
     args = ap.parse_args()
     texts = load_texts(args.texts)
     langs, ids = [args.lang] if args.lang else LANGS, [args.id] if args.id else None
+    todo = pending(texts, AUDIO, MANIFEST, langs, ids, args.force)
+    chars = pending_elevenlabs_chars(texts, todo, VOICES)
     if args.list:
-        todo = pending(texts, AUDIO, MANIFEST, langs, ids, args.force)
-        print(f"{len(todo)} clips would be rendered")
+        print(f"{len(todo)} clips would be rendered ({chars} ElevenLabs characters at most)")
         for k in todo:
             print(" ", k)
         return
-    check_engine()
-    rendered, skipped = render_all(texts, piper_synth, AUDIO, MANIFEST, langs, ids, args.force)
+    if any(engine_of(VOICES, k.split("/")[0]) == "piper" for k in todo):
+        check_engine()
+    client = None
+    if chars:
+        client = elevenlabs.Client(elevenlabs.api_key())
+        left = elevenlabs.check_budget(client, chars)
+        print(f"ElevenLabs: {chars} characters pending at most, {left} left this period")
+    try:
+        rendered, skipped = render_all(texts, make_synth(VOICES, client), AUDIO, MANIFEST, langs, ids, args.force)
+    finally:
+        if client and client.chars_sent:
+            total = elevenlabs.log_usage(elevenlabs.USAGE, client.chars_sent, client.requests,
+                                         f"gen_tts {' '.join(sys.argv[1:])}".strip())
+            print(f"ElevenLabs: sent {client.chars_sent} characters ({total} logged in all)")
     print(f"rendered {len(rendered)}, unchanged {len(skipped)}")
 
 

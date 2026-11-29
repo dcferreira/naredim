@@ -4,13 +4,21 @@
 // input and tick returns the plain commands the adapter must execute, and the
 // core is the authority on object positions (table frame, see layout.ts).
 
-import { CHIME_SECONDS, SFX_SECONDS } from "./commands";
+import { CHIME_SECONDS, PRAISE_GAP, PRAISE_SECONDS, SFX_SECONDS } from "./commands";
 import type { ClipRef, Command } from "./commands";
 import { hintZone, isOnTable, resolveDrop } from "./drop";
 import { homeFor, PUT_NEXT_AFTER, TIMING } from "./layout";
 import type { Pos } from "./layout";
 import { ORDERS, OBJECT_IDS, PRAISE_COUNT, levelOrders, shuffledLevelOrders } from "./orders";
 import type { Lang, Level, ObjectId, Order, OrderId, Step } from "./orders";
+
+// When the next order starts, in seconds after the reward chime (#96, #105): the praise starts
+// CHIME_SECONDS in and the next order never cuts it off (PRAISE_SECONDS + PRAISE_GAP after it).
+// After a put the glide home sets a floor; after a take, so does takeNextAfterRelease, which
+// is also kept from the release itself.
+const PRAISE_SLOT = PRAISE_SECONDS + PRAISE_GAP;
+export const PUT_NEXT_AT = CHIME_SECONDS + Math.max(PUT_NEXT_AFTER, PRAISE_SLOT);
+export const TAKE_NEXT_AT = CHIME_SECONDS + Math.max(TIMING.takeNextAfterRelease, PRAISE_SLOT);
 
 export type Input =
   | { type: "start" }
@@ -250,7 +258,7 @@ export function createSession(opts: SessionOptions = {}): Session {
     } else {
       phase = "reward";
       schedule(TIMING.rewardGlideAfter, "glideAll");
-      schedule(PUT_NEXT_AFTER + CHIME_SECONDS, "nextOrder");
+      schedule(PUT_NEXT_AT, "nextOrder");
     }
   }
 
@@ -330,8 +338,7 @@ export function createSession(opts: SessionOptions = {}): Session {
       takeObject = null;
       phase = "reward";
       // A quick let-go must not start the next order over the delayed praise.
-      const praiseSlot = rewardAt + CHIME_SECONDS + TIMING.takeNextAfterRelease - clock;
-      schedule(Math.max(TIMING.takeNextAfterRelease, praiseSlot), "nextOrder");
+      schedule(Math.max(TIMING.takeNextAfterRelease, rewardAt + TAKE_NEXT_AT - clock), "nextOrder");
       return;
     }
     if (phase !== "order" || forced) return settleFree(object, x, d, out);

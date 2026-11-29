@@ -12,19 +12,32 @@
    "config_sha256": "9cb87b28715abfe6d73a70df52283fe29849950ecce74d2c36556db91d93c124"
   },
   "sl": {
-   "name": "sl_SI-artur-medium",
-   "path": "sl/sl_SI/artur/medium",
-   "licence": "CC-BY-4.0",
-   "attribution": "Artur Slovenian TTS studio dataset (ppisljar/artur_studio_tts), voice trained by @ppisljar",
-   "onnx_sha256": "9222ed93ef425524ad4be0b083369af8ea8db18455576a6016b154192f4ed38c",
-   "config_sha256": "741283430f1fa2be5c61717c6f1fe795a7b9f537491927340dd12f90f3b3cc04"
+   "engine": "elevenlabs",
+   "voice_id": "6ETmeyp0auvyYlGqRmta",
+   "voice_name": "Blax - Social media",
+   "model": "eleven_v4",
+   "language_code": "sl",
+   "slow": {
+    "method": "atempo",
+    "value": 0.75
+   },
+   "licence": "ElevenLabs Starter plan, commercial licence; output owned by us (ToS 4(c)(ii)). ElevenLabs Voice Library voice: notice period 730 days, free_users_allowed true, live moderation off; output generated before removal stays usable (Voice Library Addendum s.4). Terms read 30 Nov 2026.",
+   "verified": "Owner-described Slovenian, not verified for Slovene by ElevenLabs (the library has no Slovene-verified voices); checked by Daniel's ear.",
+   "pick": "Daniel, 30 Nov 2026, by ear from 3 voices on eleven_v3, then Blax on eleven_v3 / v3 creative / eleven_v4: the v4 take was clearly better."
   },
   "pt": {
-   "name": "pt_PT-tugão-medium",
-   "path": "pt/pt_PT/tugão/medium",
-   "licence": "CC0",
-   "onnx_sha256": "f90d87efaa88ba0d24018f7e74a0ea3feeddeb407bf46332322a3824e9451219",
-   "config_sha256": "511b014b3baeeb7dabc0c96b35ebdc1a039e9436f6912ec94cd85e6a7a6a533e"
+   "engine": "elevenlabs",
+   "voice_id": "nJ5NFqyKb8kn9JBPmo6i",
+   "voice_name": "Joana - Natural and gentle",
+   "model": "eleven_v4",
+   "language_code": "pt",
+   "slow": {
+    "method": "atempo",
+    "value": 0.75
+   },
+   "licence": "ElevenLabs Starter plan, commercial licence; output owned by us (ToS 4(c)(ii)). ElevenLabs Voice Library voice: notice period 730 days, free_users_allowed true, live moderation off; output generated before removal stays usable (Voice Library Addendum s.4). Terms read 30 Nov 2026.",
+   "verified": "Verified by ElevenLabs for pt/european (locale pt-PT).",
+   "pick": "Daniel, 30 Nov 2026, by ear: Joana on eleven_v4 over Paulo (\"0 expression\") and Claudia, and over Joana on multilingual_v2 and v3."
   },
   "de": {
    "name": "de_DE-thorsten-medium",

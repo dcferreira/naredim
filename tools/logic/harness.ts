@@ -1,17 +1,15 @@
 // Shared test harness: drives a core session the way the scene adapter will.
 
-import { CHIME_SECONDS } from "../../Assets/Scripts/core/commands";
 import type { Command } from "../../Assets/Scripts/core/commands";
-import { PUT_NEXT_AFTER, TIMING } from "../../Assets/Scripts/core/layout";
 import { levelOrders } from "../../Assets/Scripts/core/orders";
 import type { ClipId, Lang, ObjectId, Order } from "../../Assets/Scripts/core/orders";
-import { createSession } from "../../Assets/Scripts/core/session";
+import { createSession, PUT_NEXT_AT, TAKE_NEXT_AT } from "../../Assets/Scripts/core/session";
 import type { Input } from "../../Assets/Scripts/core/session";
 
 // How long to wait after a right drop for the next order to start (#96: the praise waits
-// for the chime, so both reward timelines are CHIME_SECONDS longer), with a 0.1 s margin.
-export const PUT_WAIT = PUT_NEXT_AFTER + CHIME_SECONDS + 0.1;
-export const TAKE_WAIT = CHIME_SECONDS + TIMING.takeNextAfterRelease + 0.1; // let go at once
+// for the chime, #105: the next order waits for the longest praise), with a 0.1 s margin.
+export const PUT_WAIT = PUT_NEXT_AT + 0.1;
+export const TAKE_WAIT = TAKE_NEXT_AT + 0.1; // let go at once
 
 export function harness() {
   const s = createSession();

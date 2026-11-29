@@ -107,18 +107,20 @@ After each revert the six scenarios passed again. A first version of the tests a
 
 ## Audio
 
-The 180 clips (45 per language) are rendered locally with Piper (`piper-tts` 1.8.0) (neural text to speech on the CPU); nothing is generated at run time. The engine is GPL-3.0-or-later; the project ships only the audio it produced, not the engine. Voices come from `rhasspy/piper-voices` at a pinned revision, checked by sha256 (`tools/audio/voices.json`):
+The 180 clips (45 per language) are generated ahead of time and committed as mp3s; nothing is generated at run time, and nothing needs a TTS service to run or to submit. Each language has one voice, set in `tools/audio/voices.json`:
 
-| Language | Voice | Licence |
-|---|---|---|
-| English | `en_US-kathleen-medium` | CC0 |
-| Slovene | `sl_SI-artur-medium` | CC-BY-4.0 |
-| Portuguese (Portugal) | `pt_PT-tugão-medium` | CC0 |
-| German | `de_DE-thorsten-medium` (Thorsten-Voice) | CC0 |
+| Language | Voice | Engine | Licence |
+|---|---|---|---|
+| English | `en_US-kathleen-medium` | Piper (`piper-tts` 1.8.0) | CC0 |
+| Slovene | "Blax - Social media" (ElevenLabs Voice Library) | ElevenLabs Eleven v4 | ElevenLabs Starter plan, commercial licence |
+| Portuguese (Portugal) | "Joana - Natural and gentle" (ElevenLabs Voice Library) | ElevenLabs Eleven v4 | ElevenLabs Starter plan, commercial licence |
+| German | `de_DE-thorsten-medium` (Thorsten-Voice) | Piper (`piper-tts` 1.8.0) | CC0 |
 
-**Credit:** Slovene voice `sl_SI-artur-medium`: Artur Slovenian TTS studio dataset (ppisljar/artur_studio_tts), voice trained by @ppisljar, licensed CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/).
+Piper is neural text to speech that runs on the CPU. Its engine is GPL-3.0-or-later; the project ships only the audio it produced, not the engine. Piper voices come from `rhasspy/piper-voices` at a pinned revision, checked by sha256.
 
-The three sound effects (`chime`, `step_chime`, `pop`) are synthesised by script with fixed seeds. Slow takes are separate syntheses at length scale 1.6, not time-stretched.
+**Credit:** the Portuguese and Slovene voices are ElevenLabs Voice Library voices, "Joana - Natural and gentle" and "Blax - Social media", rendered with ElevenLabs. Joana is verified by ElevenLabs for European Portuguese. Blax is described as Slovenian by its owner and is not verified for Slovene. Details and terms are in `tools/audio/README.md`.
+
+The three sound effects (`chime`, `step_chime`, `pop`) are synthesised by script with fixed seeds. Piper's slow takes are separate syntheses at length scale 1.6. ElevenLabs' slow takes are the normal take stretched to 0.75 speed, since Eleven v4 ignores its speed setting.
 
 To change a line, edit it in `Assets/Scripts/core/orders.ts` and regenerate; only the clips whose text changed are rendered again:
 

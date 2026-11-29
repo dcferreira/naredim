@@ -3,7 +3,7 @@
 // time of every command; each sfx sounds for SFX_SECONDS[sfx] from its start.
 
 import { describe, expect, it } from "vitest";
-import { CHIME_SECONDS, SFX_SECONDS } from "../../Assets/Scripts/core/commands";
+import { CHIME_SECONDS, PRAISE_GAP, PRAISE_SECONDS, SFX_SECONDS } from "../../Assets/Scripts/core/commands";
 import type { Command } from "../../Assets/Scripts/core/commands";
 import { hintZone } from "../../Assets/Scripts/core/drop";
 import { FIXTURES } from "../../Assets/Scripts/core/layout";
@@ -59,6 +59,21 @@ function timed() {
     },
     clips(): Stamped[] {
       return log.filter((e) => e.c.type === "playClip");
+    },
+    /** Each order clip that starts before the praise ahead of it has ended (+ the gap). */
+    praiseCutoffs(): string[] {
+      const bad: string[] = [];
+      let praiseAt: number | null = null;
+      for (const e of log) {
+        if (e.c.type !== "playClip") continue;
+        if (e.c.clip.id.startsWith("praise_")) praiseAt = e.t;
+        else if (praiseAt !== null && /^o\d/.test(e.c.clip.id)) {
+          if (e.t - praiseAt < PRAISE_SECONDS + PRAISE_GAP - 1e-9)
+            bad.push(`${e.c.clip.id} at ${e.t.toFixed(2)} s, ${(e.t - praiseAt).toFixed(2)} s after the praise`);
+          praiseAt = null;
+        }
+      }
+      return bad;
     },
   };
   return d;
@@ -170,7 +185,20 @@ describe("#96 no spoken clip starts while an sfx sounds", () => {
     const clips = d.clips().map((e) => ({ t: e.t, id: e.c.type === "playClip" ? e.c.clip.id : "" }));
     const praise = clips.find((c) => c.id.startsWith("praise_")) as { t: number };
     const next = clips.find((c) => c.id === "o02") as { t: number };
-    expect(next.t - praise.t).toBeGreaterThanOrEqual(1.0 - 1e-9);
+    expect(next.t - praise.t).toBeGreaterThanOrEqual(PRAISE_SECONDS + PRAISE_GAP - 1e-9);
+  });
+
+  // #105: praise clips may be longer than 1 s; the next order must never cut one off.
+  it("no next order starts before the praise has ended, on the take path", () => {
+    const d = startL1();
+    for (const o of levelOrders(1).slice(0, 5)) solve(d, o, { holdTake: 0 });
+    expect(d.praiseCutoffs()).toEqual([]);
+  });
+
+  it("no next order starts before the praise has ended, on the put path", () => {
+    const d = startL2();
+    levelOrders(2).forEach((o, i) => solve(d, o, { stepGap: i % 2 ? 0.05 : 0.3 }));
+    expect(d.praiseCutoffs()).toEqual([]);
   });
 
   it("the gear panel opened in the gap: the praise fires once, after the panel closes", () => {

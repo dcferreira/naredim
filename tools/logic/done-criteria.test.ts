@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { CHIME_SECONDS } from "../../Assets/Scripts/core/commands";
 import { HOME, TIMING } from "../../Assets/Scripts/core/layout";
 import { CLIP_IDS, CLIP_TEXT, levelOrders } from "../../Assets/Scripts/core/orders";
+import { TAKE_NEXT_AT } from "../../Assets/Scripts/core/session";
 import { clipIds, harness, ofType, types } from "./harness";
 
 describe("done criterion 1: hear an order, act, get the reward, the next order follows", () => {
@@ -17,7 +18,7 @@ describe("done criterion 1: hear an order, act, get the reward, the next order f
     expect(h.log).toContainEqual({ type: "playSfx", sfx: "chime" });
     expect(clipIds(h.log)).not.toContain("praise_1"); // #96: the praise waits for the chime
     h.release("apple", 0, 40); // let go at once: the next order waits for chime + praise slot
-    const gap = CHIME_SECONDS + TIMING.takeNextAfterRelease; // 1.5 s after the grab
+    const gap = TAKE_NEXT_AT; // after the grab: chime, then the praise slot (#105)
     expect(clipIds(h.advance(CHIME_SECONDS + 0.05))).toContain("praise_1");
     expect(clipIds(h.advance(gap - CHIME_SECONDS - 0.1))).not.toContain("o02");
     expect(clipIds(h.advance(0.2)).slice(-1)).toEqual(["o02"]);

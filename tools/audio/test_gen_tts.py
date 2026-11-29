@@ -33,9 +33,18 @@ TEXTS = {
 }
 IDS = ["o01", "o01_slow", "praise_1"]
 
+# These tests cover the Piper path, so both test languages are Piper voices here, whatever the
+# real voices.json says (pt and sl moved to ElevenLabs, #105; test_elevenlabs covers that path).
+PIPER_VOICES = copy.deepcopy(gen_tts.VOICES)
+PIPER_VOICES["voices"]["sl"] = dict(copy.deepcopy(gen_tts.VOICES["voices"]["en"]), name="sl_test-piper",
+                                    onnx_sha256="1" * 64, config_sha256="2" * 64)
+
 
 class RenderAll(unittest.TestCase):
     def setUp(self):
+        self._real_voices = gen_tts.VOICES
+        gen_tts.VOICES = copy.deepcopy(PIPER_VOICES)
+        self.addCleanup(setattr, gen_tts, "VOICES", self._real_voices)
         self._tmp = tempfile.TemporaryDirectory()
         self.out = Path(self._tmp.name) / "Audio"
         self.manifest = Path(self._tmp.name) / "manifest.json"

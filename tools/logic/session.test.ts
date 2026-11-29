@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CHIME_SECONDS } from "../../Assets/Scripts/core/commands";
 import { HOME, PUT_NEXT_AFTER, TIMING } from "../../Assets/Scripts/core/layout";
 import { ORDERS, levelOrders } from "../../Assets/Scripts/core/orders";
+import { TAKE_NEXT_AT } from "../../Assets/Scripts/core/session";
 import { PUT_WAIT, TAKE_WAIT, clipIds, harness, ofType, types } from "./harness";
 
 describe("intro", () => {
@@ -303,7 +304,7 @@ describe("language and panel", () => {
     h.input({ type: "openPanel" });
     const c = h.input({ type: "setLanguage", lang: "pt" });
     expect(c).toEqual([{ type: "closePanel" }]);
-    const nextAt = CHIME_SECONDS + TIMING.takeNextAfterRelease; // let go at once: 1.5 s
+    const nextAt = TAKE_NEXT_AT; // let go at once
     expect(clipIds(h.advance(nextAt - 0.1))).toEqual(["praise_1"]); // praise once, in the new language
     expect(clipIds(h.advance(0.2))).toEqual(["o02"]);
     expect(ofType(h.log, "playClip").slice(-2).map((c) => c.clip.lang)).toEqual(["pt", "pt"]);
@@ -366,7 +367,7 @@ describe("held objects across panel and order boundaries", () => {
     const closed = h.input({ type: "closePanel" });
     expect(ofType(closed, "glideHome")).toHaveLength(1);
     // Ticks were paused: the praise and the next order are still owed their full gaps.
-    expect(clipIds(h.advance(CHIME_SECONDS + TIMING.takeNextAfterRelease - 0.1))).toEqual(["praise_1"]);
+    expect(clipIds(h.advance(TAKE_NEXT_AT - 0.1))).toEqual(["praise_1"]);
     expect(clipIds(h.advance(0.2))).toEqual(["o02"]);
   });
 
