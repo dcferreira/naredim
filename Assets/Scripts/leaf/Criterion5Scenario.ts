@@ -1,6 +1,6 @@
 // Done criterion 5: switch to Slovene through the gear, then 12 orders, the recap and the
 // closing line. Mirrors tools/logic/done-criteria.test.ts, "done criterion 5", through the
-// real panel: Gear puck -> panel -> the Slovenščina button.
+// real panel: Gear puck -> panel -> the Slovene flag.
 // Order-agnostic: orders are read from the probe as they come (a fixed sequence with the shuffle
 // off, shuffled within tiers when on). The wrong drops go on the 4th and 9th orders PRESENTED, and
 // the recap is asserted in play order.
@@ -16,9 +16,8 @@ import {
   activeOrder,
   clipIds,
   langButtonLookIssues,
-  langLabelOneLine,
-  langLabelSize,
-  langLabelWidthShare,
+  levelButtonLookIssues,
+  panelTextCarriers,
   startScaleSampler,
   cmdTypes,
   probe,
@@ -65,7 +64,7 @@ export class Criterion5Scenario extends Scenario {
         await wrongDrop() // 2 wrong drops: hinted
       }
       if (n === 6) {
-        // gear -> panel -> Slovenščina: the current (6th) order replays in Slovene
+        // gear -> panel -> the Slovene flag: the current (6th) order replays in Slovene
         let before = probe().log().length
         const opening = startScaleSampler("PanelSurface")
         let grew: {shown: boolean; scale: number}[] = []
@@ -78,18 +77,12 @@ export class Criterion5Scenario extends Scenario {
           grew = opening.stop().filter((s) => s.shown)
         }
         expect(grew.length > 0 && grew[0].scale < 0.99).toBe(true)
-        // The design system's panel look: English is current here.
+        // The design system's panel look, text-free: a flag on each language, bars on each level;
+        // English and Level 1 are current here.
         for (const b of ["Lang_en", "Lang_sl", "Lang_pt", "Lang_de"]) expect(langButtonLookIssues(b, b === "Lang_en").join("; ")).toBe("")
-        // Big labels, read at arm's length, all in one type size (mixed sizes in a 2 x 2 grid read
-        // as a bug): the longest name spans about 80% of its button, the others less.
-        const langs = ["Lang_en", "Lang_sl", "Lang_pt", "Lang_de"]
-        const sizes = langs.map(langLabelSize)
-        const sizeSpread = Math.max(...sizes) / Math.min(...sizes)
-        expect(`one size: ${sizeSpread <= 1.01 ? "yes" : sizes.map((s) => s.toFixed(1)).join(",")}`).toBe("one size: yes")
-        const widest = Math.max(...langs.map(langLabelWidthShare))
-        expect(`widest ${widest >= 0.7 && widest <= 0.85 ? "ok" : widest.toFixed(2)}`).toBe("widest ok")
-        // ...and no name wraps (the width alone can't show it: wrapping caps the width).
-        expect(langs.filter((b) => !langLabelOneLine(b)).join(",")).toBe("")
+        expect(levelButtonLookIssues("Level_1", 1, true).join("; ")).toBe("")
+        expect(levelButtonLookIssues("Level_2", 2, false).join("; ")).toBe("")
+        expect(panelTextCarriers().join(",")).toBe("")
         expect(cmdTypes(probe().log().slice(before)).join(",")).toBe("stopSpeech")
         before = probe().log().length
         const slovene = untilSpeech(true, 5000) // watch from before the pinch

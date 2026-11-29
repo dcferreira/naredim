@@ -46,6 +46,7 @@ The lens adds light to the room; it cannot darken anything. Design for that, and
 | `glow-praise` | #FFC040 | #FFFF98 |
 | `glow-hint` | #FFE27A | #FFFFD2 |
 | `glow-sparkle` | #FFD060 | #FFFFB8 |
+| `cocoa` (lens only, not in tokens.json) | #3B2414 | #D7A06C |
 
 The `*-light`, `*-shadow` and `*-rim` steps of each object follow the same pattern; their token notes give each one's landed value.
 
@@ -106,7 +107,9 @@ All motion is gentle and a little goofy; nothing flashes or shakes.
 
 ## Iconography
 
-Three icons only, all cut as holes (`clear`) into the control pucks: a circular arrow (Repeat), a snail (Slower) and the gear's centre hole. Strokes are fat (about 1.2 cm), round-capped. No icon font, no emoji, no flags.
+Three icons on the control pucks, all cut as holes (`clear`): a circular arrow (Repeat), a snail (Slower) and the gear's centre hole. Strokes are fat (about 1.2 cm), round-capped. No icon font, no emoji.
+
+The language panel has no text. Each language button shows its flag (public domain; English shows the US flag), on a `cream` plate. Each level pill shows two ascending bars in `cocoa` on a `cream` plate: Level 1 fills the first bar and leaves the second as an outline, Level 2 fills both. Against the bright plate, the dark cocoa lets the room through, so the bars read even on a lit table.
 
 ## Lens Studio recipe
 

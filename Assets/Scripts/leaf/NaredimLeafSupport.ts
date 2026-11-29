@@ -15,6 +15,7 @@ import {DefaultLeafInteractor} from "Leaf.lspkg/Interactors/interactor/DefaultLe
 import {findInteractableByName} from "Leaf.lspkg/Interactors/InteractableUtils"
 import {Button} from "UIKit.lspkg/Scripts/Components/Button/Button"
 import {ElementContent} from "UIKit.lspkg/Scripts/Components/Content/ElementContent"
+import {RoundedRectangle} from "UIKit.lspkg/Scripts/Visuals/RoundedRectangle/RoundedRectangle"
 import {RoundedRectangleVisual} from "UIKit.lspkg/Scripts/Visuals/RoundedRectangle/RoundedRectangleVisual"
 import {findSceneObjectByName, nextFrame, sleep, waitUntil} from "Leaf.lspkg/Utils/common/Utils"
 
@@ -363,80 +364,90 @@ const DS = {
   tagFill: 0.38, // opacity-tag-fill: the most a fill may carry under cream text
 }
 
-/** How a language button breaks the design system's panel look (empty when it matches): an idle
- *  button is a clear fill with a cream ring, the current language is filled in bean, the aimed one
- *  in repeat, the label is cream. */
-export function langButtonLookIssues(name: string, current: boolean): string[] {
-  const so = findSceneObjectByName(name)
+// The texture each language button's flag shows (Assets/Textures/).
+const FLAG_OF: Record<string, string> = {
+  Lang_en: "Flag_of_the_United_States",
+  Lang_sl: "Flag_of_Slovenia",
+  Lang_pt: "Flag_of_Portugal",
+  Lang_de: "Flag_of_Germany",
+}
+
+function childNamed(so: SceneObject, name: string): SceneObject | null {
+  for (let i = 0; i < so.getChildrenCount(); i++) if (so.getChild(i).name === name) return so.getChild(i)
+  return null
+}
+
+/** Names of the objects under a root (itself included) that carry text. */
+function textCarriers(so: SceneObject): string[] {
+  const out: string[] = []
+  if (so.getComponents("Component.Text").length > 0 || so.getComponent(ElementContent.getTypeName())) out.push(so.name)
+  for (let i = 0; i < so.getChildrenCount(); i++) out.push(...textCarriers(so.getChild(i)))
+  return out
+}
+
+/** How a panel button breaks the design system's panel look (empty when it matches): an idle
+ *  button is a clear fill with a cream ring, the current one is filled in bean with a bean ring
+ *  and grown a tenth, the aimed one in repeat; no text. */
+function buttonLookIssues(so: SceneObject, current: boolean): string[] {
   const button = so.getComponent(Button.getTypeName()) as Button
   const v = button.visual as RoundedRectangleVisual
-  const content = so.getComponent(ElementContent.getTypeName()) as ElementContent
   const near = (a: vec4, b: vec4) => Math.abs(a.r - b.r) + Math.abs(a.g - b.g) + Math.abs(a.b - b.b) + Math.abs(a.a - b.a) < 0.02
   const withA = (c: vec4, a: number) => new vec4(c.r, c.g, c.b, a)
   const issues: string[] = []
   if (v.baseDefaultColor.a > 0.01) issues.push(`idle fill ${v.baseDefaultColor}`)
   if (!v.defaultHasBorder || v.defaultBorderType !== "Color" || !near(v.borderDefaultColor, DS.cream)) issues.push(`idle ring ${v.defaultBorderType} ${v.borderDefaultColor}`)
   if (button.isOn !== current) issues.push(current ? "not marked current" : "marked current")
+  const scale = so.getTransform().getLocalScale().x
+  if (Math.abs(scale - (current ? 1.1 : 1)) > 0.001) issues.push(`scale ${scale.toFixed(3)}`)
   if (v.defaultBorderSize < 0.5) issues.push(`ring ${v.defaultBorderSize} cm, under the 0.5 cm stroke`)
   if (!near(v.baseToggledDefaultColor, withA(DS.beanMid, DS.tagFill))) issues.push(`current fill ${v.baseToggledDefaultColor}`)
   if (!near(v.borderToggledDefaultColor, DS.beanMid)) issues.push(`current ring ${v.borderToggledDefaultColor}`)
   if (!near(v.baseHoveredColor, withA(DS.repeatMid, DS.tagFill))) issues.push(`aimed fill ${v.baseHoveredColor}`)
   if (!near(v.borderHoveredColor, DS.repeatLight)) issues.push(`aimed ring ${v.borderHoveredColor}`)
-  if (!content || !content.useTextColorOverride || !near(content.textColorOverride, DS.cream)) issues.push("label not cream")
+  const text = textCarriers(so)
+  if (text.length > 0) issues.push(`text on ${text.join(",")}`)
   return issues
 }
 
-/** A language label's type size (its UI Kit textSize). */
-export function langLabelSize(name: string): number {
-  const content = findSceneObjectByName(name).getComponent(ElementContent.getTypeName()) as ElementContent
-  return content ? content.textSize : 0
+/** A language button's look issues (empty when it matches): the panel look, and its own flag on
+ *  a quad in front of its face. */
+export function langButtonLookIssues(name: string, current: boolean): string[] {
+  const so = findSceneObjectByName(name)
+  const issues = buttonLookIssues(so, current)
+  const plate = childNamed(so, "FlagPlate")
+  const flag = plate ? childNamed(plate, "Flag") : null
+  const rmv = flag ? (flag.getComponent("Component.RenderMeshVisual") as RenderMeshVisual) : null
+  const tex = rmv && rmv.mainMaterial ? rmv.mainMaterial.mainPass.baseTex : null
+  if (!plate) issues.push("no flag plate")
+  if (!flag || !flag.enabled || !rmv) issues.push("no flag quad")
+  else if (!tex || tex.name.indexOf(FLAG_OF[name]) !== 0) issues.push(`flag ${tex ? tex.name : "none"}, not ${FLAG_OF[name]}`)
+  else if (flag.getTransform().getLocalPosition().z <= 0) issues.push("flag behind the face")
+  return issues
 }
 
-/** A language label's rendered bounds (local cm), or null when it has no text or can't be measured yet. */
-function langLabelBox(name: string): {width: number; height: number} | null {
-  const content = findSceneObjectByName(name).getComponent(ElementContent.getTypeName()) as ElementContent
-  const text = content ? content.textComponent : null
-  if (!text) return null
-  try {
-    const box = text.getBoundingBox()
-    return {width: box.right - box.left, height: box.top - box.bottom}
-  } catch (e) {
-    return null // text measurement can be rate-limited for a frame
+/** A level button's look issues (empty when it matches): the panel look, and its bar icon on a
+ *  cream plate, two bars with the first `level` filled. */
+export function levelButtonLookIssues(name: string, level: Level, current: boolean): string[] {
+  const so = findSceneObjectByName(name)
+  const issues = buttonLookIssues(so, current)
+  const plate = childNamed(so, "LevelPlate")
+  const bars: SceneObject[] = []
+  if (plate) for (const n of ["Bar1", "Bar2"]) {
+    const b = childNamed(plate, n)
+    if (b) bars.push(b)
   }
-}
-
-/** A language label's natural width (local cm): measured with overflow allowed, so a name too big
- *  for its button shows its full width instead of being truncated to fit. Restores the label. */
-function langLabelNaturalWidth(name: string): number {
-  const content = findSceneObjectByName(name).getComponent(ElementContent.getTypeName()) as ElementContent
-  const text = content ? content.textComponent : null
-  if (!text) return 0
-  const h = text.horizontalOverflow
-  const v = text.verticalOverflow
-  try {
-    text.horizontalOverflow = HorizontalOverflow.Overflow
-    text.verticalOverflow = VerticalOverflow.Overflow
-    const box = text.getBoundingBox()
-    return box.right - box.left
-  } catch (e) {
-    return 0 // text measurement can be rate-limited for a frame
-  } finally {
-    text.horizontalOverflow = h
-    text.verticalOverflow = v
+  if (bars.length !== 2) issues.push(`${bars.length} bars`)
+  else {
+    const filled = bars.map((b) => (b.getComponent(RoundedRectangle.getTypeName()) as RoundedRectangle).backgroundColor.r < 0.5)
+    const want = [true, level === 2]
+    if (filled[0] !== want[0] || filled[1] !== want[1]) issues.push(`bars filled ${filled.join(",")}`)
   }
+  return issues
 }
 
-/** How much of its button's width a language label's full name spans (0..1; over 1 is too big). */
-export function langLabelWidthShare(name: string): number {
-  const button = findSceneObjectByName(name).getComponent(Button.getTypeName()) as Button
-  return langLabelNaturalWidth(name) / button.size.x
-}
-
-/** Whether a language label renders on one line: its height is under 1.6 em (two lines would be over 2). */
-export function langLabelOneLine(name: string): boolean {
-  const box = langLabelBox(name)
-  const em = langLabelSize(name) / 43.886 // a Text's em height in cm is its size / 43.886
-  return !!box && box.height > 0 && box.height < 1.6 * em
+/** Objects in the panel that carry text (none: the panel is text-free). */
+export function panelTextCarriers(): string[] {
+  return textCarriers(findSceneObjectByName("PanelSurface"))
 }
 
 /** Whether a tag's word is drawn after its pill (a translucent fill drawn over the word would dim

@@ -4,6 +4,7 @@
 // input and tick returns the plain commands the adapter must execute, and the
 // core is the authority on object positions (table frame, see layout.ts).
 
+import { CHIME_SECONDS, SFX_SECONDS } from "./commands";
 import type { ClipRef, Command } from "./commands";
 import { hintZone, isOnTable, resolveDrop } from "./drop";
 import { homeFor, PUT_NEXT_AFTER, TIMING } from "./layout";
@@ -59,7 +60,7 @@ export type Session = {
   state(): SessionState;
 };
 
-type Action = "hideWordmark" | "glideAll" | "nextOrder";
+type Action = "hideWordmark" | "glideAll" | "nextOrder" | "praise" | "speakDeferred";
 type Timer = { at: number; seq: number; action: Action };
 
 const EPS = 1e-9;
@@ -102,6 +103,9 @@ export function createSession(opts: SessionOptions = {}): Session {
   let idleElapsed: number | null = null;
   let currentClip: ClipRef | null = null;
   let takeObject: ObjectId | null = null;
+  // The praise clip waiting for the reward chime to end (#96), and when that reward began.
+  let pendingPraise = 1;
+  let rewardAt = 0;
   // Objects currently in the hand, tracked in every phase (a grab or release is
   // only applied if it pairs with the other one).
   const held = new Set<ObjectId>();
@@ -111,6 +115,35 @@ export function createSession(opts: SessionOptions = {}): Session {
 
   function schedule(after: number, action: Action) {
     timers.push({ at: clock + after, seq: seq++, action });
+  }
+
+  // #96: no spoken clip starts while an sfx sounds. Every batch of commands passes through
+  // gate(): each sfx marks when it ends, and a clip that would start before then waits for it
+  // (the newest waiting clip wins). An order clip that waited is dropped when it is due if its
+  // order is no longer the active one (e.g. Repeat pressed just before the order was solved).
+  let sfxUntil = -Infinity;
+  let deferred: { clip: ClipRef; order: OrderId | null } | null = null;
+
+  function gate(out: Command[], from = 0) {
+    for (let i = from; i < out.length; i++) {
+      const c = out[i];
+      if (c.type === "playSfx") sfxUntil = Math.max(sfxUntil, clock + SFX_SECONDS[c.sfx]);
+    }
+    for (let i = from; i < out.length; i++) {
+      const c = out[i];
+      if (c.type !== "playClip" || clock >= sfxUntil - EPS) continue;
+      out.splice(i--, 1);
+      if (deferred === null) schedule(sfxUntil - clock, "speakDeferred");
+      deferred = { clip: c.clip, order: phase === "order" && order ? order.id : null };
+    }
+  }
+
+  function speakDeferred(out: Command[]) {
+    const d = deferred;
+    deferred = null;
+    if (d === null) return;
+    if (d.order !== null && (phase !== "order" || order === null || order.id !== d.order)) return;
+    out.push({ type: "playClip", clip: d.clip }); // gated again: waits more if an sfx began since
   }
 
   function currentStep(): Step {
@@ -205,19 +238,19 @@ export function createSession(opts: SessionOptions = {}): Session {
     praiseCount++;
     currentClip = null;
     idleElapsed = null;
-    out.push(
-      { type: "playSfx", sfx: "chime" },
-      { type: "playClip", clip: { lang, id: `praise_${praise}` as ClipRef["id"] } },
-      { type: "sparkle", object },
-      { type: "beanHop" },
-    );
+    // The praise waits for the chime to end (#96: sequenced, never mixed); it is spoken in
+    // the language set when it fires, so a language pick in the gap is honoured.
+    out.push({ type: "playSfx", sfx: "chime" }, { type: "sparkle", object }, { type: "beanHop" });
+    pendingPraise = praise;
+    rewardAt = clock;
+    schedule(CHIME_SECONDS, "praise");
     if (take) {
       phase = "takeHeld";
       takeObject = object;
     } else {
       phase = "reward";
       schedule(TIMING.rewardGlideAfter, "glideAll");
-      schedule(PUT_NEXT_AFTER, "nextOrder");
+      schedule(PUT_NEXT_AFTER + CHIME_SECONDS, "nextOrder");
     }
   }
 
@@ -296,7 +329,9 @@ export function createSession(opts: SessionOptions = {}): Session {
       glideAll(out);
       takeObject = null;
       phase = "reward";
-      schedule(TIMING.takeNextAfterRelease, "nextOrder");
+      // A quick let-go must not start the next order over the delayed praise.
+      const praiseSlot = rewardAt + CHIME_SECONDS + TIMING.takeNextAfterRelease - clock;
+      schedule(Math.max(TIMING.takeNextAfterRelease, praiseSlot), "nextOrder");
       return;
     }
     if (phase !== "order" || forced) return settleFree(object, x, d, out);
@@ -332,6 +367,7 @@ export function createSession(opts: SessionOptions = {}): Session {
     if (wasEnded) out.push({ type: "hideWordmark" });
     level = next;
     timers = [];
+    deferred = null;
     // An object in the hand (or released behind the panel) is somewhere the core does
     // not know about: send it home with the rest, even if its old position is already home.
     const inHand = new Set<ObjectId>([...held, ...pendingReleases.keys()]);
@@ -371,6 +407,9 @@ export function createSession(opts: SessionOptions = {}): Session {
   function fire(action: Action, out: Command[]) {
     if (action === "hideWordmark") out.push({ type: "hideWordmark" });
     else if (action === "glideAll") glideAll(out);
+    else if (action === "praise")
+      out.push({ type: "playClip", clip: { lang, id: `praise_${pendingPraise}` as ClipRef["id"] } });
+    else if (action === "speakDeferred") speakDeferred(out);
     else nextOrder(out);
   }
 
@@ -432,6 +471,7 @@ export function createSession(opts: SessionOptions = {}): Session {
           if (event.clip.lang === currentClip.lang && event.clip.id === currentClip.id) idleElapsed = 0;
           break;
       }
+      gate(out);
       return out;
     },
 
@@ -440,6 +480,7 @@ export function createSession(opts: SessionOptions = {}): Session {
       if (panelOpen || phase === "idle" || phase === "ended") return out;
       let remaining = dtSeconds;
       while (remaining > 1e-12) {
+        const segStart = out.length;
         let seg = remaining;
         if (timers.length > 0) {
           const next = Math.min(...timers.map((t) => t.at));
@@ -465,6 +506,7 @@ export function createSession(opts: SessionOptions = {}): Session {
           autoRepeatUsed = true;
           out.push(playOrder(false));
         }
+        gate(out, segStart);
         if ((phase as Phase) === "ended") break; // fire() may have ended the session
       }
       return out;

@@ -8,9 +8,9 @@ placeholder generator renders all 116 clips and refuses to run once the real cli
 | Command | Does |
 |---|---|
 | `python3 tools/audio/gen_placeholders.py` | 116 placeholder clips with macOS `say` (Samantha, Tina, Joana, Anna; slow takes at `-r 120`) |
-| `node tools/audio/gen_sfx.mjs` | `sfx/chime`, `step_chime`, `pop` by algorithmic synthesis (ls-clad build-sfx engine, fixed seeds) |
+| `node tools/audio/gen_sfx.mjs` | `sfx/chime`, `step_chime`, `pop` by algorithmic synthesis (ls-clad build-sfx engine, fixed seeds); chime cut to 0.45 s, each levelled to −20 LUFS measured on a loop |
 | `python3 tools/audio/gen_table.py` | `Assets/Scripts/lens/audioClips.ts`, the `"<lang>/<id>"` → `AudioTrackAsset` table |
-| `python3 tools/audio/check_clips.py` | the gate: exact clip set, codec, durations, praise ≤ 1.8 s, recap_intro ≤ 2.6 s, slow ≥ 1.2× normal, table keys |
+| `python3 tools/audio/check_clips.py` | the gate: exact clip set, codec, durations, praise ≤ 1.0 s, recap_intro ≤ 2.6 s, slow ≥ 1.2× normal, table keys; each sfx ≤ 0.5 s and ≤ its `SFX_SECONDS` in `core/commands.ts`, ≤ −18 LUFS on a 3 s loop |
 
 Needs `ffmpeg` (`brew install ffmpeg`), Python 3 and Node 24. The output format (mp3, 128 kbit/s,
 mono, 22.05 kHz) is set in one file, `format.json`.

@@ -5,6 +5,13 @@ import type { ClipId, Lang, ObjectId } from "./orders";
 export type ClipRef = { lang: Lang; id: ClipId };
 export type Sfx = "chime" | "step_chime" | "pop";
 
+// The longest each sfx may sound, in seconds. tools/audio/check_clips.py asserts every
+// Assets/Audio/sfx file is no longer than its entry (and no longer than 0.5 s), so these
+// stay true of the shipped audio. Core never starts a spoken clip while an sfx sounds.
+export const SFX_SECONDS: Record<Sfx, number> = { chime: 0.5, step_chime: 0.15, pop: 0.15 };
+// The praise starts this long after the reward chime (tech lead #96: sequence, don't duck).
+export const CHIME_SECONDS = SFX_SECONDS.chime;
+
 export type Command =
   | { type: "popIn" }
   | { type: "showWordmark" }

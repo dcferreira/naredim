@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { HOME } from "../../Assets/Scripts/core/layout";
+import { CHIME_SECONDS } from "../../Assets/Scripts/core/commands";
+import { HOME, PUT_NEXT_AFTER, TIMING } from "../../Assets/Scripts/core/layout";
 import { ORDERS, levelOrders } from "../../Assets/Scripts/core/orders";
-import { clipIds, harness, ofType, types } from "./harness";
+import { PUT_WAIT, TAKE_WAIT, clipIds, harness, ofType, types } from "./harness";
 
 describe("intro", () => {
   it("pops in and shows the wordmark at t=0, speaks order 1 at t=1.6 s, hides the wordmark at 2.5 s", () => {
@@ -29,18 +30,22 @@ describe("intro", () => {
 });
 
 describe("take orders", () => {
-  it("are done the moment the right object is grabbed; the next order starts 1 s after the release", () => {
+  it("are done the moment the right object is grabbed; the praise follows the chime; the next order starts 1 s after the release", () => {
     const h = harness();
     h.startAt(1);
     const reward = h.grab("apple");
-    expect(types(reward)).toEqual(expect.arrayContaining(["playSfx", "playClip", "sparkle", "beanHop"]));
+    expect(types(reward)).toEqual(expect.arrayContaining(["playSfx", "sparkle", "beanHop"]));
     expect(reward).toContainEqual({ type: "playSfx", sfx: "chime" });
-    expect(reward).toContainEqual({ type: "playClip", clip: { lang: "en", id: "praise_1" } });
     expect(reward).toContainEqual({ type: "sparkle", object: "apple" });
-    expect(types(h.advance(5))).not.toContain("playClip"); // still holding it: nothing moves
+    expect(clipIds(reward)).toEqual([]); // #96: the praise waits for the chime
+    // The praise follows the chime and nothing else moves while the apple is still held.
+    expect(clipIds(h.advance(CHIME_SECONDS - 0.1))).toEqual([]);
+    expect(h.advance(0.2)).toContainEqual({ type: "playClip", clip: { lang: "en", id: "praise_1" } });
+    expect(types(h.advance(5))).not.toContain("playClip");
     const rel = h.release("apple", 5, 5);
     expect(ofType(rel, "glideHome")[0].objects.slice().sort()).toEqual(["apple", "bowl", "cup", "plate", "spoon"]);
-    expect(clipIds(h.advance(0.9))).toEqual([]);
+    const gap = TIMING.takeNextAfterRelease;
+    expect(clipIds(h.advance(gap - 0.1))).toEqual([]);
     expect(clipIds(h.advance(0.2))).toEqual(["o02"]);
     expect(h.s.state().positions.apple).toEqual(HOME.apple);
   });
@@ -57,7 +62,7 @@ describe("take orders", () => {
 });
 
 describe("put orders", () => {
-  it("rewards a right drop: chime, praise, sparkle, hop; glide home after 0.5 s; next order at 2.1 s", () => {
+  it("rewards a right drop: chime, praise, sparkle, hop; glide home after 0.5 s; next order at 2.6 s", () => {
     const h = harness();
     h.startAt(6); // "Put the apple on the plate."
     h.grab("apple");
@@ -67,10 +72,16 @@ describe("put orders", () => {
     expect(c).toContainEqual({ type: "playSfx", sfx: "chime" });
     expect(c).toContainEqual({ type: "sparkle", object: "apple" });
     expect(types(c)).toContain("beanHop");
-    expect(ofType(h.advance(0.4), "glideHome")).toHaveLength(0);
-    expect(ofType(h.advance(0.2), "glideHome")).toHaveLength(1); // t = 0.6
-    expect(clipIds(h.advance(1.4))).toEqual([]); // t = 2.0
-    expect(clipIds(h.advance(0.2))).toEqual(["o07"]); // t = 2.2
+    expect(clipIds(c)).toEqual([]); // #96: the praise waits for the chime
+    const before = h.advance(TIMING.rewardGlideAfter - 0.1); // t = 0.4
+    expect(ofType(before, "glideHome")).toHaveLength(0);
+    expect(clipIds(before)).toEqual([]);
+    const after = h.advance(0.2); // t = 0.6: glide at 0.5 s, praise at CHIME_SECONDS
+    expect(ofType(after, "glideHome")).toHaveLength(1);
+    expect(clipIds(after)).toEqual([expect.stringMatching(/^praise_[123]$/)]); // rotation depends on earlier orders
+    const nextAt = PUT_NEXT_AFTER + CHIME_SECONDS; // 2.6 s
+    expect(clipIds(h.advance(nextAt - 0.6 - 0.1))).toEqual([]); // t = 2.5
+    expect(clipIds(h.advance(0.2))).toEqual(["o07"]); // t = 2.7
   });
 
   it("rotates the praise clips 1, 2, 3, 1", () => {
@@ -107,7 +118,7 @@ describe("put orders", () => {
   it("releases during the reward timeline are never wrong drops", () => {
     const h = harness();
     h.startAt(6);
-    h.solve({ ...ORDERS[5] }); // reward + advance 2.2 -> o07 playing
+    h.solve({ ...ORDERS[5] }); // reward + PUT_WAIT -> o07 playing
     expect(h.s.state().orderId).toBe("o07");
     // now do a right drop for o07 and wrong-drop during its reward timeline
     h.grab("spoon");
@@ -115,7 +126,7 @@ describe("put orders", () => {
     h.release("spoon", cup.x, cup.d);
     h.wrongDrop("apple");
     h.wrongDrop("apple");
-    h.advance(2.2);
+    h.advance(PUT_WAIT);
     expect(h.s.state().orderId).toBe("o08");
     expect(h.s.state().wrongDrops).toBe(0);
   });
@@ -174,7 +185,9 @@ describe("two-step orders", () => {
     const c2 = h.release("spoon", cup.x, cup.d);
     expect(c2).toContainEqual({ type: "playSfx", sfx: "chime" });
     expect(c2).toContainEqual({ type: "place", object: "spoon", x: cup.x, d: cup.d, tiltDeg: 20 });
-    expect(clipIds(c2)).toEqual(["praise_" + (ofType(c2, "playClip")[0].clip.id.slice(-1))]);
+    expect(clipIds(c2)).toEqual([]); // #96: the praise waits for the chime
+    expect(clipIds(h.advance(CHIME_SECONDS - 0.1))).toEqual([]);
+    expect(clipIds(h.advance(0.2))).toEqual([expect.stringMatching(/^praise_[123]$/)]);
   });
 
   it("hints work per step: step 1's count resets and its tags clear when the step completes", () => {
@@ -290,8 +303,10 @@ describe("language and panel", () => {
     h.input({ type: "openPanel" });
     const c = h.input({ type: "setLanguage", lang: "pt" });
     expect(c).toEqual([{ type: "closePanel" }]);
-    expect(clipIds(h.advance(1.2))).toEqual(["o02"]);
-    expect(ofType(h.log, "playClip").pop()?.clip.lang).toBe("pt");
+    const nextAt = CHIME_SECONDS + TIMING.takeNextAfterRelease; // let go at once: 1.5 s
+    expect(clipIds(h.advance(nextAt - 0.1))).toEqual(["praise_1"]); // praise once, in the new language
+    expect(clipIds(h.advance(0.2))).toEqual(["o02"]);
+    expect(ofType(h.log, "playClip").slice(-2).map((c) => c.clip.lang)).toEqual(["pt", "pt"]);
   });
 
   it("ignores the panel before the first order starts", () => {
@@ -350,7 +365,9 @@ describe("held objects across panel and order boundaries", () => {
     expect(h.release("apple", 5, 5)).toEqual([]); // ignored while the panel is open
     const closed = h.input({ type: "closePanel" });
     expect(ofType(closed, "glideHome")).toHaveLength(1);
-    expect(clipIds(h.advance(1.1))).toEqual(["o02"]);
+    // Ticks were paused: the praise and the next order are still owed their full gaps.
+    expect(clipIds(h.advance(CHIME_SECONDS + TIMING.takeNextAfterRelease - 0.1))).toEqual(["praise_1"]);
+    expect(clipIds(h.advance(0.2))).toEqual(["o02"]);
   });
 
   it("a put drop made while the panel is open is judged when the panel closes", () => {
@@ -373,7 +390,7 @@ describe("held objects across panel and order boundaries", () => {
     const glide = ofType(h.advance(0.6), "glideHome");
     expect(glide).toHaveLength(1);
     expect(glide[0].objects).not.toContain("spoon");
-    h.advance(1.6); // o07 now playing
+    h.advance(PUT_WAIT - 0.6); // o07 now playing
     h.finished("o07");
     expect(clipIds(h.advance(40))).toEqual([]);
     expect(h.s.state().positions.spoon).toEqual(HOME.spoon);
@@ -385,7 +402,7 @@ describe("held objects across panel and order boundaries", () => {
     h.grab("apple");
     h.grab("cup"); // second object, during takeHeld
     h.release("apple", 0, 0);
-    h.advance(1.1); // o02 "Take the cup" starts while the cup is in hand
+    h.advance(TAKE_WAIT); // o02 "Take the cup" starts while the cup is in hand
     h.finished("o02");
     expect(clipIds(h.advance(40))).toEqual([]);
   });

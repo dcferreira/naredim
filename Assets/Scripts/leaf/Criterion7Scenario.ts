@@ -62,7 +62,7 @@ export class Criterion7Scenario extends Scenario {
     await hand.dropAt("apple", bean.x, bean.d)
     await untilSpeech(true) // the praise
     const reward = probe().log().slice(mark)
-    expect(cmdTypes(reward).slice(0, 5).join(",")).toBe("place,playSfx,playClip,sparkle,beanHop")
+    expect(cmdTypes(reward).slice(0, 5).join(",")).toBe("place,playSfx,sparkle,beanHop,playClip")
     expect(clipIds(reward)[0].startsWith("praise_")).toBe(true)
     await untilOrderAfter("o16", mark)
     const h = homePos(2, "apple")
@@ -103,7 +103,7 @@ export class Criterion7Scenario extends Scenario {
     await untilSpeech(true)
     reward2.stop()
     const end = probe().log().slice(mark)
-    expect(cmdTypes(end).slice(0, 5).join(",")).toBe("place,playSfx,playClip,sparkle,beanHop")
+    expect(cmdTypes(end).slice(0, 5).join(",")).toBe("place,playSfx,sparkle,beanHop,playClip")
     expect((end[1] as {sfx: string}).sfx).toBe("chime")
     expect(clipIds(end)[0].startsWith("praise_")).toBe(true)
     expect(reward2.heard()).toBe(true)

@@ -6,6 +6,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { BACKDROP_PLANES, TABLETOP } from "../../Assets/Scripts/core/backdrop";
+import { FLAGS } from "../../Assets/Scripts/core/panelIcons";
 
 const ROOT = join(__dirname, "..", "..");
 const SCRIPTS = join(ROOT, "Assets", "Scripts");
@@ -146,6 +147,49 @@ describe("the preview backdrop", () => {
     expect(src.indexOf("dressTable(")).toBeGreaterThan(gate);
     const others = allScripts(SCRIPTS).filter((f) => !f.endsWith("PreviewBackdrop.ts") && !f.endsWith(join("core", "backdrop.ts")));
     for (const f of others) expect(readFileSync(f, "utf8").includes(TABLETOP.file), f).toBe(false);
+  });
+});
+
+// The language panel is text-free: a flag on each language button, a bar icon on each level
+// button, both built by the panel script on the authored button hosts.
+describe("the language panel", () => {
+  const blocks = SCENE.split(/\n(?=- !<)/);
+  const byId = (id: string) => blocks.find((b) => b.startsWith(`- !<`) && b.includes(`/${id}>`)) ?? "";
+  const named = (name: string) => blocks.filter((b) => b.startsWith("- !<SceneObject/") && new RegExp(`\\n  Name: ${name}\\n`).test(b));
+  const idOf = (b: string) => (b.match(/^- !<SceneObject\/([0-9a-f-]{36})>/) as RegExpMatchArray)[1];
+  const childIds = (b: string) => {
+    const m = b.match(/\n  Children:\n((?:    - !<own> [0-9a-f-]{36}\n)*)/);
+    return m ? [...m[1].matchAll(/([0-9a-f-]{36})/g)].map((x) => x[1]) : [];
+  };
+  const ownIds = (b: string) => [...b.matchAll(/!<own> ([0-9a-f-]{36})/g)].map((m) => m[1]);
+  const subtree = (b: string): string[] => [b, ...childIds(b).flatMap((id) => subtree(byId(id)))];
+  const src = readFileSync(join(SCRIPTS, "lens", "LanguagePanel.ts"), "utf8");
+
+  it("keeps the six button hosts under Grid, so every pinch by name still lands", () => {
+    const grid = named("Grid");
+    expect(grid).toHaveLength(1);
+    const kids = childIds(grid[0]);
+    for (const n of ["Lang_en", "Lang_sl", "Lang_pt", "Lang_de", "Level_1", "Level_2"]) {
+      const host = named(n);
+      expect(host, n).toHaveLength(1);
+      expect(kids, n).toContain(idOf(host[0]));
+    }
+  });
+
+  it("has no text in the authored panel", () => {
+    const panel = named("PanelSurface");
+    expect(panel).toHaveLength(1);
+    const comps = subtree(panel[0]).flatMap(ownIds).map(byId);
+    expect(comps.filter((b) => /^- !<Text\//.test(b))).toHaveLength(0);
+  });
+
+  it("builds no label: the script gives each language its flag and each level its bars", () => {
+    expect(src).not.toMatch(/addContentToElement|ElementContent|Component\.Text/);
+    for (const l of ["en", "sl", "pt", "de"] as const) {
+      expect(src, l).toContain(`requireAsset("../../Textures/${FLAGS[l].file}")`);
+    }
+    expect(src).toMatch(/this\.addFlag\(host, lang\)/);
+    expect(src).toMatch(/this\.addBars\(host, level\)/);
   });
 });
 

@@ -1,10 +1,17 @@
 // Shared test harness: drives a core session the way the scene adapter will.
 
+import { CHIME_SECONDS } from "../../Assets/Scripts/core/commands";
 import type { Command } from "../../Assets/Scripts/core/commands";
+import { PUT_NEXT_AFTER, TIMING } from "../../Assets/Scripts/core/layout";
 import { levelOrders } from "../../Assets/Scripts/core/orders";
 import type { ClipId, Lang, ObjectId, Order } from "../../Assets/Scripts/core/orders";
 import { createSession } from "../../Assets/Scripts/core/session";
 import type { Input } from "../../Assets/Scripts/core/session";
+
+// How long to wait after a right drop for the next order to start (#96: the praise waits
+// for the chime, so both reward timelines are CHIME_SECONDS longer), with a 0.1 s margin.
+export const PUT_WAIT = PUT_NEXT_AFTER + CHIME_SECONDS + 0.1;
+export const TAKE_WAIT = CHIME_SECONDS + TIMING.takeNextAfterRelease + 0.1; // let go at once
 
 export function harness() {
   const s = createSession();
@@ -50,7 +57,7 @@ export function harness() {
           h.release(step.object, c.x, c.d);
         } else h.release(step.object, 0, 0);
       }
-      h.advance(o.kind === "take" ? 1.1 : 2.2);
+      h.advance(o.kind === "take" ? TAKE_WAIT : PUT_WAIT);
     },
     /** Start the lens and solve orders 1..n-1, leaving order n playing. */
     startAt(n: number) {
