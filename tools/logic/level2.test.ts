@@ -3,6 +3,7 @@
 
 import { writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { CHIME_SECONDS } from "../../Assets/Scripts/core/commands";
 import { hintZone, resolveDrop } from "../../Assets/Scripts/core/drop";
 import {
   DROP_RULES,
@@ -12,14 +13,16 @@ import {
   GIVE_RADIUS,
   HOME,
   HOME_L2,
+  PUT_NEXT_AFTER,
   RING_MARGIN,
+  TIMING,
   homeFor,
   visibleHalfWidth,
 } from "../../Assets/Scripts/core/layout";
 import type { Pos } from "../../Assets/Scripts/core/layout";
 import { CLIP_IDS, CLIP_TEXT, LANGS, LEVELS, OBJECT_IDS, levelOrders } from "../../Assets/Scripts/core/orders";
 import type { ObjectId, Order, Step } from "../../Assets/Scripts/core/orders";
-import { clipIds, harness, ofType, types } from "./harness";
+import { PUT_WAIT, clipIds, harness, ofType, types } from "./harness";
 
 const dist = (a: Pos, b: Pos) => Math.hypot(a.x - b.x, a.d - b.d);
 const RULE_RADIUS = { plate: 11, bowl: 6.5, cup: 6 } as const;
@@ -415,7 +418,7 @@ function solveL2(h: ReturnType<typeof harness>, o: Order) {
     h.grab(step.object);
     h.release(step.object, p.x, p.d);
   }
-  h.advance(2.2);
+  h.advance(PUT_WAIT); // every level-2 order is a put/give: reward + glide + next order
 }
 
 function startLevel2() {
@@ -665,7 +668,7 @@ describe("level 2 sessions", () => {
     h.grab("cup");
     const out2 = h.release("cup", FIXTURES.bean.x + 2, FIXTURES.bean.d + 2);
     expect(out2).toContainEqual({ type: "playSfx", sfx: "chime" });
-    h.advance(2.2);
+    h.advance(PUT_WAIT);
     expect(h.s.state().orderId).toBe("o20");
     expect(h.s.state().positions).toEqual(level2Home()); // everything glided home
   });
@@ -677,9 +680,15 @@ describe("level 2 sessions", () => {
     const out = h.release("apple", FIXTURES.bean.x + 3, FIXTURES.bean.d + 2);
     expect(out).toContainEqual({ type: "place", object: "apple", x: FIXTURES.bean.x + 3, d: FIXTURES.bean.d + 2 });
     expect(out).toContainEqual({ type: "playSfx", sfx: "chime" });
-    expect(ofType(out, "playClip")[0].clip.id).toMatch(/^praise_/);
-    expect(h.advance(0.6)).toContainEqual({ type: "glideHome", objects: expect.arrayContaining(["apple"]) });
+    expect(clipIds(out)).toEqual([]); // #96: the praise waits for the chime
+    const after = h.advance(TIMING.rewardGlideAfter + 0.1);
+    expect(after).toContainEqual({ type: "glideHome", objects: expect.arrayContaining(["apple"]) });
+    expect(clipIds(after)).toEqual([expect.stringMatching(/^praise_/)]); // CHIME_SECONDS in, before the glide home is done
     expect(h.s.state().positions.apple).toEqual(HOME_L2.apple);
+    // the next order starts PUT_NEXT_AFTER + CHIME_SECONDS (2.6 s) after the drop; t is now 0.6
+    const nextAt = PUT_NEXT_AFTER + CHIME_SECONDS;
+    expect(clipIds(h.advance(nextAt - TIMING.rewardGlideAfter - 0.1 - 0.1))).toEqual([]);
+    expect(clipIds(h.advance(0.2))).toEqual(["o17"]);
   });
 
   it("recap within level 2 replays only hinted level-2 orders, then closes", () => {

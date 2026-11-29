@@ -3,23 +3,48 @@
     python3 tools/audio/check_clips.py [--texts FILE]
 
 Per clip: exists, mp3 codec, 0.3-15 s, not silent (mean > -50 dB). Per pair: the _slow
-take is at least 1.2x as long as the normal take. praise_* are at most 1.8 s (the core's
-reward timeline starts the next order at +2.1 s); recap_intro is at most 2.6 s (3.0 s slot). Files on disk equal CLIP_TEXT's keys
-exactly: nothing missing, nothing extra. The 3 sfx must exist too.
+take is at least 1.2x as long as the normal take. praise_* are at most 1.0 s (the core
+starts the praise 0.5 s after the chime; after a take let go at once, the next order follows
+the praise by only 1.0 s, and a new clip cuts the speech off); recap_intro is at most 2.6 s (3.0 s slot). Files on disk equal CLIP_TEXT's keys
+exactly: nothing missing, nothing extra.
+The 3 sfx must exist, each no longer than its SFX_SECONDS entry in Assets/Scripts/core/commands.ts
+and than 0.5 s (core starts no spoken clip while an sfx sounds, tech lead #96), and no louder
+than -18 LUFS. Loudness is measured on the clip looped to 3 s: a hit shorter than ebur128's
+400 ms gating block reads -70 LUFS on its own, which would pass any limit.
 Exit status 0 only when every check passes; the last line is the summary with counts.
 """
 import argparse
+import json
 import re
 import subprocess
 import sys
 
-from clips import AUDIO, FORMAT, LANGS, clip_ids, clip_path, load_texts
+from clips import AUDIO, FORMAT, LANGS, ROOT, clip_ids, clip_path, load_texts
 from gen_table import TABLE, table_keys
 
 SFX = ["chime", "step_chime", "pop"]
 SFX_MIN_S = 0.05  # UI sfx are short by design
+SFX_MAX_S, SFX_MAX_LUFS = 0.5, -18.0
+
+
+def sfx_seconds():
+    """SFX_SECONDS from core/commands.ts (Node 24 strips the types on import)."""
+    url = (ROOT / "Assets" / "Scripts" / "core" / "commands.ts").as_uri()
+    out = subprocess.run(
+        ["node", "-e", f'import("{url}").then(m => process.stdout.write(JSON.stringify(m.SFX_SECONDS)))'],
+        capture_output=True, text=True, check=True)
+    return json.loads(out.stdout)
+
+
+def loop_lufs(path):
+    """Integrated loudness of the clip looped to 3 s (see the module docstring)."""
+    out = subprocess.run(
+        ["ffmpeg", "-hide_banner", "-nostats", "-stream_loop", "40", "-i", str(path), "-t", "3",
+         "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True)
+    found = re.findall(r"^\s+I:\s+(-?[\d.]+) LUFS", out.stderr, re.M)
+    return float(found[-1]) if found else float("inf")
 RECAP_MAX_S = 2.6  # core gives recap_intro a fixed 3.0 s before the first recap order
-MIN_S, MAX_S, PRAISE_MAX_S, SLOW_RATIO, SILENT_DB = 0.3, 15.0, 1.8, 1.2, -50.0
+MIN_S, MAX_S, PRAISE_MAX_S, SLOW_RATIO, SILENT_DB = 0.3, 15.0, 1.0, 1.2, -50.0
 
 
 def probe(path):
@@ -92,12 +117,23 @@ def main():
 
     sfx_dir = AUDIO / "sfx"
     on_disk = {p.stem for p in sfx_dir.glob(f"*.{FORMAT['ext']}")} if sfx_dir.is_dir() else set()
+    limits = sfx_seconds()
+    if set(limits) != set(SFX):
+        errors.append(f"SFX_SECONDS keys {sorted(limits)} differ from the sfx list {sorted(SFX)}")
     for name in SFX:
         if name not in on_disk:
             errors.append(f"sfx/{name}: missing file")
         else:
-            check_file(sfx_dir / f"{name}.{FORMAT['ext']}", errors, f"sfx/{name}", durations, SFX_MIN_S)
+            label, path = f"sfx/{name}", sfx_dir / f"{name}.{FORMAT['ext']}"
+            check_file(path, errors, label, durations, SFX_MIN_S)
             checked += 1
+            limit = min(SFX_MAX_S, limits.get(name, 0))
+            if durations.get(label) is not None and durations[label] > limit:
+                errors.append(f"{label}: {durations[label]:.3f} s, must be at most {limit} s "
+                              f"(min of {SFX_MAX_S} s and SFX_SECONDS)")
+            lufs = loop_lufs(path)
+            if lufs > SFX_MAX_LUFS:
+                errors.append(f"{label}: {lufs:.1f} LUFS (looped), must be at most {SFX_MAX_LUFS} LUFS")
     for name in sorted(on_disk - set(SFX)):
         errors.append(f"sfx/{name}: extra file")
 
