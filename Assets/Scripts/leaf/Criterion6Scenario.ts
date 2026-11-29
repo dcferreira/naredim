@@ -90,7 +90,7 @@ async function relationBlockFront(hand: NaredimLeafInteractor): Promise<void> {
   await hand.dropAt("cup", front.x, front.d)
   await untilSpeech(true) // the praise is playing
   const reward = probe().log().slice(mark)
-  expect(cmdTypes(reward).slice(0, 5).join(",")).toBe("place,playSfx,playClip,sparkle,beanHop")
+  expect(cmdTypes(reward).slice(0, 5).join(",")).toBe("place,playSfx,sparkle,beanHop,playClip")
   expect(clipIds(reward)[0].startsWith("praise_")).toBe(true)
   await untilOrderAfter("o14", mark)
   expect(cmdTypes(probe().log().slice(mark)).indexOf("glideHome") >= 0).toBe(true)
