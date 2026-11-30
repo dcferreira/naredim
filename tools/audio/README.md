@@ -58,8 +58,8 @@ model takes it), `slow` (`{"method": "speed", "value": 0.75}` sends `voice_setti
 `"atempo"` stretches locally with ffmpeg, never below 0.7) and `licence` (plan licence plus the
 library voice's own terms). The pick and why are recorded with the entry.
 
-pt (Joana) and sl (Blax) use `eleven_v4`, picked by Daniel by ear on 30 Nov 2026. v4 ignores
-`voice_settings.speed`, so their slow takes are `atempo` 0.75 (about 1.3x longer). The stretch
+All four languages use `eleven_v4`, with voices picked by Daniel by ear on 30 Nov 2026: en Hope,
+sl Blax, pt Joana, de Lea. v4 ignores `voice_settings.speed`, so their slow takes are `atempo` 0.75 (about 1.3x longer). The stretch
 reuses the cached normal take, so a slow take costs no characters.
 
 The praise may be longer than 1 s. Core waits `PRAISE_SECONDS` + `PRAISE_GAP` after the praise
@@ -80,14 +80,16 @@ every order (tech lead #105).
 
 ## Credits
 
-- Portuguese (European) voice "Joana - Natural and gentle" and Slovene voice "Blax - Social media":
+- English (US) "Hope - Professional, Clear and Natural", Slovene "Blax - Social media",
+  Portuguese (European) "Joana - Natural and gentle" and German "Lea - Clear and Feminine":
   ElevenLabs Voice Library voices, rendered with Eleven v4 on the ElevenLabs Starter plan
-  (commercial licence; we own the output, ToS 4(c)(ii)). Joana is verified by ElevenLabs for
-  European Portuguese. Blax is described as Slovenian by its owner, not verified for Slovene by
-  ElevenLabs, and was checked by ear. Both have a 730-day notice period. Under Voice Library
-  Addendum s.4, output generated before a voice is removed stays usable. If ElevenLabs removed
-  one, the fallback is a Piper re-render. Terms read 30 Nov 2026.
-- German `de_DE-thorsten-medium` (Thorsten-Voice) and English `en_US-kathleen-medium`
-  (Piper): CC0.
-- Voices are from https://huggingface.co/rhasspy/piper-voices (revision pinned in `voices.json`).
+  (commercial licence; we own the output, ToS 4(c)(ii)).
+- Hope (en/american), Joana (pt/european) and Lea (de/standard) are verified by ElevenLabs for
+  their language. Blax is described as Slovenian by its owner, not verified for Slovene by
+  ElevenLabs, and was checked by ear.
+- All four have a 730-day notice period. Under Voice Library Addendum s.4, output generated
+  before a voice is removed stays usable. If ElevenLabs removed one, the fallback is a Piper
+  re-render. Terms read 30 Nov 2026.
+- No shipped clip uses a Piper voice any more, so there is no Piper voice credit. The Piper
+  section above stays for the fallback.
 

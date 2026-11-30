@@ -5,11 +5,18 @@
  "slow_length_scale": 1.6,
  "voices": {
   "en": {
-   "name": "en_US-kathleen-medium",
-   "path": "en/en_US/kathleen/medium",
-   "licence": "CC0",
-   "onnx_sha256": "173115e17ff8efb7aa895a4957fb0bccf7c6d9048d82f8c5821902a68f959cc3",
-   "config_sha256": "9cb87b28715abfe6d73a70df52283fe29849950ecce74d2c36556db91d93c124"
+   "engine": "elevenlabs",
+   "voice_id": "WZlYpi1yf6zJhNWXih74",
+   "voice_name": "Hope - Professional, Clear and Natural",
+   "model": "eleven_v4",
+   "language_code": "en",
+   "slow": {
+    "method": "atempo",
+    "value": 0.75
+   },
+   "licence": "ElevenLabs Starter plan, commercial licence; output owned by us (ToS 4(c)(ii)). ElevenLabs Voice Library voice: notice period 730 days, free_users_allowed true, live moderation off; output generated before removal stays usable (Voice Library Addendum s.4). Terms read 30 Nov 2026.",
+   "verified": "Verified by ElevenLabs for en/american on eleven_v4 (locale en-US), matching the US flag on the panel.",
+   "pick": "Daniel, 30 Nov 2026, by ear from Hope / Sarah / Max on eleven_v4 (\"Lea and Hope are good\")."
   },
   "sl": {
    "engine": "elevenlabs",
@@ -40,11 +47,18 @@
    "pick": "Daniel, 30 Nov 2026, by ear: Joana on eleven_v4 over Paulo (\"0 expression\") and Claudia, and over Joana on multilingual_v2 and v3."
   },
   "de": {
-   "name": "de_DE-thorsten-medium",
-   "path": "de/de_DE/thorsten/medium",
-   "licence": "CC0",
-   "onnx_sha256": "fd270eb3d1ebf91d763f8a0f949b1b1bebdfefaea18c3aaf8577dd34536e064f",
-   "config_sha256": "e5bb7410dcbbcc0be6f4544f6bc66612b315ab5cb3099ec44bb46d860bc7cca9"
+   "engine": "elevenlabs",
+   "voice_id": "7eVMgwCnXydb3CikjV7a",
+   "voice_name": "Lea - Clear and Feminine",
+   "model": "eleven_v4",
+   "language_code": "de",
+   "slow": {
+    "method": "atempo",
+    "value": 0.75
+   },
+   "licence": "ElevenLabs Starter plan, commercial licence; output owned by us (ToS 4(c)(ii)). ElevenLabs Voice Library voice: notice period 730 days, free_users_allowed true, live moderation off; output generated before removal stays usable (Voice Library Addendum s.4). Terms read 30 Nov 2026.",
+   "verified": "Verified by ElevenLabs for de/standard on eleven_v4 (locale de-DE).",
+   "pick": "Daniel, 30 Nov 2026, by ear from Petra / Lea / Stephan on eleven_v4 (\"Lea and Hope are good\")."
   }
  },
  "engine": "piper-tts==1.8.0"

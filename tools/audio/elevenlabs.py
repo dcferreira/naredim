@@ -76,12 +76,22 @@ def check_voice(voice):
         raise ValueError(f"slow value {value} must be in [0.5, 1.0)")
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """urllib keeps custom headers on a redirect; refuse redirects so the key goes only to API."""
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise urllib.error.HTTPError(req.full_url, code, f"refused redirect to {urllib.parse.urlsplit(newurl).netloc}",
+                                     headers, fp)
+
+
+_OPENER = urllib.request.build_opener(_NoRedirect)
+
+
 def urllib_http(method, url, headers, body=None):
     req = urllib.request.Request(url, data=body.encode() if isinstance(body, str) else body,
                                  headers=headers, method=method)
     for attempt in range(3):
         try:
-            with urllib.request.urlopen(req, timeout=60) as resp:
+            with _OPENER.open(req, timeout=60) as resp:
                 return resp.read()
         except urllib.error.HTTPError as e:
             text = e.read().decode("utf-8", "replace")

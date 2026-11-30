@@ -50,6 +50,15 @@ EL_VOICE = {
 }
 
 
+# A Piper voice entry (the en voice before #107), for tests of the Piper path; every shipped
+# language is on ElevenLabs now, and Piper stays as the fallback engine.
+PIPER_ENTRY = {
+    "name": "en_US-kathleen-medium", "path": "en/en_US/kathleen/medium", "licence": "CC0",
+    "onnx_sha256": "173115e17ff8efb7aa895a4957fb0bccf7c6d9048d82f8c5821902a68f959cc3",
+    "config_sha256": "9cb87b28715abfe6d73a70df52283fe29849950ecce74d2c36556db91d93c124",
+}
+
+
 def voices_with(lang, voice):
     v = copy.deepcopy(gen_tts.VOICES)
     v["voices"][lang] = voice
@@ -73,7 +82,7 @@ class EnvFile(unittest.TestCase):
 
 
 class Fingerprints(unittest.TestCase):
-    def test_piper_fingerprints_are_unchanged_so_the_shipped_clips_stay_current(self):
+    def test_the_shipped_clips_are_current_with_voices_json(self):
         texts = load_texts()
         self.assertEqual(gen_tts.pending(texts, AUDIO, gen_tts.MANIFEST, LANGS), [])
 
@@ -178,6 +187,7 @@ class Budget(unittest.TestCase):
         texts = {"sl": {"o01": "Vzemi jabolko.", "o01_slow": "Vzemi jabolko."},
                  "en": {"o01": "Take the apple.", "o01_slow": "Take the apple."}}
         voices = voices_with("sl", EL_VOICE)
+        voices["voices"]["en"] = dict(PIPER_ENTRY)
         keys = ["sl/o01", "sl/o01_slow", "en/o01"]
         self.assertEqual(gen_tts.pending_elevenlabs_chars(texts, keys, voices), 2 * len("Vzemi jabolko."))
 

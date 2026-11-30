@@ -1,14 +1,16 @@
-"""Real clips with Piper (local neural TTS), from CLIP_TEXT in orders.ts.
+"""The spoken clips, from CLIP_TEXT in orders.ts, with each language's engine in voices.json:
+ElevenLabs (all four languages since #107, via elevenlabs.py) or Piper (local neural TTS, the fallback).
 
     python3 tools/audio/gen_tts.py [--lang sl] [--id o03] [--force] [--list]
 
 One command renders what changed: each clip has a fingerprint (engine, voice, model and config
 hashes, speed, output format, post-processing, text) in tools/audio/.manifest.json, and a clip whose
-fingerprint and file are unchanged is skipped. Slow takes are separate syntheses at length scale
-`slow_length_scale` (in voices.json, tuned so a slow take is at least 1.2x as long), never
-time-stretched. A clip is written to a temporary file, checked, and only then moved into place; the
+fingerprint and file are unchanged is skipped. Piper slow takes are separate syntheses at length
+scale `slow_length_scale` (in voices.json, tuned so a slow take is at least 1.2x as long); an
+ElevenLabs voice sets its own `slow` (Eleven v4 ignores speed, so ours stretch the normal take
+with atempo 0.75). A clip is written to a temporary file, checked, and only then moved into place; the
 manifest is saved after every clip, so an interrupted run keeps what it finished.
-Needs Piper: a `piper` on PATH (`uv tool install piper-tts==1.8.0`) or the venv in tools/audio/README.md.
+Piper languages need a `piper` on PATH (`uv tool install piper-tts==1.8.0`) or the venv in tools/audio/README.md.
 """
 import argparse
 import hashlib

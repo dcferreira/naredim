@@ -33,11 +33,19 @@ TEXTS = {
 }
 IDS = ["o01", "o01_slow", "praise_1"]
 
+# A Piper voice entry (the en voice before #107), for tests of the Piper path; every shipped
+# language is on ElevenLabs now, and Piper stays as the fallback engine.
+PIPER_ENTRY = {
+    "name": "en_US-kathleen-medium", "path": "en/en_US/kathleen/medium", "licence": "CC0",
+    "onnx_sha256": "173115e17ff8efb7aa895a4957fb0bccf7c6d9048d82f8c5821902a68f959cc3",
+    "config_sha256": "9cb87b28715abfe6d73a70df52283fe29849950ecce74d2c36556db91d93c124",
+}
+
 # These tests cover the Piper path, so both test languages are Piper voices here, whatever the
-# real voices.json says (pt and sl moved to ElevenLabs, #105; test_elevenlabs covers that path).
+# real voices.json says (test_elevenlabs covers the ElevenLabs path).
 PIPER_VOICES = copy.deepcopy(gen_tts.VOICES)
-PIPER_VOICES["voices"]["sl"] = dict(copy.deepcopy(gen_tts.VOICES["voices"]["en"]), name="sl_test-piper",
-                                    onnx_sha256="1" * 64, config_sha256="2" * 64)
+PIPER_VOICES["voices"]["en"] = dict(PIPER_ENTRY)
+PIPER_VOICES["voices"]["sl"] = dict(PIPER_ENTRY, name="sl_test-piper", onnx_sha256="1" * 64, config_sha256="2" * 64)
 
 
 class RenderAll(unittest.TestCase):

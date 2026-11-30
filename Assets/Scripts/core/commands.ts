@@ -14,7 +14,7 @@ export const CHIME_SECONDS = SFX_SECONDS.chime;
 // The longest praise clip shipped in any language, rounded up to 0.1 s (tech lead #105).
 // tools/audio/check_clips.py reads this and fails any praise_* file that is longer, so the
 // next order, which waits PRAISE_SECONDS + PRAISE_GAP after the praise, never cuts it off.
-export const PRAISE_SECONDS = 1.3;
+export const PRAISE_SECONDS = 1.5;
 export const PRAISE_GAP = 0.3;
 
 export type Command =

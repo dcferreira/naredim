@@ -111,16 +111,16 @@ The 180 clips (45 per language) are generated ahead of time and committed as mp3
 
 | Language | Voice | Engine | Licence |
 |---|---|---|---|
-| English | `en_US-kathleen-medium` | Piper (`piper-tts` 1.8.0) | CC0 |
-| Slovene | "Blax - Social media" (ElevenLabs Voice Library) | ElevenLabs Eleven v4 | ElevenLabs Starter plan, commercial licence |
-| Portuguese (Portugal) | "Joana - Natural and gentle" (ElevenLabs Voice Library) | ElevenLabs Eleven v4 | ElevenLabs Starter plan, commercial licence |
-| German | `de_DE-thorsten-medium` (Thorsten-Voice) | Piper (`piper-tts` 1.8.0) | CC0 |
+| English (US) | "Hope - Professional, Clear and Natural" | ElevenLabs Eleven v4 | ElevenLabs Starter plan, commercial licence |
+| Slovene | "Blax - Social media" | ElevenLabs Eleven v4 | ElevenLabs Starter plan, commercial licence |
+| Portuguese (Portugal) | "Joana - Natural and gentle" | ElevenLabs Eleven v4 | ElevenLabs Starter plan, commercial licence |
+| German | "Lea - Clear and Feminine" | ElevenLabs Eleven v4 | ElevenLabs Starter plan, commercial licence |
 
-Piper is neural text to speech that runs on the CPU. Its engine is GPL-3.0-or-later; the project ships only the audio it produced, not the engine. Piper voices come from `rhasspy/piper-voices` at a pinned revision, checked by sha256.
+**Credit:** all four voices are ElevenLabs Voice Library voices, rendered with ElevenLabs: "Hope - Professional, Clear and Natural", "Blax - Social media", "Joana - Natural and gentle" and "Lea - Clear and Feminine". Hope, Joana and Lea are verified by ElevenLabs for their language. Blax is described as Slovenian by its owner and is not verified for Slovene. Details and terms are in `tools/audio/README.md`.
 
-**Credit:** the Portuguese and Slovene voices are ElevenLabs Voice Library voices, "Joana - Natural and gentle" and "Blax - Social media", rendered with ElevenLabs. Joana is verified by ElevenLabs for European Portuguese. Blax is described as Slovenian by its owner and is not verified for Slovene. Details and terms are in `tools/audio/README.md`.
+The Piper tooling (local neural text to speech) stays in `tools/audio` as the fallback engine if a voice ever has to be re-rendered without ElevenLabs.
 
-The three sound effects (`chime`, `step_chime`, `pop`) are synthesised by script with fixed seeds. Piper's slow takes are separate syntheses at length scale 1.6. ElevenLabs' slow takes are the normal take stretched to 0.75 speed, since Eleven v4 ignores its speed setting.
+The three sound effects (`chime`, `step_chime`, `pop`) are synthesised by script with fixed seeds. Slow takes are the normal take stretched to 0.75 speed, since Eleven v4 ignores its speed setting.
 
 To change a line, edit it in `Assets/Scripts/core/orders.ts` and regenerate; only the clips whose text changed are rendered again:
 
