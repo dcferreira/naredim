@@ -10,7 +10,7 @@ The closest earlier Specs lens we know of is WordRoom (a Round 1 entry), which, 
 
 Only the Lens Studio preview was used to build and test this. Nothing here has run on a Spectacles device.
 
-In the preview the table stands in a kitchen: a walnut-stained table (still 120 × 80 cm, with a 7 cm visible edge, a darker recessed apron and four 6 cm legs), a floor, and a kitchen back wall 40 cm behind the table's far edge. At the start view you see the counter, baskets, plants and bowls above the far edge; looking up shows shelves, pendant lamps and a window. This is scenery for the preview only: it is not meant for a device, where the table is your own, and it is deleted before publishing to Spectacles. The room images are derived from CC0 Poly Haven assets (`LICENSES/backdrop-CC0.md`); the tabletop wood is the same CC0 Oak Veneer 01 photo, tinted.
+In the preview the table stands in a kitchen: a walnut-stained table (still 120 × 80 cm, with a 7 cm visible edge, a darker recessed apron and four 6 cm legs), a floor, and a kitchen back wall 40 cm behind the table's far edge. At the start view you see the counter, baskets, plants and bowls above the far edge; looking up shows shelves, pendant lamps and a window. This is scenery for the preview only: it is not meant for a device, where the table is your own, and it is deleted before publishing to Spectacles. The room images are derived from CC0 Poly Haven assets (`LICENSES/backdrop-CC0.md`); the tabletop wood is the CC0 Oak Veneer 01 photo, tinted walnut.
 
 ## Run it
 
