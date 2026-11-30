@@ -10,6 +10,8 @@ The closest earlier Specs lens we know of is WordRoom (a Round 1 entry), which, 
 
 Only the Lens Studio preview was used to build and test this. Nothing here has run on a Spectacles device.
 
+In the preview the table stands in a kitchen: a walnut-stained table (still 120 × 80 cm, with a 7 cm visible edge, a darker recessed apron and four 6 cm legs), a floor, and a kitchen back wall 40 cm behind the table's far edge. At the start view you see the counter, baskets, plants and bowls above the far edge; looking up shows shelves, pendant lamps and a window. This is scenery for the preview only: it is not meant for a device, where the table is your own, and it is deleted before publishing to Spectacles. The room images are derived from CC0 Poly Haven assets (`LICENSES/backdrop-CC0.md`); the tabletop wood is the same CC0 Oak Veneer 01 photo, tinted.
+
 ## Run it
 
 1. Install Lens Studio 5.25 and open `naredim.esproj`. The project uses InteractionKit, UIKit, Motion, Icons and Leaf, which are in `Packages/`.
@@ -24,18 +26,18 @@ The level 1 orders in English: take the apple, cup, spoon, plate and bowl; put t
 This is the release note for the build on `main`.
 
 - **20 spoken orders:** level 1 has 12 (5 take, 5 put on or in a container, 2 two-step) and level 2 has 8 (see Level 2 below). Take orders finish the moment the right object is grabbed; put orders finish when it is released on or in the right container. Two-step orders track each step on its own and give a small chime between them.
-- **Reward:** a chime, one of three praise lines (rotated), a sparkle on the object and a hop of the bean. Then every object glides home and the next order plays. A wrong move changes nothing: the object stays where you dropped it, with no sound, no penalty and no score. While you hold an object it stays on the tabletop, so it cannot go through the table, and every spot on the table can be reached; there is no way to drop an object off the table.
+- **Reward:** a chime, then (once the chime has ended) one of three praise lines (rotated), a sparkle on the object and a hop of the bean. Then every object glides home and the next order plays. A wrong move changes nothing: the object stays where you dropped it, with no sound, no penalty and no score. While you hold an object it stays on the tabletop, so it cannot go through the table, and every spot on the table can be reached; there is no way to drop an object off the table.
 - **Hints**, per order or step, counted by wrong drops: after 2 the order replays slowly; after 3 word tags appear above the objects the order is about, in the current language; after 4 the object itself shines (it brightens and breathes) and its container, or the target spot in level 2, gets a ring. Hints clear when the order is done. Pressing Repeat or Slower yourself never counts.
 - **Repeat and Slower** pucks replay the current order, normally or slowly. If nothing is grabbed for 15 s, the order repeats once on its own.
-- **4 languages**, through the gear. The language panel opens above the table, the current order replays in the new language, and the word tags switch language. 180 spoken clips (45 per language) plus 3 sound effects.
+- **4 languages**, through the gear. The language panel opens above the table and has no text: a flag for each language, a divider, and two level pills with a one-bar and a two-bar icon. The current order replays in the new language, and the word tags switch language. 180 spoken clips (45 per language) plus 3 sound effects.
 - **Recap:** after the last order of the level, if any order needed a hint, a short intro line and then each hinted order once more with fresh hints, in the order they were played; then the closing line. If none needed a hint, the closing line follows at once.
 - **Restart:** at the end Repeat and Slower step aside and a gold Restart puck (a play triangle) takes their place. Press it to play the level again from the first order, freshly shuffled, in the same language. Picking a language after the end also starts again, in the new language; picking a level does too.
-- **Look:** chunky toon props built from code in the "Bean Buddies" style (`design/naredim-ds/`): three-band cel shading, no outlines on the props, dark details as holes, the bean with a face that opens its mouth when it speaks. The Naredim wordmark floats over the plate for the first 2.5 s and returns at the end. Word tags are set in Fredoka (OFL, `LICENSES/Fredoka-OFL.txt`). At the fourth wrong drop the object itself shines: it brightens and breathes, with a lit outline. The language panel uses the design-system styling (cream-ringed buttons, bean-orange for the current language, a 220 ms grow out of the gear); its labels keep the UI Kit font because the project's Fredoka copy has no č.
+- **Look:** chunky toon props built from code in the "Bean Buddies" style (`design/naredim-ds/`): three-band cel shading, no outlines on the props, dark details as holes, the bean with a face that opens its mouth when it speaks. The Naredim wordmark floats over the plate for the first 2.5 s and returns at the end. Word tags are set in Fredoka (OFL, `LICENSES/Fredoka-OFL.txt`). At the fourth wrong drop the object itself shines: it brightens and breathes, with a lit outline. The language panel is text-free and uses the design-system styling: flags on cream plates (the US flag for English, as the voice is American), cream-ringed buttons, a bean-orange ring and a slight grow for the current language and level, and a 220 ms grow out of the gear. The flags are public domain (`LICENSES/flags-public-domain.md`).
 - **LEAF tests** for all five done criteria of the brief, plus level 2 and the table drag (see below).
 
 ## Level 2
 
-Level 1 is the default. The gear panel has a level column: pick Level 2 and the session restarts with eight new orders on the same five objects. They teach relations, with minimal pairs such as in front of and behind the bowl:
+Level 1 is the default. The gear panel has a level row of two pills: pick the two-bar level pill (Level 2) and the session restarts with eight new orders on the same five objects. They teach relations, with minimal pairs such as in front of and behind the bowl:
 
 - put the apple next to the cup; put the cup in front of the bowl; put the cup behind the bowl; put the spoon behind the bowl; put the apple in front of the bowl;
 - **Give me the apple**: the bean is the target, so you hand the object to it by releasing it close to the bean;
@@ -70,7 +72,7 @@ npm ci
 npm test
 ```
 
-On `main` this prints `Test Files  14 passed (14)` and `Tests  244 passed (244)`. `npm run typecheck` checks `core/` and `art/` with no Lens types, and the tests. The tests include a scripted check for each of the brief's five done criteria (`done-criteria.test.ts`; criterion 5 plays the whole session), and a static check of the LEAF scenarios (`leaf-names.test.ts`): the scene objects they name exist in `Scene.scene`, each scenario is registered once with a unique id, and each asserts scene effects.
+On `main` this prints `Test Files  17 passed (17)` and `Tests  295 passed (295)`. `npm run typecheck` checks `core/` and `art/` with no Lens types, and the tests. The tests include a scripted check for each of the brief's five done criteria (`done-criteria.test.ts`; criterion 5 plays the whole session), and a static check of the LEAF scenarios (`leaf-names.test.ts`): the scene objects they name exist in `Scene.scene`, each scenario is registered once with a unique id, and each asserts scene effects.
 
 **LEAF (Lens Studio):** eleven scenarios, registered in `Assets/Scripts/leaf/LeafIndex.ts` and run from the LEAF plugin panel in the preview:
 
