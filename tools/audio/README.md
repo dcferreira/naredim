@@ -78,6 +78,19 @@ every order (tech lead #105).
 - `python3 tools/audio/ab_samples.py search --language pt --accent portuguese` lists library voices
   (free); `ab_samples.py render` renders `design/audio-ab/candidates.json` for the A/B (gitignored).
 
+## Known limits
+
+- The budget guard counts every pending ElevenLabs clip, even when its response is cached or it is
+  an atempo slow take, which reuse the cached normal take and cost nothing. Near the end of the quota
+  (fewer than about 3,000 characters left), a forced re-render can be refused although it would be
+  free.
+- An atempo slow take is a stretch of the cached normal response. If `tools/audio/cache/` is lost
+  and a voice's `slow` changes, each slow take fetches its normal line again: that is paid again,
+  and the result may be a different performance from the shipped normal take. Keep the cache, or
+  re-render normal and slow together (`gen_tts.py --lang <xx> --force`).
+- A timeout while a response is being read is not retried and its characters are not counted, so
+  `elevenlabs-usage.json` can undercount. The quota shown by the API is the real figure.
+
 ## Credits
 
 - English (US) "Hope - Professional, Clear and Natural", Slovene "Blax - Social media",
