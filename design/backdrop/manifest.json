@@ -1,5 +1,5 @@
 {
-  "_note": "Kitchen backdrop for the Lens Studio PREVIEW only (disabled on Spectacles). Sizes are real-world cm and are the contract. Poses are suggestions for naredim-scene, in the TABLE FRAME of core/tableFrame.ts: origin = centre of the table's near edge at tabletop height, +x right, y up, d = -z (the eye is at y=+45, z=+50). Table 120 x 80 cm spans z 0..-80. Floor assumes a 75 cm table (y=-75); room 400 w x 220 d x 270 h, z +100..-120: the back wall stands 40 cm behind the table's far edge (K6). px/bytes are filled by process.py; check.py enforces the budget. Sources: CC0 Poly Haven assets, see each image's source and LICENSES/backdrop-CC0.md.",
+  "_note": "Kitchen backdrop for the Lens Studio PREVIEW only (disabled on Spectacles). Sizes are real-world cm and are the contract. Poses are suggestions for naredim-scene, in the TABLE FRAME of core/tableFrame.ts: origin = centre of the table's near edge at tabletop height, +x right, y up, d = -z (the eye is at y=+45, z=+50). Table 120 x 80 cm spans z 0..-80. Floor assumes a 75 cm table (y=-75); room 400 w x 220 d x 270 h, z +100..-120: the back wall stands 40 cm behind the table's far edge. px/bytes are filled by process.py; check.py enforces the budget. Sources: CC0 Poly Haven assets, see each image's source and LICENSES/backdrop-CC0.md.",
   "budget": {
     "max_px": 2048,
     "max_total_bytes": 4194304
@@ -32,15 +32,28 @@
         2048,
         1382
       ],
-      "bytes": 580708,
+      "bytes": 458137,
       "source": {
         "asset": "Studio Country Hall (HDRI, tonemapped 8K JPG)",
         "asset_page": "https://polyhaven.com/a/studio_country_hall",
         "file_url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/studio_country_hall.jpg",
         "author": "Sergej Majboroda",
-        "derivation": "reproject.py --yaw 0.5122 --zoom 1.0 --dist-cm 170 --eye-cm 93 (level rectilinear view as seen from the eye 170 cm in front of the card, with the panorama's horizon shifted 27 cm below eye level so its counter top lands just above the table's far edge in the start view); patch.py --box 1507,828,1716,1052 --src-dy -230 --feather 5 (wall sign with text removed: smooth fill from the box borders plus plaster texture from the wall above); then process.py q82",
+        "derivation": "reproject.py --yaw 0.4919 --zoom 2.68 --dist-cm 170 --eye-cm 170.5 (level rectilinear view at real size: the panorama was shot about 455 cm from its counter wall from 170.5 cm up, so zoom 455/170 shows it 1:1 on a card 170 cm from the eye, and the horizon at 170.5 cm above the card's bottom stands the counter's feet on the floor near the card's middle (its wall is a little aslant to the photo: the counter top reads ~93 cm at the left, ~75 cm at the right); aimed a little left so the photo's own dining table stays out), then process.py q82",
         "license": "CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/)",
         "license_as_read": "asset page structured data: copyrightNotice \"CC0\", license https://creativecommons.org/publicdomain/zero/1.0/ (read 2026-11-28)"
+      },
+      "scale": {
+        "_note": "Measured on the shipped image (row 0 = top; the card's bottom row is the floor, y=-75) at column 1000, the counter's front edge near the card's middle; rows are picked by eye, about +-3 cm. A real kitchen counter is about 85-92 cm.",
+        "counter_top_px": [
+          1000,
+          935
+        ],
+        "counter_feet_px": [
+          1000,
+          1360
+        ],
+        "counter_top_cm_above_floor": 87.3,
+        "counter_feet_cm_above_floor": 4.3
       }
     },
     {
@@ -68,7 +81,7 @@
         "asset_page": "https://polyhaven.com/a/plastered_wall_04",
         "file_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/plastered_wall_04/plastered_wall_04_diff_4k.jpg",
         "author": "Rob Tuytel",
-        "derivation": "tile.py --card 220x270 --tex-cm 320 --match back_wall --match-box 1520,600,1700,820 (colour matched to the back-wall plaster), then process.py q82",
+        "derivation": "tile.py --card 220x270 --tex-cm 320 --match back_wall_ref (the earlier wider back-wall view, rebuilt by build.sh as a reference) --match-box 1520,600,1700,820 (colour matched to the back-wall plaster), then process.py q82",
         "license": "CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/)",
         "license_as_read": "asset page structured data: copyrightNotice \"CC0\", license https://creativecommons.org/publicdomain/zero/1.0/ (read 2026-11-28)"
       }
@@ -98,7 +111,7 @@
         "asset_page": "https://polyhaven.com/a/plastered_wall_04",
         "file_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/plastered_wall_04/plastered_wall_04_diff_4k.jpg",
         "author": "Rob Tuytel",
-        "derivation": "tile.py --card 220x270 --tex-cm 320 --offset 0.5,0.3 --match back_wall --match-box 1520,600,1700,820, then process.py q82",
+        "derivation": "tile.py --card 220x270 --tex-cm 320 --offset 0.5,0.3 --match back_wall_ref (the earlier wider back-wall view, rebuilt by build.sh as a reference) --match-box 1520,600,1700,820, then process.py q82",
         "license": "CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/)",
         "license_as_read": "asset page structured data: copyrightNotice \"CC0\", license https://creativecommons.org/publicdomain/zero/1.0/ (read 2026-11-28)"
       }
@@ -122,15 +135,20 @@
         2048,
         1126
       ],
-      "bytes": 774766,
+      "bytes": 764776,
       "source": {
         "asset": "Laminate Floor 02 (diffuse 4K JPG)",
         "asset_page": "https://polyhaven.com/a/laminate_floor_02",
         "file_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/laminate_floor_02/laminate_floor_02_diff_4k.jpg",
         "author": "Dario Barresi, Charlotte Baglioni",
-        "derivation": "tile.py --card 400x220 --tex-cm 170 --rotate (planks run toward the back wall) --match back_wall --match-box 1140,1245,1300,1378 (the photo's own floor), then process.py q82",
+        "derivation": "tile.py --card 400x220 --tex-cm 160 --rotate (planks run toward the back wall) --match back_wall_ref --match-box 1140,1245,1300,1378 (the photo's own floor, in the earlier wider back-wall view that build.sh rebuilds as a reference), then process.py q82",
         "license": "CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/)",
         "license_as_read": "asset page structured data: copyrightNotice \"CC0\", license https://creativecommons.org/publicdomain/zero/1.0/ (read 2026-11-28)"
+      },
+      "scale": {
+        "_note": "The texture has 8 planks across its width, so a 160 cm tile gives 20 cm planks; measured on the shipped image as the mean seam spacing. Real laminate planks are about 19-21 cm wide.",
+        "plank_width_px": 102.3,
+        "plank_width_cm": 19.98
       }
     },
     {

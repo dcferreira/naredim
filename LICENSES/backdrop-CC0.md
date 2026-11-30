@@ -13,5 +13,5 @@ https://creativecommons.org/publicdomain/zero/1.0/), as stated on its asset page
 | floor.jpg | Laminate Floor 02 | Dario Barresi, Charlotte Baglioni | https://polyhaven.com/a/laminate_floor_02 |
 | tabletop.jpg | Oak Veneer 01 | Jenelle van Heerden | https://polyhaven.com/a/oak_veneer_01 |
 
-How each image was made (reprojection, removing a wall sign, tiling at real-world scale, colour match)
+How each image was made (reprojection at real size, tiling at real-world scale, colour match)
 is recorded per image in `design/backdrop/manifest.json` under `source`.
