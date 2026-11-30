@@ -5,7 +5,7 @@
 // The cards are unlit: the images are photos with their own light, matched to the scene's
 // white light. A missing image only drops its card. No colliders and no interactables, so
 // nothing here can catch a pinch or a ray.
-import { BACKDROP_PLANES, BACKDROP_RENDER_ORDER, TABLETOP, tableBoxMesh } from "../core/backdrop";
+import { BACKDROP_PLANES, BACKDROP_RENDER_ORDER, TABLE_PIECES, TABLETOP, tableBoxMesh } from "../core/backdrop";
 import { unitQuad } from "./art/quad";
 
 // One loader per image. requireAsset needs a literal path to package the file.
@@ -128,6 +128,18 @@ export class PreviewBackdrop extends BaseScriptComponent {
     // The same box, with the image laid at one scale on every face (its thin edges too).
     const s = (table as SceneObject).getTransform().getLocalScale();
     rmv.mesh = woodBox({ w: s.x, h: s.y, d: s.z });
+    // The lip, apron and legs: children of this root, which follows the table's pose.
+    for (const p of TABLE_PIECES) {
+      const so = global.scene.createSceneObject(p.name);
+      so.setParent(this.getSceneObject());
+      so.layer = this.table.layer;
+      const r = so.createComponent("Component.RenderMeshVisual") as RenderMeshVisual;
+      r.mesh = woodBox(p.size);
+      r.mainMaterial = photo(base, tex, p.tint);
+      const t = so.getTransform();
+      t.setLocalPosition(new vec3(p.center.x, p.center.y, p.center.z));
+      t.setLocalScale(new vec3(p.size.w, p.size.h, p.size.d));
+    }
     print("[naredim] backdrop: table dressed");
   }
 

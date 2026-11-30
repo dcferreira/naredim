@@ -24,7 +24,8 @@ export type BackdropPlane = {
 // back wall stands 40 cm behind the table's far edge (z -80), like a table set against a kitchen
 // counter, so the start view shows its counter, cabinets and window above the far edge.
 // The back photo is a touch warmer and darker, so its own walls meet the plain side cards at
-// the corners without a step in tone; the floor sits below the table's wood in brightness.
+// the corners without a step in tone. The table is stained walnut, well below the light floor,
+// so it reads as a piece of furniture rather than more floor.
 export const BACKDROP_PLANES: BackdropPlane[] = [
   { name: "back_wall", file: "back_wall.jpg", size: { w: 400, h: 270 }, center: { x: 0, y: 60, z: -120 }, yawDeg: 0, pitchDeg: 0, tint: [0.94, 0.9, 0.86] },
   { name: "side_wall_left", file: "side_wall_left.jpg", size: { w: 220, h: 270 }, center: { x: -200, y: 60, z: -10 }, yawDeg: 90, pitchDeg: 0, tint: [1, 1, 1] },
@@ -34,7 +35,21 @@ export const BACKDROP_PLANES: BackdropPlane[] = [
 
 // The table itself gets a wood image in the preview: its material is swapped at run time,
 // so the authored table (and the table on Spectacles) stays as it is.
-export const TABLETOP = { object: "Table", file: "tabletop.jpg", tint: [1, 1, 1] as [number, number, number] };
+export const TABLETOP = { object: "Table", file: "tabletop.jpg", tint: [0.62, 0.44, 0.3] as [number, number, number] };
+
+// Under the 3 cm slab, also preview only: a 4 cm lip in the top's wood (so the top reads 7 cm
+// thick), a recessed apron and four legs down to the floor, in a darker stain of the same wood,
+// so the table stands as a piece of furniture apart from the floor. Boxes, no colliders.
+export type TablePiece = { name: string; size: { w: number; h: number; d: number }; center: V3; tint: [number, number, number] };
+const DARK: [number, number, number] = [0.42, 0.3, 0.22];
+const LEG = { w: 6, h: 68, d: 6 };
+export const TABLE_PIECES: TablePiece[] = [
+  { name: "table_lip", size: { w: 120, h: 4, d: 80 }, center: { x: 0, y: -5, z: -40 }, tint: TABLETOP.tint },
+  { name: "table_apron", size: { w: 108, h: 9, d: 68 }, center: { x: 0, y: -11.5, z: -40 }, tint: DARK },
+  ...[[-54, -6], [54, -6], [-54, -74], [54, -74]].map(([x, z], i) => ({
+    name: `table_leg_${i + 1}`, size: LEG, center: { x, y: -7 - LEG.h / 2, z }, tint: DARK,
+  })),
+];
 
 // The table's box (a unit cube scaled to w x h x d cm) with the wood image laid on every face
 // at the tabletop's scale: the top shows the whole image, and the 3 cm edges show a thin strip

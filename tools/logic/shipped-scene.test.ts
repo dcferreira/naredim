@@ -148,6 +148,14 @@ describe("the preview backdrop", () => {
     const others = allScripts(SCRIPTS).filter((f) => !f.endsWith("PreviewBackdrop.ts") && !f.endsWith(join("core", "backdrop.ts")));
     for (const f of others) expect(readFileSync(f, "utf8").includes(TABLETOP.file), f).toBe(false);
   });
+
+  it("builds the table's lip, apron and legs in the editor only, with nothing that takes a hit", () => {
+    const src = readFileSync(join(SCRIPTS, "lens", "PreviewBackdrop.ts"), "utf8");
+    const gate = src.indexOf("if (!global.deviceInfoSystem.isEditor())");
+    const pieces = src.indexOf("TABLE_PIECES)");
+    expect(pieces).toBeGreaterThan(gate);
+    expect(src).not.toMatch(/Collider|Interactable|Physics/);
+  });
 });
 
 // The language panel is text-free: a flag on each language button, a bar icon on each level

@@ -5,13 +5,15 @@ import { describe, expect, it } from "vitest";
 import {
   BACKDROP_PLANES,
   BACKDROP_RENDER_ORDER,
+  TABLE_PIECES,
   TABLETOP,
+  type TablePiece,
   planeCorners,
   planeNormal,
   tableBoxMesh,
 } from "../../Assets/Scripts/core/backdrop";
 import { OBJECT_IDS } from "../../Assets/Scripts/core/orders";
-import { FIXTURES, TABLE } from "../../Assets/Scripts/core/layout";
+import { FIXTURE_R, FIXTURES, FOOTPRINT_R, HOME, HOME_L2, RING_MARGIN, TABLE, visibleHalfWidth } from "../../Assets/Scripts/core/layout";
 import { NEAR_EDGE_AHEAD_CM, TABLETOP_BELOW_EYE_CM } from "../../Assets/Scripts/core/tableFrame";
 
 const byName = (n: string) => {
@@ -89,13 +91,25 @@ describe("the preview backdrop", () => {
     expect(BACKDROP_PLANES.some((p) => p.file === TABLETOP.file)).toBe(false);
   });
 
-  it("tints each card (and the table) gently, to match the scene's light, never past white", () => {
-    for (const t of [...BACKDROP_PLANES.map((p) => p.tint), TABLETOP.tint]) {
+  it("tints each card gently, to match the scene's light, never past white", () => {
+    for (const t of BACKDROP_PLANES.map((p) => p.tint)) {
       expect(t).toHaveLength(3);
       for (const c of t) {
         expect(c).toBeGreaterThanOrEqual(0.5);
         expect(c).toBeLessThanOrEqual(1);
       }
+    }
+  });
+
+  it("stains the table's wood darker and warmer, never past white or to black", () => {
+    for (const t of [TABLETOP.tint, ...TABLE_PIECES.map((p) => p.tint)]) {
+      expect(t).toHaveLength(3);
+      for (const c of t) {
+        expect(c).toBeGreaterThanOrEqual(0.2);
+        expect(c).toBeLessThanOrEqual(1);
+      }
+      expect(t[0]).toBeGreaterThan(t[1]); // warm: more red than green,
+      expect(t[1]).toBeGreaterThan(t[2]); // more green than blue
     }
   });
 
@@ -121,9 +135,91 @@ describe("the preview backdrop", () => {
     }
   });
 
-  it("keeps the floor darker than the table, so the table's edge stands out against it", () => {
+  it("keeps the table clearly darker than the floor, so it stands apart from it as furniture", () => {
     const floor = byName("floor").tint;
-    for (let i = 0; i < 3; i++) expect(floor[i]).toBeLessThan(TABLETOP.tint[i]);
+    for (let i = 0; i < 3; i++) expect(TABLETOP.tint[i]).toBeLessThan(floor[i] - 0.2);
+  });
+});
+
+describe("the preview table's frame", () => {
+  const piece = (n: string) => {
+    const p = TABLE_PIECES.find((q) => q.name === n);
+    if (!p) throw new Error(`no piece ${n}`);
+    return p;
+  };
+  const bottom = (p: TablePiece) => p.center.y - p.size.h / 2;
+  const top = (p: TablePiece) => p.center.y + p.size.h / 2;
+  const legs = () => TABLE_PIECES.filter((p) => p.name.startsWith("table_leg_"));
+  const FLOOR_Y = -75;
+  const SLAB_UNDER = -3; // the authored slab spans y 0..-3
+
+  it("is a lip, an apron and four legs", () => {
+    expect(TABLE_PIECES.map((p) => p.name)).toEqual(["table_lip", "table_apron", "table_leg_1", "table_leg_2", "table_leg_3", "table_leg_4"]);
+  });
+
+  it("thickens the top with a lip of the top's own wood, the slab's full size, right under it", () => {
+    const lip = piece("table_lip");
+    expect(lip.tint).toEqual(TABLETOP.tint);
+    expect([lip.size.w, lip.size.d]).toEqual([TABLE.width, TABLE.depth]);
+    expect(lip.center.x).toBe(0);
+    expect(lip.center.z).toBe(-TABLE.depth / 2);
+    expect(top(lip)).toBeCloseTo(SLAB_UNDER);
+    expect(SLAB_UNDER - bottom(lip)).toBeGreaterThanOrEqual(3); // the top reads at least 6 cm thick
+  });
+
+  it("sets the apron and the legs in a darker stain than the top", () => {
+    for (const p of [piece("table_apron"), ...legs()]) {
+      for (let i = 0; i < 3; i++) expect(p.tint[i], p.name).toBeLessThan(TABLETOP.tint[i]);
+    }
+  });
+
+  it("recesses the apron inside the top and hangs it right under the lip", () => {
+    const apron = piece("table_apron");
+    const lip = piece("table_lip");
+    expect(apron.size.w).toBeLessThan(TABLE.width);
+    expect(apron.size.d).toBeLessThan(TABLE.depth);
+    expect(apron.center.z).toBe(-TABLE.depth / 2);
+    expect(top(apron)).toBeCloseTo(bottom(lip));
+  });
+
+  it("stands four legs from under the lip to the floor, one in each corner, inside the top", () => {
+    const lip = piece("table_lip");
+    const ls = legs();
+    expect(ls).toHaveLength(4);
+    const corners = new Set<string>();
+    for (const l of ls) {
+      expect(top(l), l.name).toBeCloseTo(bottom(lip));
+      expect(bottom(l), l.name).toBeCloseTo(FLOOR_Y);
+      expect(Math.abs(l.center.x) + l.size.w / 2, l.name).toBeLessThanOrEqual(TABLE.width / 2);
+      expect(l.center.z + l.size.d / 2, l.name).toBeLessThanOrEqual(0);
+      expect(l.center.z - l.size.d / 2, l.name).toBeGreaterThanOrEqual(-TABLE.depth);
+      corners.add(`${Math.sign(l.center.x)},${l.center.z < -TABLE.depth / 2 ? "back" : "front"}`);
+    }
+    expect(corners.size).toBe(4);
+  });
+
+  it("keeps the legs out of the visible wedge and clear of every home and fixture footprint", () => {
+    const homes = [...Object.entries(HOME), ...Object.entries(HOME_L2)].map(([id, p]) => ({ ...p, r: FOOTPRINT_R[id as keyof typeof FOOTPRINT_R] + RING_MARGIN }));
+    const fixtures = Object.values(FIXTURES).map((p) => ({ ...p, r: FIXTURE_R + RING_MARGIN }));
+    for (const l of legs()) {
+      const inner = Math.abs(l.center.x) - l.size.w / 2; // the leg's edge nearest the middle
+      for (const d of [-l.center.z - l.size.d / 2, -l.center.z + l.size.d / 2]) {
+        expect(inner, `${l.name} at d ${d}`).toBeGreaterThan(visibleHalfWidth(d));
+      }
+      const half = Math.hypot(l.size.w, l.size.d) / 2;
+      for (const p of [...homes, ...fixtures]) {
+        expect(Math.hypot(l.center.x - p.x, -l.center.z - p.d), l.name).toBeGreaterThan(half + p.r);
+      }
+    }
+  });
+
+  it("stays under the slab, so nothing reaches into the play space above the table", () => {
+    for (const p of TABLE_PIECES) expect(top(p), p.name).toBeLessThanOrEqual(SLAB_UNDER + 1e-9);
+  });
+
+  it("has no names that clash with the objects, the fixtures or the cards", () => {
+    const taken = new Set<string>([...OBJECT_IDS, ...Object.keys(FIXTURES), ...BACKDROP_PLANES.map((p) => p.name)].map((s) => s.toLowerCase()));
+    for (const p of TABLE_PIECES) expect(taken.has(p.name.toLowerCase()), p.name).toBe(false);
   });
 
   it("draws before everything else, so see-through things on the table stay on top", () => {
