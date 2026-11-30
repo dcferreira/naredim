@@ -17,7 +17,7 @@ In the preview the table stands in a kitchen: a walnut-stained table (still 120 
 1. Install Lens Studio 5.25 and open `naredim.esproj`. The project uses InteractionKit, UIKit, Motion, Icons and Leaf, which are in `Packages/`.
 2. Open the Preview panel in Interactive Preview. The lens starts by itself: the table and objects pop in, and the first order plays about 1.6 s later. There is no start button.
 3. The mouse is the hand. Click and drag to grab an object, release to drop it. A held object slides on the tabletop under the point you aim at, and its ground ring shows where it will land. Clicking a puck presses it.
-4. **Start view.** The table is placed relative to the camera when the lens starts, follows it for the first half second, then stays fixed in the world (50 cm ahead along the camera's heading, 45 cm below it). The layout is fitted to this view: the preview camera at the origin, pitched 34.3° down so it looks at the table point 16 cm in from the near edge, centred. In Interactive Preview, look down with right-drag until the front half of the table fills the view; everything must be inside the frame for the first order. Each preview run starts in English.
+4. **Start view.** The table is placed relative to the camera when the lens starts, follows it for the first half second, then stays fixed in the world (50 cm ahead along the camera's heading, 45 cm below it). The layout is fitted to this view: the preview camera at the origin, pitched 34.3° down so it looks at the table point 16 cm in from the near edge, centred. In Interactive Preview, look down with right-drag until the front half of the table fills the view; everything must be inside the frame for the first order. Each preview run starts in English. To see the room around the table, move the preview camera back after the lens has started: the table is placed once at start and stays where it is, and the floor and side walls continue behind the start camera.
 
 The level 1 orders in English: take the apple, cup, spoon, plate and bowl; put the apple on the plate, the spoon in the cup, the apple in the bowl, the cup on the plate, the spoon in the bowl; then two two-step orders. They come in tiers (takes, then puts, then two-steps), and within a tier the order is shuffled at each start, so every order is played once but not in the same sequence twice.
 
@@ -51,7 +51,7 @@ Two things in level 2 are unproven on a device, since none was available: reach 
 
 Not in this build: voice input, scores, saved progress, real table or object recognition, more than five objects or four languages (all out of scope in `devpost/design-brief.md`).
 
-**Texts pending native-speaker check:** the Slovene, Portuguese (European) and German order texts, and a listening check of the voices, are not signed off yet.
+**Texts pending native-speaker check:** the Slovene, Portuguese (European) and German order texts are not signed off yet. The voices were chosen by ear (30 Nov 2026), but the Slovene voice is not verified for Slovene (see Audio).
 
 ## How it works
 
@@ -72,7 +72,7 @@ npm ci
 npm test
 ```
 
-On `main` this prints `Test Files  17 passed (17)` and `Tests  295 passed (295)`. `npm run typecheck` checks `core/` and `art/` with no Lens types, and the tests. The tests include a scripted check for each of the brief's five done criteria (`done-criteria.test.ts`; criterion 5 plays the whole session), and a static check of the LEAF scenarios (`leaf-names.test.ts`): the scene objects they name exist in `Scene.scene`, each scenario is registered once with a unique id, and each asserts scene effects.
+On `main` this prints `Test Files  17 passed (17)` and `Tests  312 passed (312)`. `npm run typecheck` checks `core/` and `art/` with no Lens types, and the tests. The tests include a scripted check for each of the brief's five done criteria (`done-criteria.test.ts`; criterion 5 plays the whole session), and a static check of the LEAF scenarios (`leaf-names.test.ts`): the scene objects they name exist in `Scene.scene`, each scenario is registered once with a unique id, and each asserts scene effects.
 
 **LEAF (Lens Studio):** eleven scenarios, registered in `Assets/Scripts/leaf/LeafIndex.ts` and run from the LEAF plugin panel in the preview:
 
@@ -125,15 +125,15 @@ The three sound effects (`chime`, `step_chime`, `pop`) are synthesised by script
 To change a line, edit it in `Assets/Scripts/core/orders.ts` and regenerate; only the clips whose text changed are rendered again:
 
 ```sh
-uv tool install piper-tts==1.8.0
-python3 tools/audio/gen_tts.py --list          # what would be rendered
+# an ElevenLabs key in ~/.config/naredim/tts.env (ELEVENLABS_API_KEY=..., chmod 600), never in the repo
+python3 tools/audio/gen_tts.py --list          # what would be rendered, with the characters it would send
 python3 tools/audio/gen_tts.py
 python3 tools/audio/gen_table.py && python3 tools/audio/check_clips.py
 ```
 
 The order is `gen_tts.py`, then `gen_table.py`, then `check_clips.py`. The level 2 lines live in the block marked `LEVEL 2 — NEEDS NATIVE-SPEAKER CHECK` in `core/orders.ts`; fix a line there and the same three commands re-render only that clip.
 
-`check_clips.py` is the gate (`PASS: 183/183 clips checked, 0 problems` on `main`). The rest is in `tools/audio/README.md`. Known limit: loudness is levelled per clip in one pass and varies between about −22 and −17 LUFS across the clips.
+`check_clips.py` is the gate (`PASS: 183/183 clips checked, 0 problems` on `main`). The rest is in `tools/audio/README.md`.
 
 ## Logic proven, feel unproven
 
@@ -151,4 +151,4 @@ The order is `gen_tts.py`, then `gen_table.py`, then `check_clips.py`. The level
 - **reach to the plate:** it sits about 104 cm ahead of the eye at its far edge, beyond seated reach on a device; level 2 has two farther spots: the plate sits 46 cm in from the near edge, and the target of "put the spoon behind the bowl" is at 55 cm, the farthest in the lens;
 - **a direct grab on a device:** the table drag follows the eye ray to the tabletop, as the mouse does in the preview. On a device the held object is pinned to the table along that ray, and how that feels with a real hand is untried;
 - how the table frames in the real device view;
-- how the clips sound (they were measured for duration, format and silence, not listened to), and whether the Slovene, Portuguese and German texts read naturally.
+- whether the Slovene, Portuguese and German texts read naturally to a native speaker, and how the Slovene voice sounds to one.
