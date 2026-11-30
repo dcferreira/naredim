@@ -5,13 +5,20 @@ import { describe, expect, it } from "vitest";
 import {
   BACKDROP_PLANES,
   BACKDROP_RENDER_ORDER,
+  ROOM_FRONT_Z,
+  SHADOW_RENDER_ORDER,
   TABLE_PIECES,
+  TABLE_SHADOWS,
   TABLE_SLAB_CM,
   TABLE_WOOD_SCALE,
   TABLETOP,
   type TablePiece,
+  cardMesh,
   planeCorners,
+  planeExtent,
   planeNormal,
+  shadowFalloff,
+  shadowPixels,
   tableBoxMesh,
 } from "../../Assets/Scripts/core/backdrop";
 import { OBJECT_IDS } from "../../Assets/Scripts/core/orders";
@@ -240,5 +247,198 @@ describe("the preview table's frame", () => {
 
   it("draws before everything else, so see-through things on the table stay on top", () => {
     expect(BACKDROP_RENDER_ORDER).toBeLessThan(0);
+  });
+});
+
+// Stepping back from the start view to see the whole table: the floor and the side walls run
+// on toward the viewer, carrying their own image on, mirrored, so no void shows and no new image.
+describe("the room past the start view", () => {
+  const EXTENDED = ["side_wall_left", "side_wall_right", "floor"];
+  const zs = (cs: { z: number }[]) => cs.map((c) => c.z);
+
+  it("runs the floor and both side walls on to the room's front, well behind a viewer who steps back 1 m", () => {
+    expect(ROOM_FRONT_Z).toBeGreaterThanOrEqual(EYE.z + 100 + 100);
+    for (const n of EXTENDED) {
+      expect(Math.max(...zs(planeExtent(byName(n)))), n).toBeCloseTo(ROOM_FRONT_Z);
+      expect(Math.min(...zs(planeExtent(byName(n)))), n).toBeCloseTo(Math.min(...zs(planeCorners(byName(n)))));
+    }
+    // The back wall stays as it is.
+    expect(planeExtent(byName("back_wall"))).toEqual(planeCorners(byName("back_wall")));
+  });
+
+  it("builds each mesh to run toward the viewer: placed as the card is, it spans exactly its extent", () => {
+    for (const p of BACKDROP_PLANES) {
+      // The card's transform, from its corners: local x spans bottom-left to bottom-right,
+      // local y bottom-left to top-left, each over the unit quad.
+      const [c0, c1, , c3] = planeCorners(p);
+      const place = (x: number, y: number) => ({
+        x: p.center.x + x * (c1.x - c0.x) + y * (c3.x - c0.x),
+        y: p.center.y + x * (c1.y - c0.y) + y * (c3.y - c0.y),
+        z: p.center.z + x * (c1.z - c0.z) + y * (c3.z - c0.z),
+      });
+      const { vertices } = cardMesh(p);
+      const pts = [];
+      for (let i = 0; i < vertices.length; i += 8) pts.push(place(vertices[i], vertices[i + 1]));
+      const ext = planeExtent(p);
+      for (const k of ["x", "y", "z"] as const) {
+        expect(Math.min(...pts.map((q) => q[k])), `${p.name} ${k}`).toBeCloseTo(Math.min(...ext.map((q) => q[k])));
+        expect(Math.max(...pts.map((q) => q[k])), `${p.name} ${k}`).toBeCloseTo(Math.max(...ext.map((q) => q[k])));
+      }
+      if (p.extendToZ !== undefined) expect(Math.max(...pts.map((q) => q.z)), p.name).toBeCloseTo(ROOM_FRONT_Z);
+    }
+  });
+
+  // The mesh is in the card's unit space (scaled to w x h at run time): position, normal, uv.
+  const quads = (p: (typeof BACKDROP_PLANES)[number]) => {
+    const { vertices, indices } = cardMesh(p);
+    const v = (i: number) => vertices.slice(i * 8, i * 8 + 8);
+    return { count: vertices.length / 8 / 4, v, indices };
+  };
+
+  it("draws an unextended card as the plain unit quad", () => {
+    const { count, v, indices } = quads(byName("back_wall"));
+    expect(count).toBe(1);
+    expect([0, 1, 2, 3].map((i) => v(i).slice(0, 2).concat(v(i).slice(6)))).toEqual([
+      [-0.5, -0.5, 0, 0],
+      [0.5, -0.5, 1, 0],
+      [0.5, 0.5, 1, 1],
+      [-0.5, 0.5, 0, 1],
+    ]);
+    expect(indices).toEqual([0, 1, 2, 0, 2, 3]);
+  });
+
+  it("adds one quad past the front edge, mirroring the image there: the same picture on both sides of the seam, no tiling", () => {
+    for (const n of EXTENDED) {
+      const p = byName(n);
+      const { count, v, indices } = quads(p);
+      expect(count, n).toBe(2);
+      expect(indices.length).toBe(12);
+      // The first quad is the card as before.
+      expect([0, 1, 2, 3].map((i) => v(i).slice(6))).toEqual([[0, 0], [1, 0], [1, 1], [0, 1]]);
+      // Every vertex of the extension sits on the card's plane (local z 0), facing +z.
+      for (let i = 4; i < 8; i++) expect(v(i).slice(2, 6)).toEqual([0, 0, 0, 1]);
+      // Uv is a mirror of position about the seam: a point d past the edge shows the image d before it.
+      const uvAt = (x: number, y: number) => [x + 0.5, y + 0.5];
+      const edge = (i: number) => Math.abs(v(i)[0]) <= 0.5 + 1e-9 && Math.abs(v(i)[1]) <= 0.5 + 1e-9;
+      let seam = 0;
+      for (let i = 4; i < 8; i++) {
+        const [x, y, , , , , u, w] = v(i);
+        for (const t of [u, w]) {
+          expect(t, n).toBeGreaterThanOrEqual(-1e-9);
+          expect(t, n).toBeLessThanOrEqual(1 + 1e-9);
+        }
+        if (edge(i)) {
+          seam++;
+          expect([u, w], n).toEqual(uvAt(x, y).map((k) => expect.closeTo(k, 9)));
+        } else {
+          const mx = Math.abs(x) > 0.5 ? Math.sign(x) - x : x; // mirrored back across the edge
+          const my = Math.abs(y) > 0.5 ? Math.sign(y) - y : y;
+          expect([u, w], n).toEqual(uvAt(mx, my).map((k) => expect.closeTo(k, 9)));
+        }
+      }
+      expect(seam, n).toBe(2);
+      // Wound to face +z like the card: the first triangle's normal points out of the picture.
+      const [a, b, c] = indices.slice(6, 9).map(v);
+      expect((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]), n).toBeGreaterThan(0);
+    }
+  });
+});
+
+// A contact shadow under the table, in the preview only: soft dark see-through cards on the
+// floor, one under the whole table and a darker one under each leg.
+describe("the table's contact shadow", () => {
+  const FLOOR_Y = byName("floor").center.y;
+  const legs = TABLE_PIECES.filter((p) => p.name.startsWith("table_leg_"));
+  const blob = (n: string) => {
+    const s = TABLE_SHADOWS.find((q) => q.name === n);
+    if (!s) throw new Error(`no shadow ${n}`);
+    return s;
+  };
+
+  it("is one blob under the table and one under each leg", () => {
+    expect(TABLE_SHADOWS.map((s) => s.name)).toEqual(["table_shadow", ...legs.map((l) => `${l.name}_shadow`)]);
+  });
+
+  it("lies on the floor, just above it so it never fights it", () => {
+    for (const s of TABLE_SHADOWS) {
+      expect(s.center.y, s.name).toBeGreaterThan(FLOOR_Y);
+      expect(s.center.y, s.name).toBeLessThanOrEqual(FLOOR_Y + 0.5);
+    }
+  });
+
+  it("spreads the table's blob under its whole footprint, a little past it", () => {
+    const t = blob("table_shadow");
+    expect(t.center.x).toBe(0);
+    expect(t.center.z).toBe(-TABLE.depth / 2);
+    expect(t.size.w).toBeGreaterThan(TABLE.width);
+    expect(t.size.d).toBeGreaterThan(TABLE.depth);
+    expect(t.size.w).toBeLessThanOrEqual(TABLE.width * 1.5);
+    expect(t.size.d).toBeLessThanOrEqual(TABLE.depth * 1.5);
+  });
+
+  it("puts a small blob right under each leg, wider than the leg", () => {
+    for (const l of legs) {
+      const s = blob(`${l.name}_shadow`);
+      expect([s.center.x, s.center.z]).toEqual([l.center.x, l.center.z]);
+      expect(s.size.w).toBeGreaterThan(l.size.w);
+      expect(s.size.d).toBeGreaterThan(l.size.d);
+      expect(s.size.w).toBeLessThanOrEqual(l.size.w * 4);
+    }
+  });
+
+  it("stays within the floor", () => {
+    const fc = planeCorners(byName("floor"));
+    const [x0, x1] = [Math.min(...fc.map((c) => c.x)), Math.max(...fc.map((c) => c.x))];
+    const [z0, z1] = [Math.min(...fc.map((c) => c.z)), Math.max(...fc.map((c) => c.z))];
+    for (const s of TABLE_SHADOWS) {
+      expect(s.center.x - s.size.w / 2, s.name).toBeGreaterThanOrEqual(x0);
+      expect(s.center.x + s.size.w / 2, s.name).toBeLessThanOrEqual(x1);
+      expect(s.center.z - s.size.d / 2, s.name).toBeGreaterThanOrEqual(z0);
+      expect(s.center.z + s.size.d / 2, s.name).toBeLessThanOrEqual(z1);
+    }
+  });
+
+  it("is see-through, with the legs' blobs darker than the table's", () => {
+    for (const s of TABLE_SHADOWS) {
+      expect(s.alpha, s.name).toBeGreaterThan(0);
+      expect(s.alpha, s.name).toBeLessThanOrEqual(0.6);
+    }
+    for (const l of legs) expect(blob(`${l.name}_shadow`).alpha).toBeGreaterThan(blob("table_shadow").alpha);
+  });
+
+  it("fades from full at the middle to nothing at the edge, smoothly", () => {
+    expect(shadowFalloff(0)).toBe(1);
+    expect(shadowFalloff(1)).toBe(0);
+    expect(shadowFalloff(1.5)).toBe(0);
+    let prev = 1;
+    for (let r = 0.05; r <= 1; r += 0.05) {
+      const f = shadowFalloff(r);
+      expect(f).toBeLessThanOrEqual(prev);
+      prev = f;
+    }
+  });
+
+  it("is a black image whose alpha is the fade: opaque in the middle, clear at the corners", () => {
+    const n = 32;
+    const px = shadowPixels(n);
+    expect(px.length).toBe(n * n * 4);
+    for (let i = 0; i < n * n; i++) expect([px[i * 4], px[i * 4 + 1], px[i * 4 + 2]]).toEqual([0, 0, 0]);
+    const a = (x: number, y: number) => px[(y * n + x) * 4 + 3];
+    expect(a(0, 0)).toBe(0);
+    expect(a(n - 1, n - 1)).toBe(0);
+    expect(a(n / 2, n / 2)).toBeGreaterThan(240);
+    expect(a(n / 2, 0)).toBeLessThan(a(n / 2, n / 4));
+  });
+
+  it("draws after the floor and before everything on the table", () => {
+    expect(SHADOW_RENDER_ORDER).toBeGreaterThan(BACKDROP_RENDER_ORDER);
+    expect(SHADOW_RENDER_ORDER).toBeLessThan(0);
+  });
+
+  it("has no names that clash with the objects, the fixtures, the cards or the table's pieces", () => {
+    const taken = new Set<string>(
+      [...OBJECT_IDS, ...Object.keys(FIXTURES), ...BACKDROP_PLANES.map((p) => p.name), ...TABLE_PIECES.map((p) => p.name)].map((s) => s.toLowerCase()),
+    );
+    for (const s of TABLE_SHADOWS) expect(taken.has(s.name.toLowerCase()), s.name).toBe(false);
   });
 });

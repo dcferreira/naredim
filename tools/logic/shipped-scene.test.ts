@@ -152,9 +152,20 @@ describe("the preview backdrop", () => {
   it("builds the table's lip, apron and legs in the editor only, with nothing that takes a hit", () => {
     const src = readFileSync(join(SCRIPTS, "lens", "PreviewBackdrop.ts"), "utf8");
     const gate = src.indexOf("if (!global.deviceInfoSystem.isEditor())");
-    const pieces = src.indexOf("TABLE_PIECES)");
-    expect(pieces).toBeGreaterThan(gate);
+    // The pieces are built in dressTable, so the call to it must come after the editor check.
+    expect(gate).toBeGreaterThan(-1);
+    expect(src.indexOf("this.dressTable(")).toBeGreaterThan(gate);
+    expect(src).toMatch(/private dressTable\([^]*for \(const p of TABLE_PIECES\)[^]*\n  private layShadow\(/);
     expect(src).not.toMatch(/Collider|Interactable|Physics/);
+  });
+
+  it("lays the table's contact shadow in the editor only, too", () => {
+    const src = readFileSync(join(SCRIPTS, "lens", "PreviewBackdrop.ts"), "utf8");
+    const gate = src.indexOf("if (!global.deviceInfoSystem.isEditor())");
+    // The call that builds them comes after the editor check (the method body itself always does).
+    expect(gate).toBeGreaterThan(-1);
+    expect(src.indexOf("this.layShadow(")).toBeGreaterThan(gate);
+    expect(src).toMatch(/private layShadow\([^]*for \(const s of TABLE_SHADOWS\)/);
   });
 });
 

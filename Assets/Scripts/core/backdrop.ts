@@ -4,8 +4,9 @@
 //
 // Frame: the Naredim root's local frame (core/tableFrame.ts): origin at the centre of the
 // table's near edge at tabletop height, +x right, y up, and the table spans z 0..-80.
-// Sizes and poses are in cm. Each card is a unit quad facing +z, scaled to w x h, turned by
-// yaw (about +y) and then pitch (about +x), and moved to its centre.
+// Sizes and poses are in cm. Each card is a unit quad facing +z (plus, for a card that runs on
+// past its front edge, a second quad: cardMesh), scaled to w x h, pitched (about +x), then
+// turned by yaw (about +y), and moved to its centre.
 
 export type V3 = { x: number; y: number; z: number };
 
@@ -18,9 +19,17 @@ export type BackdropPlane = {
   pitchDeg: number;
   // Multiplies the photo (unlit, so this is the whole light match): 1 = as photographed.
   tint: [number, number, number];
+  // When set, the card runs on past its front edge to this z, its image mirrored there.
+  extendToZ?: number;
 };
 
-// A room 400 wide, 220 deep (z +100..-120) and 270 high, its floor 75 cm below the tabletop. The
+// The room's front: the floor and the side walls run on past the start view to here, so a
+// viewer who steps back (or up) to see the whole table sees floor and walls, not the void. Past
+// each card's own front edge its image carries on mirrored: no new image and no seam.
+export const ROOM_FRONT_Z = 300;
+
+// A room 400 wide, 220 deep (z +100..-120, the floor and side walls running on to ROOM_FRONT_Z)
+// and 270 high, its floor 75 cm below the tabletop. The
 // back wall stands 40 cm behind the table's far edge (z -80), like a table set against a kitchen
 // counter, so the start view shows its counter, cabinets and window above the far edge.
 // The back photo is a touch warmer and darker, so its own walls meet the plain side cards at
@@ -28,9 +37,9 @@ export type BackdropPlane = {
 // so it reads as a piece of furniture rather than more floor.
 export const BACKDROP_PLANES: BackdropPlane[] = [
   { name: "back_wall", file: "back_wall.jpg", size: { w: 400, h: 270 }, center: { x: 0, y: 60, z: -120 }, yawDeg: 0, pitchDeg: 0, tint: [0.94, 0.9, 0.86] },
-  { name: "side_wall_left", file: "side_wall_left.jpg", size: { w: 220, h: 270 }, center: { x: -200, y: 60, z: -10 }, yawDeg: 90, pitchDeg: 0, tint: [1, 1, 1] },
-  { name: "side_wall_right", file: "side_wall_right.jpg", size: { w: 220, h: 270 }, center: { x: 200, y: 60, z: -10 }, yawDeg: -90, pitchDeg: 0, tint: [1, 1, 1] },
-  { name: "floor", file: "floor.jpg", size: { w: 400, h: 220 }, center: { x: 0, y: -75, z: -10 }, yawDeg: 0, pitchDeg: -90, tint: [0.88, 0.85, 0.82] },
+  { name: "side_wall_left", file: "side_wall_left.jpg", size: { w: 220, h: 270 }, center: { x: -200, y: 60, z: -10 }, yawDeg: 90, pitchDeg: 0, tint: [1, 1, 1], extendToZ: ROOM_FRONT_Z },
+  { name: "side_wall_right", file: "side_wall_right.jpg", size: { w: 220, h: 270 }, center: { x: 200, y: 60, z: -10 }, yawDeg: -90, pitchDeg: 0, tint: [1, 1, 1], extendToZ: ROOM_FRONT_Z },
+  { name: "floor", file: "floor.jpg", size: { w: 400, h: 220 }, center: { x: 0, y: -75, z: -10 }, yawDeg: 0, pitchDeg: -90, tint: [0.88, 0.85, 0.82], extendToZ: ROOM_FRONT_Z },
 ];
 
 // The table itself gets a wood image in the preview: its material is swapped at run time,
@@ -95,6 +104,89 @@ export function tableBoxMesh(
 // drawn after them would paint over them.
 export const BACKDROP_RENDER_ORDER = -100;
 
+// A contact shadow under the table, preview only: soft black see-through cards lying just
+// above the floor, one under the whole table and a darker one under each leg. Drawn after the
+// floor and before anything on the table. No shadows under the objects: their rings already
+// sit them on the table, and on Spectacles nothing here exists.
+export type ShadowCard = { name: string; size: { w: number; d: number }; center: V3; alpha: number };
+const SHADOW_Y = -75 + 0.2;
+export const TABLE_SHADOWS: ShadowCard[] = [
+  { name: "table_shadow", size: { w: 150, d: 110 }, center: { x: 0, y: SHADOW_Y, z: -40 }, alpha: 0.35 },
+  ...TABLE_PIECES.filter((p) => p.name.startsWith("table_leg_")).map((l) => ({
+    name: `${l.name}_shadow`, size: { w: 18, d: 18 }, center: { x: l.center.x, y: SHADOW_Y + 0.1, z: l.center.z }, alpha: 0.5,
+  })),
+];
+export const SHADOW_RENDER_ORDER = BACKDROP_RENDER_ORDER + 1;
+
+/** The shadow's strength at r (0 at its middle, 1 at its edge): 1 there, easing out to 0. */
+export function shadowFalloff(r: number): number {
+  if (r >= 1) return 0;
+  const k = 1 - r * r;
+  return k * k;
+}
+
+/** An n x n RGBA image for the shadow cards: black, its alpha the falloff from the middle. */
+export function shadowPixels(n: number): Uint8Array {
+  const px = new Uint8Array(n * n * 4);
+  for (let y = 0; y < n; y++) {
+    for (let x = 0; x < n; x++) {
+      const r = Math.hypot((x + 0.5) / n - 0.5, (y + 0.5) / n - 0.5) * 2;
+      px[(y * n + x) * 4 + 3] = Math.round(255 * shadowFalloff(r));
+    }
+  }
+  return px;
+}
+
+// The local axis (x or y of the unit quad) that runs toward +z, with its sign, for a card that
+// extends; and how far past its edge it runs, in the card's own units.
+function extension(p: BackdropPlane): { axis: 0 | 1; sign: number; length: number } | null {
+  if (p.extendToZ === undefined) return null;
+  for (const axis of [0, 1] as const) {
+    const dir = rotate(p, axis === 0 ? { x: 1, y: 0, z: 0 } : { x: 0, y: 1, z: 0 });
+    if (Math.abs(Math.abs(dir.z) - 1) > 1e-9) continue;
+    const size = axis === 0 ? p.size.w : p.size.h;
+    const front = p.center.z + size / 2;
+    return { axis, sign: Math.sign(dir.z), length: (p.extendToZ - front) / size };
+  }
+  return null;
+}
+
+/**
+ * The card's mesh in its unit space (scaled to w x h at run time): the unit quad, and for a card
+ * that extends a second quad past its front edge whose uv mirrors the image back across that
+ * edge. Interleaved position, normal, uv per corner.
+ */
+export function cardMesh(p: BackdropPlane): { vertices: number[]; indices: number[] } {
+  const vertices: number[] = [];
+  const indices: number[] = [];
+  const quad = (corners: [number, number, number, number][]) => {
+    const base = vertices.length / 8;
+    for (const [x, y, u, v] of corners) vertices.push(x, y, 0, 0, 0, 1, u, v);
+    indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  };
+  quad([[-0.5, -0.5, 0, 0], [0.5, -0.5, 1, 0], [0.5, 0.5, 1, 1], [-0.5, 0.5, 0, 1]]);
+  const e = extension(p);
+  if (e) {
+    // Along the extending axis: from the edge (s/2) out to s/2 + s*length; uv mirrors back.
+    const edge = e.sign / 2;
+    const out = edge + e.sign * e.length;
+    const uvOut = edge + 0.5 - e.sign * e.length;
+    // [along, across, uvAlong, uvAcross] in quad order, then mapped onto x/y.
+    const pts: [number, number, number, number][] = [
+      [edge, -0.5, edge + 0.5, 0],
+      [out, -0.5, uvOut, 0],
+      [out, 0.5, uvOut, 1],
+      [edge, 0.5, edge + 0.5, 1],
+    ];
+    let corners = pts.map(([a, c, ua, uc]) => (e.axis === 0 ? [a, c, ua, uc] : [c, a, uc, ua]) as [number, number, number, number]);
+    // Keep the winding facing +z: going along +x then +y is counter-clockwise.
+    const [p0, p1, p2] = corners;
+    if ((p1[0] - p0[0]) * (p2[1] - p0[1]) - (p1[1] - p0[1]) * (p2[0] - p0[0]) < 0) corners = [corners[0], corners[3], corners[2], corners[1]];
+    quad(corners);
+  }
+  return { vertices, indices };
+}
+
 // The card's rotation applied to a vector: yaw about +y after pitch about +x.
 function rotate(p: BackdropPlane, v: V3): V3 {
   const a = (p.pitchDeg * Math.PI) / 180;
@@ -121,4 +213,19 @@ export function planeCorners(p: BackdropPlane): V3[] {
     { x: c.x + u.x + v.x, y: c.y + u.y + v.y, z: c.z + u.z + v.z },
     { x: c.x - u.x + v.x, y: c.y - u.y + v.y, z: c.z - u.z + v.z },
   ];
+}
+
+/** The card's corners with its extension, if any: bottom-left, bottom-right, top-right, top-left. */
+export function planeExtent(p: BackdropPlane): V3[] {
+  const e = extension(p);
+  if (!e) return planeCorners(p);
+  const lo = [-0.5, -0.5];
+  const hi = [0.5, 0.5];
+  if (e.sign > 0) hi[e.axis] += e.length;
+  else lo[e.axis] -= e.length;
+  const at = (x: number, y: number): V3 => {
+    const q = rotate(p, { x: x * p.size.w, y: y * p.size.h, z: 0 });
+    return { x: p.center.x + q.x, y: p.center.y + q.y, z: p.center.z + q.z };
+  };
+  return [at(lo[0], lo[1]), at(hi[0], lo[1]), at(hi[0], hi[1]), at(lo[0], hi[1])];
 }
