@@ -51,10 +51,19 @@ export const TABLE_PIECES: TablePiece[] = [
   })),
 ];
 
-// The table's box (a unit cube scaled to w x h x d cm) with the wood image laid on every face
-// at the tabletop's scale: the top shows the whole image, and the 3 cm edges show a thin strip
-// of it instead of the whole image squeezed flat. Interleaved position, normal, uv per corner.
-export function tableBoxMesh(size: { w: number; h: number; d: number }): { vertices: number[]; indices: number[] } {
+// The authored slab's thickness, and the size the wood image spans: the whole tabletop.
+export const TABLE_SLAB_CM = 3;
+export const TABLE_WOOD_SCALE = { w: 120, d: 80 };
+
+// A box (a unit cube scaled to w x h x d cm) with the wood image laid on every face at one
+// scale: the image spans `wood` cm (by default the box's own top). For the table that is the
+// tabletop, so the top shows the whole image and the 3 cm edges show a thin strip of it; the
+// lip, apron and legs pass the tabletop's size too, so a 6 cm leg shows a 6 cm strip of grain
+// instead of the image shrunk or tiled. Interleaved position, normal, uv per corner.
+export function tableBoxMesh(
+  size: { w: number; h: number; d: number },
+  wood: { w: number; d: number } = size,
+): { vertices: number[]; indices: number[] } {
   const cm = (a: V3) => Math.abs(a.x) * size.w + Math.abs(a.y) * size.h + Math.abs(a.z) * size.d;
   // Each face: its normal, then the box axes the image's u and v run along (u x v = normal).
   const faces: [V3, V3, V3][] = [
@@ -68,8 +77,8 @@ export function tableBoxMesh(size: { w: number; h: number; d: number }): { verti
   const vertices: number[] = [];
   const indices: number[] = [];
   faces.forEach(([n, u, v], f) => {
-    const du = cm(u) / size.w;
-    const dv = cm(v) / size.d;
+    const du = cm(u) / wood.w;
+    const dv = cm(v) / wood.d;
     for (const [s, t] of [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]]) {
       vertices.push(
         n.x / 2 + u.x * s + v.x * t, n.y / 2 + u.y * s + v.y * t, n.z / 2 + u.z * s + v.z * t,

@@ -6,6 +6,8 @@ import {
   BACKDROP_PLANES,
   BACKDROP_RENDER_ORDER,
   TABLE_PIECES,
+  TABLE_SLAB_CM,
+  TABLE_WOOD_SCALE,
   TABLETOP,
   type TablePiece,
   planeCorners,
@@ -150,8 +152,22 @@ describe("the preview table's frame", () => {
   const bottom = (p: TablePiece) => p.center.y - p.size.h / 2;
   const top = (p: TablePiece) => p.center.y + p.size.h / 2;
   const legs = () => TABLE_PIECES.filter((p) => p.name.startsWith("table_leg_"));
-  const FLOOR_Y = -75;
-  const SLAB_UNDER = -3; // the authored slab spans y 0..-3
+  const FLOOR_Y = byName("floor").center.y;
+  const SLAB_UNDER = -TABLE_SLAB_CM; // the authored slab spans y 0..-3
+
+  it("lays the wood on every piece at the tabletop's scale, so a thin leg shows a strip of grain, not the photo tiled", () => {
+    for (const p of TABLE_PIECES) {
+      const { vertices, indices } = tableBoxMesh(p.size, TABLE_WOOD_SCALE);
+      const v = (i: number) => vertices.slice(i * 8, i * 8 + 8);
+      for (let f = 0; f < 6; f++) {
+        const [a, b, c] = [indices[f * 6], indices[f * 6 + 1], indices[f * 6 + 2]].map(v);
+        const cm = (s: number[], q: number[]) => Math.hypot((q[0] - s[0]) * p.size.w, (q[1] - s[1]) * p.size.h, (q[2] - s[2]) * p.size.d);
+        expect(Math.abs(b[6] - a[6]) / cm(a, b), `${p.name} face ${f} u`).toBeCloseTo(1 / TABLE.width, 9);
+        expect(Math.abs(c[7] - b[7]) / cm(b, c), `${p.name} face ${f} v`).toBeCloseTo(1 / TABLE.depth, 9);
+      }
+    }
+    expect(TABLE_WOOD_SCALE).toEqual({ w: TABLE.width, d: TABLE.depth });
+  });
 
   it("is a lip, an apron and four legs", () => {
     expect(TABLE_PIECES.map((p) => p.name)).toEqual(["table_lip", "table_apron", "table_leg_1", "table_leg_2", "table_leg_3", "table_leg_4"]);
