@@ -31,7 +31,10 @@ export const ROOM_FRONT_Z = 300;
 // A room 400 wide, 220 deep (z +100..-120, the floor and side walls running on to ROOM_FRONT_Z)
 // and 270 high, its floor 75 cm below the tabletop. The
 // back wall stands 40 cm behind the table's far edge (z -80), like a table set against a kitchen
-// counter, so the start view shows its counter, cabinets and window above the far edge.
+// counter. Its photo is at real size near the middle (a counter about 85-90 cm tall standing on the
+// floor; its wall runs a little aslant, so it reads a bit taller to the left: design/backdrop/
+// manifest.json), so the start view shows the cabinet fronts above the far edge, and a step back
+// shows the room.
 // The back photo is a touch warmer and darker, so its own walls meet the plain side cards at
 // the corners without a step in tone. The table is stained walnut, well below the light floor,
 // so it reads as a piece of furniture rather than more floor.

@@ -5,7 +5,9 @@ A level pinhole camera at the viewer's eye looks straight at a flat wall card;
 at --zoom 1 each output pixel samples the panorama along the ray through the
 matching point on the card (a true through-the-wall view). --zoom z scales that
 view about the eye-level point: z < 1 shows a wider slice of the room than the
-card subtends (the shipped back wall uses 0.8, about 20% wider). The camera never
+card subtends, z > 1 a narrower one. A panorama has no scale of its own: things in it
+come out at real size on the card when z = (the panorama camera's distance to them) /
+(the card's distance from the eye). The camera never
 pitches, so verticals stay vertical, and the horizon (eye level) stays where the
 card puts it (eye height above the card's bottom) at any zoom.
 
@@ -13,8 +15,10 @@ card puts it (eye height above the card's bottom) at any zoom.
 it to the real eye height for a true through-the-wall view; set it lower to aim the
 view higher (a lens shift: verticals stay vertical). The shipped back wall stands at
 z=-120 (--dist-cm 170 from the eye at z=+50) with its bottom on the floor 120 cm
-below the eye, and uses --eye-cm 93: the panorama is shifted 27 cm up, so its counter
-top sits just above the table's far edge in the start view.
+below the eye, and uses --zoom 2.68 --eye-cm 170.5: the panorama was shot about 455 cm
+from its counter wall from 170.5 cm up, so near the card's middle its counter comes out
+about 85-90 cm tall with its feet on the floor (the wall is a little aslant, so less so
+toward the edges; see build.sh and the manifest's scale block).
 
 Run (needs numpy + pillow):
   uv run --no-project --with numpy --with pillow python -I reproject.py \

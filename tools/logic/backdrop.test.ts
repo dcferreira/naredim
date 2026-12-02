@@ -1,6 +1,8 @@
 // The preview backdrop: a room of flat photo cards around the table, for the Lens Studio
 // preview only. These check the geometry: sizes, which way each card faces, and that no
 // card comes near the table or the play space above it.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   BACKDROP_PLANES,
@@ -440,5 +442,63 @@ describe("the table's contact shadow", () => {
       [...OBJECT_IDS, ...Object.keys(FIXTURES), ...BACKDROP_PLANES.map((p) => p.name), ...TABLE_PIECES.map((p) => p.name)].map((s) => s.toLowerCase()),
     );
     for (const s of TABLE_SHADOWS) expect(taken.has(s.name.toLowerCase()), s.name).toBe(false);
+  });
+});
+
+// The images at real size, by the numbers measured on the shipped images (the manifest's
+// scale blocks; design/backdrop/build.sh makes them). The back wall is a view of a whole
+// room: shown flat 40 cm behind the table at the wrong zoom, its counter came out a third of
+// a real one, so the full-size table looked wrong in the room.
+describe("the backdrop images, at real size", () => {
+  type Scale = Record<string, number | number[] | string>;
+  type Img = { name: string; size_cm: { w: number; h: number }; px: [number, number]; scale?: Scale; source: { derivation: string } };
+  const manifest = JSON.parse(readFileSync(join(__dirname, "..", "..", "design", "backdrop", "manifest.json"), "utf8")) as { images: Img[] };
+  const img = (n: string) => {
+    const i = manifest.images.find((q) => q.name === n);
+    if (!i?.scale) throw new Error(`no scale for ${n}`);
+    return i as Img & { scale: Scale };
+  };
+  const FLOOR_Y = byName("floor").center.y;
+
+  it("matches the manifest's card sizes", () => {
+    for (const p of BACKDROP_PLANES) {
+      const i = manifest.images.find((q) => q.name === p.name);
+      expect(i?.size_cm, p.name).toEqual(p.size);
+    }
+  });
+
+  it("stands the back wall's counter on the floor at a real counter's height", () => {
+    const bw = img("back_wall");
+    const plane = byName("back_wall");
+    const bottom = plane.center.y - plane.size.h / 2;
+    expect(bottom).toBe(FLOOR_Y); // the card's bottom row is the floor
+    const cmAbove = (row: number) => ((bw.px[1] - row) * plane.size.h) / bw.px[1];
+    const top = cmAbove((bw.scale.counter_top_px as number[])[1]);
+    const feet = cmAbove((bw.scale.counter_feet_px as number[])[1]);
+    // The manifest's numbers are what the pixels say.
+    expect(top).toBeCloseTo(bw.scale.counter_top_cm_above_floor as number, 0);
+    expect(feet).toBeCloseTo(bw.scale.counter_feet_cm_above_floor as number, 0);
+    expect(top).toBeGreaterThanOrEqual(85);
+    expect(top).toBeLessThanOrEqual(95);
+    expect(Math.abs(feet)).toBeLessThanOrEqual(5);
+  });
+
+  it("was built with the flags the manifest records, so the measured numbers belong to the shipped image", () => {
+    const build = readFileSync(join(__dirname, "..", "..", "design", "backdrop", "build.sh"), "utf8").replace(/\\\n\s*/g, " ");
+    const flags = (line: string, names: string[]) => names.map((n) => (line.match(new RegExp(`${n} (\\S+)`)) ?? [])[1]);
+    const bwLine = build.split("\n").find((l) => l.includes("raw/back_wall.jpg")) ?? "";
+    const floorLine = build.split("\n").find((l) => l.includes("raw/floor.jpg")) ?? "";
+    const RP = ["--yaw", "--zoom", "--dist-cm", "--eye-cm"];
+    expect(flags(bwLine, RP)).toEqual(flags(img("back_wall").source.derivation, RP));
+    expect(flags(bwLine, ["--zoom"])[0]).not.toBeUndefined();
+    expect(flags(floorLine, ["--tex-cm", "--card"])).toEqual(flags(img("floor").source.derivation, ["--tex-cm", "--card"]));
+  });
+
+  it("lays the floor's planks at a real laminate's width", () => {
+    const fl = img("floor");
+    const w = ((fl.scale.plank_width_px as number) * fl.size_cm.w) / fl.px[0];
+    expect(w).toBeCloseTo(fl.scale.plank_width_cm as number, 1);
+    expect(w).toBeGreaterThanOrEqual(19);
+    expect(w).toBeLessThanOrEqual(21);
   });
 });
