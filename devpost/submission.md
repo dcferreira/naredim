@@ -76,7 +76,7 @@ Timings are targets. After the table pops in (0.6 s), the first order plays abou
 | 2:35–2:55 | How it was built (core tested in node, art and voices from code, LEAF scenarios that fail when the lens is broken) and what's next (your real table and objects, a device test). Say that TPR is a classic beginner method and that no fluency is claimed. | Voice-over over a clean frame of the table. |
 
 ## Before submitting
-- The repository is public (MIT, `LICENSE`) at https://github.com/dcferreira/naredim, with the Lens Studio project and this `devpost/` folder. Done by the project manager once pushed.
+- Make the repository public at https://github.com/dcferreira/naredim (MIT, `LICENSE`), with the Lens Studio project and this `devpost/` folder.
 - The preview's kitchen backdrop and walnut table stay in the project and the repository, but they are for the preview only: delete `Assets/Backdrop` (and the `PreviewBackdrop` object) before publishing to Spectacles.
 - Publish only the `main` branch (e.g. `jj git push --bookmark main`), never a mirror or all refs. First check that `git log main -- spk_debug_key.pem .gitattributes` prints nothing (Lens Studio writes a private debug key into the project folder).
 - Record the video (under 3 minutes) and publish it on YouTube.
