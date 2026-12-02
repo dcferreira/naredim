@@ -30,6 +30,9 @@ Naredim is a five-minute session at a virtual kitchen table at real size. A smal
 
 ## How we built it
 - **Lens Studio 5.25** for Spectacles, TypeScript, **Spectacles Interaction Kit** (grab and drop, hover highlight, the mouse as a hand in the preview) and **UI Kit** (the language panel), with the **CLAD** agent skills for Lens Studio.
+- **Design.** The lens was planned with the Learn AR with SPECS `plan-lens` skill, which interviewed Daniel and wrote `devpost/design-brief.md`, which he approved. `devpost/design.md` builds on that brief.
+- **How the build was run.** A pair of Claude Code sessions, a project manager and a tech lead, ran the build from the brief and dispatched workers for the scene, the audio and the docs. Daniel set the direction and reviewed and merged every change. He describes this way of working in [My modes of working with agents](https://dcferreira.com/post/2026-11-my-modes-of-working-with-agents/).
+- **Lens Studio MCP.** Through CLAD and the Lens Studio MCP the agents built the scene, ran the preview, took preview screenshots to check placement, and ran the LEAF scenarios.
 - **An engine-free core.** All rules (order sequence, take/put/two-step logic, the hint ladder, the recap, the 15 s repeat, drop resolution, language switching) are plain TypeScript in `Assets/Scripts/core/`, driven by `tick(dt)` and answering with plain commands. Thin adapters in `Assets/Scripts/lens/` run those commands in the scene. Because the core has no Lens Studio dependency, 316 node tests (`tools/logic`, `npm test`) run whole sessions in a second.
 - **Art from code.** The plate, bowl, cup, apple, spoon, bean and buttons are generated at lens start with MeshBuilder in a chunky "Bean Buddies" toon style: three-band cel shading baked into vertex colours, no outlines, dark details as holes (black renders transparent on the additive display, so a hole is the honest way to draw a dark detail).
 - **Voices from code.** All 180 spoken clips (45 lines in 4 languages) are generated ahead of time with **ElevenLabs** (Eleven v4) from one text file, `core/orders.ts`, and committed as mp3s; nothing is generated at run time. Fixing a translation is one edit and one command that re-renders only the changed line. Voices: English Hope, Slovene Blax, Portuguese Joana and German Lea, chosen by ear from the ElevenLabs Voice Library (Starter plan, commercial licence).
@@ -52,7 +55,7 @@ Naredim is a five-minute session at a virtual kitchen table at real size. A smal
 TPR is a classic beginner method, not a proven route to fluency, and we claim no learning results.
 
 ## Built with
-Lens Studio 5.25, TypeScript, Spectacles Interaction Kit, UI Kit, LEAF, ElevenLabs (Eleven v4), Fredoka (SIL OFL), vitest, Poly Haven CC0 textures for the preview's kitchen, the CLAD agent skills.
+Lens Studio 5.25, TypeScript, Spectacles Interaction Kit, UI Kit, LEAF, ElevenLabs (Eleven v4), Fredoka (SIL OFL), vitest, Poly Haven CC0 textures for the preview's kitchen, the CLAD agent skills, the Lens Studio MCP, Claude Code.
 
 ## Credits
 Kitchen backdrop and table wood (preview only): derived from CC0 Poly Haven assets, listed in `LICENSES/backdrop-CC0.md` (CC0 needs no credit; we give it). Language flags (US, Slovenia, Portugal, Germany): public domain, from Wikimedia Commons, listed in `LICENSES/flags-public-domain.md`.
