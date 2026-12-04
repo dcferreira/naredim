@@ -18,8 +18,6 @@ Naredim is a Snap Spectacles app for learning a language by hearing commands and
 
 From left to right: the start view, the word-tag hint and the gear panel for language and level. All three come from the Lens Studio preview.
 
-<!-- TODO: add the demo video link here once it is on YouTube. -->
-
 ## Who it is for and what it is based on
 
 Naredim is for beginners learning a language. It uses **Total Physical Response** (TPR, after James Asher): you learn words by hearing a command and acting it out. TPR is a classic beginner method. This project makes no claim that it teaches fluency, and nobody has measured it here.
